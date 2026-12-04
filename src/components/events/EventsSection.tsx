@@ -4,6 +4,7 @@ import { EventCard } from './EventCard';
 import { getAllEvents, getEventYears, EVENT_CATEGORIES } from '../../data/events';
 import { EventItem } from '../../types';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { LiquidMetalSurface } from '../ui/liquid-metal';
 
 interface EventsSectionProps {
   onSelectEvent: (event: EventItem) => void;
@@ -154,15 +155,39 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ onSelectEvent }) =
             <span>{t('events.badge')}</span>
           </div>
 
-          {/* Main Title */}
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#FFD700] tracking-tight font-['Poppins'] mb-3 drop-shadow-md">
-            {t('events.title')}
-          </h2>
+          {/* Main Title (Liquid Metal) */}
+          <div className="mb-3.5 flex justify-center">
+            <LiquidMetalSurface
+              roundedClassName="rounded-full"
+              className="inline-block max-w-full transition-transform duration-300 hover:-translate-y-0.5"
+              innerClassName="px-6 sm:px-9 py-2.5 sm:py-3.5"
+              metalConfig={{
+                colorBack: '#3b82f6',
+                colorTint: '#93c5fd',
+              }}
+            >
+              <h2 className="relative z-10 text-2xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight font-['Poppins'] drop-shadow-sm">
+                {t('events.title')}
+              </h2>
+            </LiquidMetalSurface>
+          </div>
 
-          {/* Subtitle */}
-          <p className="text-sm sm:text-base text-[#FFD700] leading-relaxed font-normal drop-shadow-xs">
-            {t('events.subtitle')}
-          </p>
+          {/* Subtitle (Liquid Metal) */}
+          <div className="flex justify-center">
+            <LiquidMetalSurface
+              roundedClassName="rounded-2xl"
+              className="inline-block max-w-2xl transition-transform duration-300 hover:-translate-y-0.5"
+              innerClassName="px-5 sm:px-7 py-2.5 sm:py-3"
+              metalConfig={{
+                colorBack: '#3b82f6',
+                colorTint: '#93c5fd',
+              }}
+            >
+              <p className="relative z-10 text-sm sm:text-base text-slate-100 leading-relaxed font-normal">
+                {t('events.subtitle')}
+              </p>
+            </LiquidMetalSurface>
+          </div>
         </div>
 
         {/* Floating Filter & Search Bar */}
