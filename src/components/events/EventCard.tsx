@@ -174,41 +174,56 @@ export const EventCard: React.FC<EventCardProps> = ({ event, onSelectEvent }) =>
         </div>
       </div>
 
-      {/* Card Content Area */}
-      <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between text-left">
-        <div>
-          {/* Date & Location Metas */}
-          <div className="flex flex-wrap items-center gap-y-1 gap-x-3 text-xs text-slate-500 mb-2.5">
-            <span className="inline-flex items-center gap-1 font-medium">
-              <Calendar className="w-3.5 h-3.5 text-blue-600" />
-              {formatDate(event.date)}
-            </span>
-            <span className="text-slate-300">•</span>
-            <span className="inline-flex items-center gap-1 truncate max-w-[190px]">
-              <MapPin className="w-3.5 h-3.5 text-slate-400" />
-              {event.location}
-            </span>
+      {/* Card Content Area (Liquid Metal) */}
+      <div
+        className="liquid-metal-btn relative flex-1 flex flex-col p-[2px] overflow-hidden rounded-b-2xl"
+        style={
+          {
+            '--lm-back': '#3b82f6',
+            '--lm-tint': '#93c5fd',
+            '--lm-duration': '4.2s',
+            '--lm-duration-alt': '6.4s',
+          } as React.CSSProperties
+        }
+      >
+        <span aria-hidden="true" className="liquid-metal-layer liquid-metal-primary" />
+        <span aria-hidden="true" className="liquid-metal-layer liquid-metal-secondary" />
+        <div className="liquid-metal-core relative z-10 p-5 sm:p-6 flex-1 flex flex-col justify-between text-left rounded-b-[14px]">
+          <span aria-hidden="true" className="liquid-metal-sheen" />
+          <div className="relative z-10">
+            {/* Date & Location Metas */}
+            <div className="flex flex-wrap items-center gap-y-1 gap-x-3 text-xs text-slate-300 mb-2.5">
+              <span className="inline-flex items-center gap-1 font-medium text-sky-200">
+                <Calendar className="w-3.5 h-3.5 text-sky-400" />
+                {formatDate(event.date)}
+              </span>
+              <span className="text-slate-500">•</span>
+              <span className="inline-flex items-center gap-1 truncate max-w-[190px] text-slate-300">
+                <MapPin className="w-3.5 h-3.5 text-sky-400/80" />
+                {event.location}
+              </span>
+            </div>
+
+            {/* Event Title */}
+            <h3 className="text-base sm:text-lg font-bold text-white group-hover:text-sky-200 transition-colors line-clamp-2 leading-snug font-['Poppins'] mb-2">
+              {event.title}
+            </h3>
+
+            {/* Event Summary */}
+            <p className="text-xs sm:text-sm text-slate-200 line-clamp-2 leading-relaxed">
+              {event.summary}
+            </p>
           </div>
 
-          {/* Event Title */}
-          <h3 className="text-base sm:text-lg font-bold text-[#0F2042] group-hover:text-blue-600 transition-colors line-clamp-2 leading-snug font-['Poppins'] mb-2">
-            {event.title}
-          </h3>
-
-          {/* Event Summary */}
-          <p className="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">
-            {event.summary}
-          </p>
-        </div>
-
-        {/* Bottom Micro Footer */}
-        <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-blue-600 group-hover:text-blue-700">
-          <span className="font-['Poppins'] tracking-wide">
-            {photoCount} Photos · {videoCount} {videoCount === 1 ? 'Video' : 'Videos'}
-          </span>
-          <span className="inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-            View Gallery &amp; Details →
-          </span>
+          {/* Bottom Micro Footer */}
+          <div className="relative z-10 pt-4 mt-4 border-t border-white/15 flex items-center justify-between text-xs font-semibold text-sky-300 group-hover:text-white">
+            <span className="font-['Poppins'] tracking-wide">
+              {photoCount} Photos · {videoCount} {videoCount === 1 ? 'Video' : 'Videos'}
+            </span>
+            <span className="inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+              View Gallery &amp; Details →
+            </span>
+          </div>
         </div>
       </div>
     </a>
