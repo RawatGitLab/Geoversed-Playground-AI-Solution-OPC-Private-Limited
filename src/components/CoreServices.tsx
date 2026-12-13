@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, CheckCircle2, Layers } from 'lucide-react';
+import { CheckCircle2, Layers } from 'lucide-react';
 import { ServiceItem } from '../types';
 import { CORE_SERVICES } from '../data/servicesData';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -237,14 +237,6 @@ export const CoreServices: React.FC<CoreServicesProps> = ({
                 className="w-full sm:w-auto justify-center text-xs sm:text-sm font-semibold text-slate-700 hover:text-blue-600 bg-white hover:bg-slate-50 transition-colors cursor-pointer py-2.5 px-4 rounded-xl border border-slate-200/90 shadow-2xs inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <span>{t('services.viewSpecifications')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onSelectServiceForQuote(activePillarService)}
-                className="w-full sm:w-auto justify-center text-xs sm:text-sm font-semibold text-white bg-[#800000] hover:bg-[#600000] border border-[#800000] inline-flex items-center gap-1.5 group/btn cursor-pointer py-2.5 px-4 rounded-xl transition-all duration-200 whitespace-nowrap shadow-sm"
-              >
-                <span>{t('services.requestQuote')}</span>
-                <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
               </button>
             </div>
           </div>

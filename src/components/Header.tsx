@@ -549,14 +549,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuote, onOpenSitemap, onOp
             <span className="hidden sm:inline">Share</span>
           </button>
 
-          <button
-            id="header-get-quote-btn"
-            onClick={onOpenQuote}
-            className="hidden sm:inline-flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-5 py-2.5 rounded-full transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 cursor-pointer font-['Poppins']"
-          >
-            {t('nav.getQuote')}
-          </button>
-
           {/* Mobile & Tablet / iPad Hamburger Toggle Button */}
           <button
             id="mobile-menu-toggle-btn"

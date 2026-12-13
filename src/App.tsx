@@ -19,14 +19,16 @@ const CoreServices = lazy(() =>
 const AboutSection = lazy(() =>
   import('./components/AboutSection').then((m) => ({ default: m.AboutSection }))
 );
+const CorporateCharterSection = lazy(() =>
+  import('./components/CorporateCharterSection').then((m) => ({
+    default: m.CorporateCharterSection,
+  }))
+);
 const ProjectsSection = lazy(() =>
   import('./components/ProjectsSection').then((m) => ({ default: m.ProjectsSection }))
 );
 const InsightsSection = lazy(() =>
   import('./components/InsightsSection').then((m) => ({ default: m.InsightsSection }))
-);
-const CertificationsSection = lazy(() =>
-  import('./components/CertificationsSection').then((m) => ({ default: m.CertificationsSection }))
 );
 const ContactSection = lazy(() =>
   import('./components/ContactSection').then((m) => ({ default: m.ContactSection }))
@@ -171,19 +173,19 @@ export default function App() {
 
           {/* Lazy-loaded below-the-fold sections */}
           <Suspense fallback={<div className="w-full min-h-[300px]" />}>
-            {/* 2. Core Services Grid Section (Second from top) */}
+            {/* 2. About Section (Second from top) */}
+            <AboutSection />
+
+            {/* 3. Core Services Grid Section */}
             <CoreServices
               onSelectServiceForQuote={(srv) => handleOpenQuote(srv)}
               onOpenDetails={handleOpenDetails}
             />
 
-            {/* 3. Events Section */}
+            {/* 4. Events Section */}
             <EventsSection
               onSelectEvent={handleSelectEvent}
             />
-
-            {/* 4. About Section */}
-            <AboutSection />
 
             {/* 5. Projects Section */}
             <ProjectsSection
@@ -201,8 +203,8 @@ export default function App() {
             {/* 7. Director Section */}
             <DirectorSection />
 
-            {/* 8. Certifications & Achievements Section */}
-            <CertificationsSection />
+            {/* 8. Corporate Charter & Institutional Profile Section (Second last from bottom) */}
+            <CorporateCharterSection />
 
             {/* 9. Contact Section */}
             <ContactSection />
