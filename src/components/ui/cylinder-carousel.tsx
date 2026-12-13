@@ -423,42 +423,57 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
                     )}
                   </div>
 
-                  {/* Pillar Card Footer Content */}
-                  <div className="h-[42%] p-3.5 flex flex-col justify-between bg-white">
-                    <div>
-                      {item.category && (
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#800000]/80 truncate mb-1">
-                          {item.category}
-                        </p>
-                      )}
-                      <h3 className="text-xs lg:text-[13px] font-bold text-slate-900 leading-snug line-clamp-2 font-['Poppins']">
-                        {item.title || item.alt}
-                      </h3>
-                    </div>
+                  {/* Pillar Card Footer Content (Liquid Metal) */}
+                  <div
+                    className="liquid-metal-btn relative h-[42%] p-[2px] overflow-hidden rounded-b-2xl"
+                    style={
+                      {
+                        '--lm-back': '#3b82f6',
+                        '--lm-tint': '#93c5fd',
+                        '--lm-duration': '4.2s',
+                        '--lm-duration-alt': '6.4s',
+                      } as React.CSSProperties
+                    }
+                  >
+                    <span aria-hidden="true" className="liquid-metal-layer liquid-metal-primary" />
+                    <span aria-hidden="true" className="liquid-metal-layer liquid-metal-secondary" />
+                    <div className="liquid-metal-core relative z-10 h-full p-3 flex flex-col justify-between rounded-b-[14px]">
+                      <span aria-hidden="true" className="liquid-metal-sheen" />
+                      <div className="relative z-10">
+                        {item.category && (
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-sky-300 truncate mb-0.5">
+                            {item.category}
+                          </p>
+                        )}
+                        <h3 className="text-xs lg:text-[13px] font-bold text-white leading-snug line-clamp-2 font-['Poppins']">
+                          {item.title || item.alt}
+                        </h3>
+                      </div>
 
-                    <div className="flex items-center justify-between pt-1 border-t border-slate-100">
-                      <button
-                        type="button"
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (isFront) {
-                            onSelectItem?.(item, idx);
-                          } else {
-                            rotateToIndex(idx);
-                          }
-                        }}
-                        className={`text-[10px] font-semibold tracking-wide cursor-pointer transition-colors hover:underline ${
-                          isFront
-                            ? 'text-[#800000] hover:text-[#600000]'
-                            : 'text-slate-500 hover:text-[#800000]'
-                        }`}
-                      >
-                        {isFront ? 'Click for Specs →' : 'Click to Focus'}
-                      </button>
-                      <span className="text-[10px] font-mono font-semibold text-slate-400">
-                        {String(idx + 1).padStart(2, '0')}/{String(count).padStart(2, '0')}
-                      </span>
+                      <div className="relative z-10 flex items-center justify-between pt-1 border-t border-white/15">
+                        <button
+                          type="button"
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (isFront) {
+                              onSelectItem?.(item, idx);
+                            } else {
+                              rotateToIndex(idx);
+                            }
+                          }}
+                          className={`text-[10px] font-semibold tracking-wide cursor-pointer transition-colors hover:underline ${
+                            isFront
+                              ? 'text-sky-300 hover:text-white'
+                              : 'text-slate-300 hover:text-sky-200'
+                          }`}
+                        >
+                          {isFront ? 'Click for Specs →' : 'Click to Focus'}
+                        </button>
+                        <span className="text-[10px] font-mono font-semibold text-slate-300/90">
+                          {String(idx + 1).padStart(2, '0')}/{String(count).padStart(2, '0')}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -568,15 +583,32 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
                       </span>
                     )}
                   </div>
-                  <div className="p-3.5">
-                    {item.category && (
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#800000]/80 truncate mb-1">
-                        {item.category}
-                      </p>
-                    )}
-                    <h3 className="text-sm font-bold text-slate-900 leading-snug line-clamp-2 font-['Poppins']">
-                      {item.title || item.alt}
-                    </h3>
+                  <div
+                    className="liquid-metal-btn relative p-[2px] overflow-hidden rounded-b-2xl"
+                    style={
+                      {
+                        '--lm-back': '#3b82f6',
+                        '--lm-tint': '#93c5fd',
+                        '--lm-duration': '4.2s',
+                        '--lm-duration-alt': '6.4s',
+                      } as React.CSSProperties
+                    }
+                  >
+                    <span aria-hidden="true" className="liquid-metal-layer liquid-metal-primary" />
+                    <span aria-hidden="true" className="liquid-metal-layer liquid-metal-secondary" />
+                    <div className="liquid-metal-core relative z-10 p-3.5 rounded-b-[14px]">
+                      <span aria-hidden="true" className="liquid-metal-sheen" />
+                      <div className="relative z-10">
+                        {item.category && (
+                          <p className="text-[10px] font-semibold uppercase tracking-wider text-sky-300 truncate mb-1">
+                            {item.category}
+                          </p>
+                        )}
+                        <h3 className="text-sm font-bold text-white leading-snug line-clamp-2 font-['Poppins']">
+                          {item.title || item.alt}
+                        </h3>
+                      </div>
+                    </div>
                   </div>
                 </div>
               );

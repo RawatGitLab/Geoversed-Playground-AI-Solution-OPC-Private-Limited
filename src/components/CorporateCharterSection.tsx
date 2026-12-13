@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 
 import { useLanguage } from '../i18n/LanguageContext';
+import { LiquidMetalSurface } from './ui/liquid-metal';
 
 export const CorporateCharterSection: React.FC = () => {
   const { t } = useLanguage();
@@ -125,30 +126,55 @@ export const CorporateCharterSection: React.FC = () => {
   return (
     <section
       id="corporate-charter"
-      className="relative py-20 lg:py-24 bg-white border-b border-slate-200/80 overflow-hidden scroll-mt-20"
+      className="relative bg-[#071024] border-y border-blue-400/30 overflow-hidden scroll-mt-20"
     >
-      <div className="relative z-10 w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 w-full">
+        <LiquidMetalSurface
+          roundedClassName="rounded-none"
+          className="w-full !p-[3px]"
+          innerClassName="w-full py-16 sm:py-20 lg:py-24 px-4 sm:px-8 lg:px-12"
+          metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+        >
+          <div className="relative z-10 w-full">
         {/* Section Header & Interactive Tab Switcher */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-10 pb-6 border-b border-slate-200/80">
-          <div>
-            <span className="block text-[11px] font-bold uppercase tracking-[0.18em] text-blue-700 font-['Poppins'] mb-2">
-              Statutory Charter &amp; Institutional Profile
-            </span>
-            <h2 className="text-2xl sm:text-3xl lg:text-[34px] font-bold text-slate-900 font-['Poppins'] tracking-tight leading-tight">
-              Corporate Identity, Mandates &amp; Governance
-            </h2>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-10 pb-6 border-b border-white/15">
+          <div className="space-y-3">
+            <div>
+              <LiquidMetalSurface
+                roundedClassName="rounded-full"
+                className="inline-block transition-transform duration-300 hover:-translate-y-0.5"
+                innerClassName="px-4 py-1.5 inline-flex items-center text-[11px] font-bold uppercase tracking-[0.18em] text-white font-['Poppins']"
+                metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+              >
+                <span className="relative z-10">
+                  Statutory Charter &amp; Institutional Profile
+                </span>
+              </LiquidMetalSurface>
+            </div>
+            <div>
+              <LiquidMetalSurface
+                roundedClassName="rounded-2xl sm:rounded-full"
+                className="inline-block max-w-full transition-transform duration-300 hover:-translate-y-0.5"
+                innerClassName="px-5 sm:px-7 py-2 sm:py-2.5"
+                metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+              >
+                <h2 className="relative z-10 text-xl sm:text-3xl lg:text-[32px] font-bold text-white font-['Poppins'] tracking-tight leading-tight">
+                  Corporate Identity, Mandates &amp; Governance
+                </h2>
+              </LiquidMetalSurface>
+            </div>
           </div>
 
           {/* Interactive Tabs Header */}
           <div className="overflow-x-auto pb-1 scrollbar-none -mx-1 px-1">
-            <div className="inline-flex p-1 bg-slate-50 rounded-xl border border-slate-200/90 shadow-2xs gap-1 text-xs font-['Poppins']">
+            <div className="inline-flex p-1 bg-slate-950/55 rounded-xl border border-white/15 shadow-sm gap-1 text-xs font-['Poppins']">
               <button
                 type="button"
                 onClick={() => setActiveTab('profile')}
-                className={`px-3.5 sm:px-4 py-2 rounded-lg font-semibold transition-all duration-200 cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                className={`px-3.5 sm:px-4 py-2 rounded-lg font-semibold transition-all duration-200 cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${
                   activeTab === 'profile'
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white'
+                    ? 'bg-gradient-to-r from-blue-500 to-sky-400 text-white shadow-md shadow-blue-500/30'
+                    : 'text-slate-200 hover:text-white hover:bg-white/10'
                 }`}
               >
                 <Building2 className="w-3.5 h-3.5" />
@@ -158,10 +184,10 @@ export const CorporateCharterSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveTab('objects')}
-                className={`px-3.5 sm:px-4 py-2 rounded-lg font-semibold transition-all duration-200 cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                className={`px-3.5 sm:px-4 py-2 rounded-lg font-semibold transition-all duration-200 cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${
                   activeTab === 'objects'
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white'
+                    ? 'bg-gradient-to-r from-blue-500 to-sky-400 text-white shadow-md shadow-blue-500/30'
+                    : 'text-slate-200 hover:text-white hover:bg-white/10'
                 }`}
               >
                 <Cpu className="w-3.5 h-3.5" />
@@ -171,10 +197,10 @@ export const CorporateCharterSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveTab('missions')}
-                className={`px-3.5 sm:px-4 py-2 rounded-lg font-semibold transition-all duration-200 cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                className={`px-3.5 sm:px-4 py-2 rounded-lg font-semibold transition-all duration-200 cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${
                   activeTab === 'missions'
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white'
+                    ? 'bg-gradient-to-r from-blue-500 to-sky-400 text-white shadow-md shadow-blue-500/30'
+                    : 'text-slate-200 hover:text-white hover:bg-white/10'
                 }`}
               >
                 <Landmark className="w-3.5 h-3.5" />
@@ -184,10 +210,10 @@ export const CorporateCharterSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveTab('governance')}
-                className={`px-3.5 sm:px-4 py-2 rounded-lg font-semibold transition-all duration-200 cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${
+                className={`px-3.5 sm:px-4 py-2 rounded-lg font-semibold transition-all duration-200 cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${
                   activeTab === 'governance'
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white'
+                    ? 'bg-gradient-to-r from-blue-500 to-sky-400 text-white shadow-md shadow-blue-500/30'
+                    : 'text-slate-200 hover:text-white hover:bg-white/10'
                 }`}
               >
                 <Scale className="w-3.5 h-3.5" />
@@ -203,21 +229,26 @@ export const CorporateCharterSection: React.FC = () => {
             {/* Top 2-Column Overview */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
               {/* Left Column: Narrative */}
-              <div className="bg-slate-50/60 rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-5 flex flex-col justify-between h-full">
-                <div className="space-y-4">
-                  <div className="flex items-center gap-2 text-xs font-bold text-blue-600 uppercase tracking-wider font-['Poppins']">
+              <LiquidMetalSurface
+                roundedClassName="rounded-2xl"
+                className="h-full shadow-xl"
+                innerClassName="p-6 sm:p-8 space-y-5 flex flex-col justify-between h-full"
+                metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+              >
+                <div className="relative z-10 space-y-4">
+                  <div className="flex items-center gap-2 text-xs font-bold text-sky-300 uppercase tracking-wider font-['Poppins']">
                     <Mountain className="w-4 h-4" />
                     <span>The GEOVERSED Story &amp; Vision</span>
                   </div>
-                  <h3 className="text-2xl font-bold text-slate-900 font-['Poppins'] leading-snug">
+                  <h3 className="text-2xl font-bold text-white font-['Poppins'] leading-snug">
                     Transforming Geospatial science with Artificial Intelligence from the Central Himalayas
                   </h3>
-                  <p className="text-slate-600 text-sm leading-relaxed">
-                    Headquartered in <strong>Almora, Uttarakhand</strong>, <strong>GEOVERSED PLAYGROUND AI SOLUTION (OPC) PRIVATE LIMITED</strong> was
+                  <p className="text-slate-200/90 text-sm leading-relaxed">
+                    Headquartered in <strong className="text-white">Almora, Uttarakhand</strong>, <strong className="text-white">GEOVERSED PLAYGROUND AI SOLUTION (OPC) PRIVATE LIMITED</strong> was
                     founded to close the crucial divide between empirical on-ground Geography and cutting-edge digital computing.
                     We operate where the fragile Himalayan terrain demands highest accuracy and ethical environmental stewardship.
                   </p>
-                  <p className="text-slate-600 text-sm leading-relaxed">
+                  <p className="text-slate-200/90 text-sm leading-relaxed">
                     Our multidisciplinary team unites geologists, GIS architects, AI software engineers, environmental scientists,
                     and regional planners. Pursuant to our statutory Memorandum of Association, we develop scalable software products,
                     AI models, and comprehensive Detailed Project Reports (DPRs) that empower government departments, private enterprises,
@@ -226,40 +257,45 @@ export const CorporateCharterSection: React.FC = () => {
                 </div>
 
                 {/* Key Metrics Ribbon */}
-                <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-200/80 mt-auto">
+                <div className="relative z-10 grid grid-cols-3 gap-4 pt-4 border-t border-white/15 mt-auto">
                   <div>
-                    <span className="block text-2xl font-bold text-slate-900 font-['Poppins']">13</span>
-                    <span className="text-xs text-slate-500">Districts Covered</span>
+                    <span className="block text-2xl font-bold text-white font-['Poppins']">13</span>
+                    <span className="text-xs text-slate-300">Districts Covered</span>
                   </div>
                   <div>
-                    <span className="block text-2xl font-bold text-blue-600 font-['Poppins']">53,483</span>
-                    <span className="text-xs text-slate-500">km² Himalayan Atlas</span>
+                    <span className="block text-2xl font-bold text-sky-300 font-['Poppins']">53,483</span>
+                    <span className="text-xs text-slate-300">km² Himalayan Atlas</span>
                   </div>
                   <div>
-                    <span className="block text-2xl font-bold text-slate-900 font-['Poppins']">100%</span>
-                    <span className="text-xs text-slate-500">MCA Registered</span>
+                    <span className="block text-2xl font-bold text-white font-['Poppins']">100%</span>
+                    <span className="text-xs text-slate-300">MCA Registered</span>
                   </div>
                 </div>
-              </div>
+              </LiquidMetalSurface>
 
               {/* Right Column: Official MCA Incorporation Card */}
-              <div className="bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#312E81] text-white rounded-2xl p-6 sm:p-7 shadow-xl border border-indigo-500/20 space-y-5 flex flex-col justify-between h-full">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-3 border-b border-white/10">
+              <LiquidMetalSurface
+                roundedClassName="rounded-2xl"
+                className="h-full shadow-xl"
+                innerClassName="p-6 sm:p-7 text-white space-y-5 flex flex-col justify-between h-full"
+                metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+              >
+                <div className="relative z-10 space-y-4">
+                  <div className="flex items-center justify-between pb-3 border-b border-white/15">
                     <div className="flex items-center gap-2">
-                      <ShieldCheck className="w-5 h-5 text-sky-400" />
-                      <span className="font-bold text-xs uppercase tracking-wider text-slate-200 font-['Poppins']">
+                      <ShieldCheck className="w-5 h-5 text-sky-300" />
+                      <span className="font-bold text-xs uppercase tracking-wider text-slate-100 font-['Poppins']">
                         Official Incorporation Data
                       </span>
                     </div>
-                    <span className="text-[10px] font-semibold bg-amber-400/10 text-amber-300 px-2.5 py-0.5 rounded-full border border-amber-400/20">
+                    <span className="text-[10px] font-semibold bg-amber-400/15 text-amber-200 px-2.5 py-0.5 rounded-full border border-amber-300/30">
                       Govt. of India
                     </span>
                   </div>
 
                   <div className="space-y-3.5 text-xs">
                     <div>
-                      <span className="text-slate-400 block text-[11px] font-medium">Corporate Legal Entity</span>
+                      <span className="text-slate-300 block text-[11px] font-medium">Corporate Legal Entity</span>
                       <strong className="text-white text-sm font-['Poppins'] leading-tight block mt-0.5">
                         GEOVERSED PLAYGROUND AI SOLUTION (OPC) PRIVATE LIMITED
                       </strong>
@@ -267,27 +303,27 @@ export const CorporateCharterSection: React.FC = () => {
 
                     <div className="grid grid-cols-2 gap-3 pt-1">
                       <div>
-                        <span className="text-slate-400 block text-[11px] font-medium">Company Structure</span>
-                        <span className="text-slate-200 font-semibold">One Person Company (OPC)</span>
-                        <span className="text-[10px] text-slate-400 block">Limited by Shares</span>
+                        <span className="text-slate-300 block text-[11px] font-medium">Company Structure</span>
+                        <span className="text-white font-semibold">One Person Company (OPC)</span>
+                        <span className="text-[10px] text-slate-300 block">Limited by Shares</span>
                       </div>
                       <div>
-                        <span className="text-slate-400 block text-[11px] font-medium">Statutory Forms</span>
-                        <span className="text-slate-200 font-semibold">INC-33 (e-MOA)</span>
-                        <span className="text-[10px] text-slate-400 block">INC-34 (e-AOA)</span>
+                        <span className="text-slate-300 block text-[11px] font-medium">Statutory Forms</span>
+                        <span className="text-white font-semibold">INC-33 (e-MOA)</span>
+                        <span className="text-[10px] text-slate-300 block">INC-34 (e-AOA)</span>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-3 pt-1">
                       <div>
-                        <span className="text-slate-400 block text-[11px] font-medium">State of Incorporation</span>
-                        <span className="text-slate-200 font-semibold flex items-center gap-1">
-                          <MapPin className="w-3.5 h-3.5 text-sky-400" /> Uttarakhand
+                        <span className="text-slate-300 block text-[11px] font-medium">State of Incorporation</span>
+                        <span className="text-white font-semibold flex items-center gap-1">
+                          <MapPin className="w-3.5 h-3.5 text-sky-300" /> Uttarakhand
                         </span>
                       </div>
                       <div>
-                        <span className="text-slate-400 block text-[11px] font-medium">Certificate of Incorporation</span>
-                        <span className="text-slate-200 font-semibold flex items-center gap-1">
+                        <span className="text-slate-300 block text-[11px] font-medium">Certificate of Incorporation</span>
+                        <span className="text-slate-100 font-semibold flex items-center gap-1">
                           <a
                             href="/reports/Certificate_of_incorporation.pdf"
                             target="_blank"
@@ -295,21 +331,21 @@ export const CorporateCharterSection: React.FC = () => {
                             className="inline-flex items-center gap-1.5 text-sky-300 hover:text-sky-200 transition-colors group/cert"
                             title="Open Official Certificate of Incorporation (PDF)"
                           >
-                            <ShieldCheck className="w-3.5 h-3.5 text-sky-400" />
-                            <span className="underline underline-offset-2 decoration-sky-400/40 group-hover/cert:decoration-sky-300">
+                            <ShieldCheck className="w-3.5 h-3.5 text-sky-300" />
+                            <span className="underline underline-offset-2 decoration-sky-300/40 group-hover/cert:decoration-sky-200">
                               Certificate
                             </span>
-                            <ExternalLink className="w-3 h-3 text-slate-300 group-hover/cert:text-sky-200" />
+                            <ExternalLink className="w-3 h-3 text-slate-200 group-hover/cert:text-sky-200" />
                           </a>
                         </span>
-                        <span className="text-[10px] text-slate-400 block">MCA Govt. of India</span>
+                        <span className="text-[10px] text-slate-300 block">MCA Govt. of India</span>
                       </div>
                     </div>
 
-                    <div className="pt-2 border-t border-white/10">
-                      <span className="text-slate-400 block text-[11px] font-medium">Founder &amp; Director</span>
+                    <div className="pt-2 border-t border-white/15">
+                      <span className="text-slate-300 block text-[11px] font-medium">Founder &amp; Director</span>
                       <div className="flex items-center gap-2 mt-1">
-                        <div className="w-7 h-7 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-300">
+                        <div className="w-7 h-7 rounded-full bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-200">
                           <UserCheck className="w-4 h-4" />
                         </div>
                         <div>
@@ -321,13 +357,13 @@ export const CorporateCharterSection: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-white/10 text-xs mt-auto">
-                  <span className="text-slate-400 block text-[11px] font-medium">Registered Office Address</span>
-                  <p className="text-slate-300 text-[11px] leading-relaxed mt-0.5">
+                <div className="relative z-10 pt-3 border-t border-white/15 text-xs mt-auto">
+                  <span className="text-slate-300 block text-[11px] font-medium">Registered Office Address</span>
+                  <p className="text-slate-200 text-[11px] leading-relaxed mt-0.5">
                     Khatyari, Manoj Vihar, Almora, Uttarakhand – 263601, India
                   </p>
                 </div>
-              </div>
+              </LiquidMetalSurface>
             </div>
 
             {/* 4 Pillars Summary */}
@@ -356,20 +392,25 @@ export const CorporateCharterSection: React.FC = () => {
               ].map((item, idx) => {
                 const Icon = item.icon;
                 return (
-                  <div
+                  <LiquidMetalSurface
                     key={idx}
-                    className="bg-slate-50/70 hover:bg-white rounded-xl p-5 border border-slate-200/80 shadow-xs hover:border-blue-300 hover:shadow-md transition-all duration-300 group"
+                    roundedClassName="rounded-xl"
+                    className="h-full hover:-translate-y-1 transition-transform duration-300 shadow-lg"
+                    innerClassName="p-5 flex flex-col h-full"
+                    metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
                   >
-                    <div className="w-10 h-10 rounded-xl bg-blue-50 group-hover:bg-blue-600 flex items-center justify-center text-blue-600 group-hover:text-white transition-colors mb-3">
-                      <Icon className="w-5 h-5" />
+                    <div className="relative z-10 flex flex-col h-full">
+                      <div className="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/30 group-hover:bg-blue-500 flex items-center justify-center text-sky-300 group-hover:text-white transition-colors mb-3">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <h4 className="font-bold text-sm text-white group-hover:text-sky-200 transition-colors font-['Poppins'] mb-1.5">
+                        {item.title}
+                      </h4>
+                      <p className="text-xs text-slate-200/85 leading-relaxed">
+                        {item.desc}
+                      </p>
                     </div>
-                    <h4 className="font-bold text-sm text-slate-900 group-hover:text-blue-600 transition-colors font-['Poppins'] mb-1.5">
-                      {item.title}
-                    </h4>
-                    <p className="text-xs text-slate-500 leading-relaxed">
-                      {item.desc}
-                    </p>
-                  </div>
+                  </LiquidMetalSurface>
                 );
               })}
             </div>
@@ -379,75 +420,85 @@ export const CorporateCharterSection: React.FC = () => {
         {/* Tab 2: Core e-MOA Objects & SaaS Platforms */}
         {activeTab === 'objects' && (
           <div className="space-y-6 animate-fadeIn">
-            <div className="bg-slate-50/70 rounded-2xl p-6 border border-slate-200/80 shadow-xs">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-3 border-b border-slate-200/70">
-                <div>
-                  <h3 className="text-xl font-bold text-[#0F2042] font-['Poppins'] flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-blue-600" />
-                    Clause 3(a) — The Objects Pursued by the Company on Incorporation
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Extracted from official Ministry of Corporate Affairs Form No. INC-33 (e-Memorandum of Association)
-                  </p>
+            <LiquidMetalSurface
+              roundedClassName="rounded-2xl"
+              className="shadow-lg"
+              innerClassName="p-6"
+              metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+            >
+              <div className="relative z-10">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-3 border-b border-white/15">
+                  <div>
+                    <h3 className="text-xl font-bold text-white font-['Poppins'] flex items-center gap-2">
+                      <FileText className="w-5 h-5 text-sky-300" />
+                      Clause 3(a) — The Objects Pursued by the Company on Incorporation
+                    </h3>
+                    <p className="text-xs text-slate-300 mt-0.5">
+                      Extracted from official Ministry of Corporate Affairs Form No. INC-33 (e-Memorandum of Association)
+                    </p>
+                  </div>
+                  <span className="text-[11px] font-semibold text-sky-200 bg-sky-500/15 px-3 py-1 rounded-full border border-sky-400/30 self-start sm:self-auto">
+                    10 Comprehensive Clauses
+                  </span>
                 </div>
-                <span className="text-[11px] font-semibold text-[#0F2042] bg-white px-3 py-1 rounded-full border border-slate-200 self-start sm:self-auto">
-                  10 Comprehensive Clauses
-                </span>
+                <p className="text-slate-200/90 text-xs sm:text-sm leading-relaxed">
+                  The Company is legally authorized to design, develop, operate, and scale enterprise-grade software products,
+                  AI platforms, geospatial data engines, and Detailed Project Reports. Here is the operational framework of our charter:
+                </p>
               </div>
-              <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                The Company is legally authorized to design, develop, operate, and scale enterprise-grade software products,
-                AI platforms, geospatial data engines, and Detailed Project Reports. Here is the operational framework of our charter:
-              </p>
-            </div>
+            </LiquidMetalSurface>
 
             {/* 4 Objects Cards Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {coreObjects.map((obj, index) => {
                 const Icon = obj.icon;
                 return (
-                  <div
+                  <LiquidMetalSurface
                     key={index}
-                    className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:border-[#B3864B]/40 transition-all duration-300 flex flex-col justify-between"
+                    roundedClassName="rounded-2xl"
+                    className="h-full shadow-lg hover:-translate-y-1 transition-transform duration-300"
+                    innerClassName="p-6 flex flex-col justify-between h-full"
+                    metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
                   >
-                    <div>
+                    <div className="relative z-10">
                       <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-9 h-9 rounded-lg bg-[#0F2042] text-white flex items-center justify-center font-bold text-xs font-['Poppins']">
+                          <div className="w-9 h-9 rounded-lg bg-sky-500/20 border border-sky-400/30 text-sky-200 flex items-center justify-center font-bold text-xs font-['Poppins']">
                             {obj.number}
                           </div>
                           <div>
-                            <h4 className="font-bold text-base text-[#0F2042] font-['Poppins']">
+                            <h4 className="font-bold text-base text-white font-['Poppins']">
                               {obj.title}
                             </h4>
-                            <span className="text-[10px] font-mono font-medium text-blue-600">
+                            <span className="text-[10px] font-mono font-medium text-sky-300">
                               {obj.clause}
                             </span>
                           </div>
                         </div>
-                        <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600">
+                        <div className="w-8 h-8 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center text-sky-200">
                           <Icon className="w-4 h-4" />
                         </div>
                       </div>
 
-                      <p className="text-xs font-medium text-slate-700 mb-4 italic bg-[#F8F9FA] p-2.5 rounded-lg border border-slate-200/60">
+                      <p className="text-xs font-medium text-sky-100 mb-4 italic bg-slate-950/40 p-2.5 rounded-lg border border-white/10">
                         "{obj.headline}"
                       </p>
 
                       <ul className="space-y-2 mb-4">
                         {obj.points.map((pt, pidx) => (
-                          <li key={pidx} className="flex items-start gap-2 text-xs text-slate-600 leading-relaxed">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
+                          <li key={pidx} className="flex items-start gap-2 text-xs text-slate-200/90 leading-relaxed">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-sky-300 shrink-0 mt-0.5" />
                             <span>{pt}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500 font-['Poppins']">
+                    <div className="relative z-10 pt-3 border-t border-white/15 flex items-center justify-between text-[11px] text-slate-300 font-['Poppins']">
                       <span>e-MOA Compliant</span>
-                      <span className="text-[#0F2042] font-semibold">Active Operations</span>
+                      <span className="text-sky-300 font-semibold">Active Operations</span>
                     </div>
-                  </div>
+                  </LiquidMetalSurface>
                 );
               })}
             </div>
@@ -458,46 +509,56 @@ export const CorporateCharterSection: React.FC = () => {
         {activeTab === 'missions' && (
           <div className="space-y-6 animate-fadeIn">
             {/* Context Box */}
-            <div className="bg-gradient-to-r from-[#0F2042] to-[#1a3365] text-white rounded-2xl p-6 sm:p-7 shadow-md">
-              <div className="flex items-center gap-2 text-sky-300 text-xs font-bold uppercase tracking-wider font-['Poppins'] mb-1.5">
-                <Landmark className="w-4 h-4" />
-                <span>Statutory Mandate: Clause 3(a)(10) of e-MOA</span>
+            <LiquidMetalSurface
+              roundedClassName="rounded-2xl"
+              className="shadow-lg"
+              innerClassName="p-6 sm:p-7 text-white"
+              metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+            >
+              <div className="relative z-10">
+                <div className="flex items-center gap-2 text-sky-300 text-xs font-bold uppercase tracking-wider font-['Poppins'] mb-1.5">
+                  <Landmark className="w-4 h-4" />
+                  <span>Statutory Mandate: Clause 3(a)(10) of e-MOA</span>
+                </div>
+                <h3 className="text-xl sm:text-2xl font-bold font-['Poppins'] mb-2">
+                  Technical Consultants &amp; Implementing Agency for National Flagship Programs
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-4xl">
+                  Pursuant to Clause 10 of our Memorandum of Association, GEOVERSED is chartered to act as technical consultants,
+                  service providers, or implementing agencies for Government departments, Public Sector Undertakings (PSUs),
+                  and institutional bodies across India's foremost socio-economic and infrastructural programs.
+                </p>
               </div>
-              <h3 className="text-xl sm:text-2xl font-bold font-['Poppins'] mb-2">
-                Technical Consultants &amp; Implementing Agency for National Flagship Programs
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-4xl">
-                Pursuant to Clause 10 of our Memorandum of Association, GEOVERSED is chartered to act as technical consultants,
-                service providers, or implementing agencies for Government departments, Public Sector Undertakings (PSUs),
-                and institutional bodies across India's foremost socio-economic and infrastructural programs.
-              </p>
-            </div>
+            </LiquidMetalSurface>
 
             {/* 8 National Missions Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {nationalMissions.map((item, index) => (
-                <div
+                <LiquidMetalSurface
                   key={index}
-                  className="bg-slate-50/70 hover:bg-white rounded-xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between"
+                  roundedClassName="rounded-xl"
+                  className="h-full shadow-lg hover:-translate-y-1 transition-transform duration-300"
+                  innerClassName="p-5 flex flex-col justify-between h-full"
+                  metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
                 >
-                  <div>
+                  <div className="relative z-10">
                     <div className="flex items-center justify-between gap-1 mb-2">
-                      <h4 className="font-bold text-sm text-[#0F2042] font-['Poppins']">
+                      <h4 className="font-bold text-sm text-white font-['Poppins']">
                         {item.name}
                       </h4>
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-100 shrink-0">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-sky-500/15 text-sky-200 border border-sky-400/30 shrink-0">
                         {item.tag}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-600 leading-relaxed">
+                    <p className="text-xs text-slate-200/85 leading-relaxed">
                       {item.desc}
                     </p>
                   </div>
-                  <div className="mt-4 pt-2.5 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-blue-600 font-semibold">
+                  <div className="relative z-10 mt-4 pt-2.5 border-t border-white/15 flex items-center justify-between text-[11px] text-sky-300 font-semibold">
                     <span>Active Domain</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </div>
-                </div>
+                </LiquidMetalSurface>
               ))}
             </div>
           </div>
@@ -508,62 +569,78 @@ export const CorporateCharterSection: React.FC = () => {
           <div className="space-y-6 animate-fadeIn">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* R&D and Academic Institution Objects */}
-              <div className="bg-slate-50/70 rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-xs space-y-4">
-                <div className="flex items-center gap-2 text-blue-600 font-bold text-xs uppercase tracking-wider font-['Poppins']">
-                  <GraduationCap className="w-4 h-4" />
-                  <span>Clause 3(b)(3) — Academic &amp; R&amp;D Centers</span>
+              <LiquidMetalSurface
+                roundedClassName="rounded-2xl"
+                className="h-full shadow-lg"
+                innerClassName="p-6 sm:p-7 space-y-4 h-full"
+                metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+              >
+                <div className="relative z-10 space-y-4">
+                  <div className="flex items-center gap-2 text-sky-300 font-bold text-xs uppercase tracking-wider font-['Poppins']">
+                    <GraduationCap className="w-4 h-4" />
+                    <span>Clause 3(b)(3) — Academic &amp; R&amp;D Centers</span>
+                  </div>
+                  <h3 className="text-xl font-bold text-white font-['Poppins']">
+                    Research Centers &amp; Accredited Certificate Academies
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-200/90 leading-relaxed">
+                    As specifically authorized by the Ministry of Corporate Affairs, GEOVERSED is mandated to establish,
+                    maintain, and operate state-of-the-art research and development centers, technical training hubs,
+                    and technical institutes in Almora and regional campuses.
+                  </p>
+                  <div className="space-y-2 pt-2">
+                    {[
+                      'Conduct professional certificate courses in GIS, Remote Sensing, GPS, and Drone Mapping',
+                      'NEP 2020 curriculum design for undergraduate and postgraduate university departments',
+                      'One-on-one thesis and dissertation supervision across Geoinformatics and Mountain Geography',
+                      'Intellectual property (IPR) generation, patenting, and proprietary GeoAI software commercialization',
+                    ].map((pt, pidx) => (
+                      <div key={pidx} className="flex items-start gap-2 text-xs text-slate-200/90">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-sky-300 shrink-0 mt-0.5" />
+                        <span>{pt}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <h3 className="text-xl font-bold text-[#0F2042] font-['Poppins']">
-                  Research Centers &amp; Accredited Certificate Academies
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  As specifically authorized by the Ministry of Corporate Affairs, GEOVERSED is mandated to establish,
-                  maintain, and operate state-of-the-art research and development centers, technical training hubs,
-                  and technical institutes in Almora and regional campuses.
-                </p>
-                <div className="space-y-2 pt-2">
-                  {[
-                    'Conduct professional certificate courses in GIS, Remote Sensing, GPS, and Drone Mapping',
-                    'NEP 2020 curriculum design for undergraduate and postgraduate university departments',
-                    'One-on-one thesis and dissertation supervision across Geoinformatics and Mountain Geography',
-                    'Intellectual property (IPR) generation, patenting, and proprietary GeoAI software commercialization',
-                  ].map((pt, pidx) => (
-                    <div key={pidx} className="flex items-start gap-2 text-xs text-slate-700">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
-                      <span>{pt}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              </LiquidMetalSurface>
 
               {/* Legal & Corporate Governance */}
-              <div className="bg-slate-50/70 rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-xs space-y-4">
-                <div className="flex items-center gap-2 text-blue-600 font-bold text-xs uppercase tracking-wider font-['Poppins']">
-                  <Scale className="w-4 h-4" />
-                  <span>INC-34 e-AOA Corporate Governance</span>
-                </div>
-                <h3 className="text-xl font-bold text-[#0F2042] font-['Poppins']">
-                  Statutory Structure &amp; Shareholder Safety
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  The company adheres strictly to the regulatory safeguards of the Companies Act, 2013, ensuring rigorous corporate
-                  integrity, audit accountability, and transparent institutional governance.
-                </p>
-                <div className="space-y-2 pt-2 text-xs text-slate-700">
-                  <div className="p-3 bg-white rounded-lg border border-slate-200/70">
-                    <strong className="text-[#0F2042] block mb-0.5">Section 122 Regulatory Adherence:</strong>
-                    <span>One Person Company governance provisions governing director resolutions, minutes books, and administrative operations.</span>
+              <LiquidMetalSurface
+                roundedClassName="rounded-2xl"
+                className="h-full shadow-lg"
+                innerClassName="p-6 sm:p-7 space-y-4 h-full"
+                metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+              >
+                <div className="relative z-10 space-y-4">
+                  <div className="flex items-center gap-2 text-sky-300 font-bold text-xs uppercase tracking-wider font-['Poppins']">
+                    <Scale className="w-4 h-4" />
+                    <span>INC-34 e-AOA Corporate Governance</span>
                   </div>
+                  <h3 className="text-xl font-bold text-white font-['Poppins']">
+                    Statutory Structure &amp; Shareholder Safety
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-200/90 leading-relaxed">
+                    The company adheres strictly to the regulatory safeguards of the Companies Act, 2013, ensuring rigorous corporate
+                    integrity, audit accountability, and transparent institutional governance.
+                  </p>
+                  <div className="space-y-2.5 pt-2 text-xs text-slate-200/90">
+                    <div className="p-3.5 bg-slate-950/45 rounded-xl border border-white/15">
+                      <strong className="text-white block mb-0.5">Section 122 Regulatory Adherence:</strong>
+                      <span>One Person Company governance provisions governing director resolutions, minutes books, and administrative operations.</span>
+                    </div>
 
-                  <div className="p-3 bg-white rounded-lg border border-slate-200/70">
-                    <strong className="text-[#0F2042] block mb-0.5">Statutory Audit &amp; Witness Verification:</strong>
-                    <span>Incorporation attested by Fellow Chartered Accountant (FCA) CA. Sanjay Karnatak (Membership No. 501670), Noida.</span>
+                    <div className="p-3.5 bg-slate-950/45 rounded-xl border border-white/15">
+                      <strong className="text-white block mb-0.5">Statutory Audit &amp; Witness Verification:</strong>
+                      <span>Incorporation attested by Fellow Chartered Accountant (FCA) CA. Sanjay Karnatak (Membership No. 501670), Noida.</span>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </LiquidMetalSurface>
             </div>
           </div>
         )}
+          </div>
+        </LiquidMetalSurface>
       </div>
 
       {/* Certificate of Incorporation Modal */}

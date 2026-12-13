@@ -4,6 +4,7 @@ import { ServiceItem } from '../types';
 import { CORE_SERVICES } from '../data/servicesData';
 import { useLanguage } from '../i18n/LanguageContext';
 import { CylinderCarousel, CylinderCarouselImage } from './ui/cylinder-carousel';
+import { LiquidMetalSurface } from './ui/liquid-metal';
 import service1Banner from '../assets/images/service_1_banner_1789822361499.webp';
 import service2Banner from '../assets/images/service_2_banner_1789920757626.webp';
 import service3Banner from '../assets/images/service_3_banner_1789921059747.webp';
@@ -169,19 +170,35 @@ export const CoreServices: React.FC<CoreServicesProps> = ({
 
   return (
     <section id="services" className="py-20 lg:py-24 bg-[#F5E4E4] border-t border-[#800000]/10">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full px-4 sm:px-8 lg:px-12">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200/60 text-blue-600 text-xs font-semibold tracking-wider uppercase mb-3 font-['Poppins']">
-            <Layers className="w-3.5 h-3.5" />
-            <span>{t('services.badge')}</span>
+          <div className="mb-3.5 flex justify-center">
+            <LiquidMetalSurface
+              roundedClassName="rounded-full"
+              className="inline-block transition-transform duration-300 hover:-translate-y-0.5"
+              innerClassName="px-4 py-1.5 inline-flex items-center gap-2 text-white text-xs font-semibold tracking-wider uppercase font-['Poppins']"
+              metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+            >
+              <Layers className="relative z-10 w-3.5 h-3.5 text-sky-300" />
+              <span className="relative z-10">{t('services.badge')}</span>
+            </LiquidMetalSurface>
           </div>
-          <h2
-            id="services-section-heading"
-            className="text-slate-900 font-bold text-3xl sm:text-4xl md:text-[40px] tracking-tight font-['Poppins'] mb-4"
-          >
-            {t('services.title')}
-          </h2>
+          <div className="mb-4 flex justify-center">
+            <LiquidMetalSurface
+              roundedClassName="rounded-2xl sm:rounded-full"
+              className="inline-block max-w-full transition-transform duration-300 hover:-translate-y-0.5"
+              innerClassName="px-6 sm:px-9 py-2.5 sm:py-3.5"
+              metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+            >
+              <h2
+                id="services-section-heading"
+                className="relative z-10 text-white font-bold text-2xl sm:text-4xl md:text-[40px] tracking-tight font-['Poppins'] leading-tight"
+              >
+                {t('services.title')}
+              </h2>
+            </LiquidMetalSurface>
+          </div>
           <p
             id="services-section-subtext"
             className="text-slate-600 text-base sm:text-lg leading-relaxed font-normal"
@@ -242,27 +259,32 @@ export const CoreServices: React.FC<CoreServicesProps> = ({
           </div>
         </div>
 
-        {/* Bottom Banner: Royal Indigo CTA Banner matching reference */}
-        <div className="mt-12 bg-[#1E1B4B] rounded-2xl p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl text-white">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-sky-400 tracking-wider uppercase mb-2">
-              <CheckCircle2 className="w-4 h-4 text-sky-400" />
+        {/* Bottom Banner: Liquid Metal CTA Banner */}
+        <LiquidMetalSurface
+          roundedClassName="rounded-2xl"
+          className="mt-12 shadow-xl !p-[3px]"
+          innerClassName="p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 text-white"
+          metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+        >
+          <div className="relative z-10 max-w-2xl">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-sky-300 tracking-wider uppercase mb-2">
+              <CheckCircle2 className="w-4 h-4 text-sky-300" />
               Tailored Himalayan Solutions
             </div>
             <h4 className="text-xl sm:text-2xl font-bold font-['Poppins'] text-white">
               Need a customized geospatial, geomorphological or geographical survey?
             </h4>
-            <p className="text-indigo-200 text-sm mt-2 leading-relaxed">
+            <p className="text-slate-200 text-sm mt-2 leading-relaxed">
               Our multidisciplinary team delivers precision mapping, field data acquisition, and spatial analytics for public agencies and research institutions.
             </p>
           </div>
           <button
             onClick={() => onSelectServiceForQuote(CORE_SERVICES[0])}
-            className="shrink-0 bg-sky-500 hover:bg-sky-400 text-white font-semibold text-sm px-7 py-3.5 rounded-full transition-all duration-300 shadow-lg shadow-sky-500/25 hover:-translate-y-0.5 cursor-pointer font-['Poppins']"
+            className="relative z-10 shrink-0 bg-sky-500 hover:bg-sky-400 text-white font-semibold text-sm px-7 py-3.5 rounded-full transition-all duration-300 shadow-lg shadow-sky-500/25 hover:-translate-y-0.5 cursor-pointer font-['Poppins']"
           >
             Consult With Our Experts
           </button>
-        </div>
+        </LiquidMetalSurface>
       </div>
     </section>
   );

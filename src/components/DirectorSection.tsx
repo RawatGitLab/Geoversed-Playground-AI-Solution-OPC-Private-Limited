@@ -11,6 +11,7 @@ import {
 import { ProfileCard } from './director/ProfileCard';
 import { StatsStrip } from './director/StatsStrip';
 import { SkillGroup } from './director/SkillGroup';
+import { LiquidMetalSurface } from './ui/liquid-metal';
 
 interface VantaEffect {
   destroy: () => void;
@@ -127,16 +128,32 @@ export const DirectorSection: React.FC = () => {
         }}
       />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20 sm:space-y-28">
+      <div className="relative z-10 w-full px-4 sm:px-8 lg:px-12 space-y-20 sm:space-y-28">
         {/* 1. SECTION HEADING */}
         <div className="text-center max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold uppercase tracking-wider font-['Poppins'] mb-3">
-            <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-            <span>Leadership</span>
+          <div className="mb-3.5 flex justify-center">
+            <LiquidMetalSurface
+              roundedClassName="rounded-full"
+              className="inline-block transition-transform duration-300 hover:-translate-y-0.5"
+              innerClassName="px-4 py-1.5 inline-flex items-center gap-2 text-white text-xs font-semibold uppercase tracking-wider font-['Poppins']"
+              metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+            >
+              <Sparkles className="relative z-10 w-3.5 h-3.5 text-sky-300" />
+              <span className="relative z-10">Leadership</span>
+            </LiquidMetalSurface>
           </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 font-['Poppins'] tracking-tight mb-4 leading-tight">
-            About the Director
-          </h2>
+          <div className="mb-4 flex justify-center">
+            <LiquidMetalSurface
+              roundedClassName="rounded-2xl sm:rounded-full"
+              className="inline-block max-w-full transition-transform duration-300 hover:-translate-y-0.5"
+              innerClassName="px-6 sm:px-9 py-2.5 sm:py-3.5"
+              metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+            >
+              <h2 className="relative z-10 text-2xl sm:text-4xl md:text-5xl font-extrabold text-white font-['Poppins'] tracking-tight leading-tight">
+                About the Director
+              </h2>
+            </LiquidMetalSurface>
+          </div>
           <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
             Pioneering geospatial intelligence, sustainable hill planning, and AI-driven g-Governance across India.
           </p>
@@ -155,14 +172,19 @@ export const DirectorSection: React.FC = () => {
 
 
 
-        {/* 7. CLOSING CALL-TO-ACTION */}
-        <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-cyan-950/60 via-slate-900/90 to-indigo-950/60 border border-cyan-500/30 p-8 sm:p-12 text-center md:backdrop-blur-xl shadow-2xl">
+        {/* 7. CLOSING CALL-TO-ACTION (Liquid Metal) */}
+        <LiquidMetalSurface
+          roundedClassName="rounded-3xl"
+          className="shadow-2xl !p-[3px]"
+          innerClassName="relative p-8 sm:p-12 text-center"
+          metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+        >
           {/* Subtle glow orb */}
-          <div className="hidden md:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="hidden md:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-sky-500/15 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 max-w-2xl mx-auto space-y-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-400/15 border border-cyan-400/30 text-cyan-300 text-xs font-semibold uppercase tracking-wider font-['Poppins']">
-              <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-400/15 border border-sky-400/30 text-sky-200 text-xs font-semibold uppercase tracking-wider font-['Poppins']">
+              <Sparkles className="w-3.5 h-3.5 text-sky-300" />
               <span>Collaboration &amp; Consulting</span>
             </div>
 
@@ -170,7 +192,7 @@ export const DirectorSection: React.FC = () => {
               Let&apos;s build something impactful together
             </h3>
 
-            <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
+            <p className="text-slate-200 text-sm sm:text-base leading-relaxed">
               Whether you need strategic advisory for regional GIS master planning, custom cloud spatial platforms, or AI-powered environmental monitoring, our leadership is ready to partner with you.
             </p>
 
@@ -178,14 +200,14 @@ export const DirectorSection: React.FC = () => {
               <a
                 href="#contact"
                 onClick={handleContactClick}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold text-sm shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 transition-all cursor-pointer transform hover:-translate-y-0.5 font-['Poppins']"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold text-sm shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all cursor-pointer transform hover:-translate-y-0.5 font-['Poppins']"
               >
                 <span>Get in Touch</span>
                 <ArrowRight className="w-4 h-4" />
               </a>
             </div>
           </div>
-        </div>
+        </LiquidMetalSurface>
       </div>
 
     </section>

@@ -146,13 +146,23 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ onSelectEvent }) =
       <div className="hidden md:block absolute top-1/3 left-0 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
       <div className="hidden md:block absolute bottom-1/4 right-0 w-96 h-96 bg-sky-400/5 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="w-full px-4 sm:px-8 lg:px-12 relative z-10">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10">
-          {/* Section Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/60 text-blue-700 text-xs sm:text-sm font-semibold mb-3.5 shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5 text-blue-600 animate-pulse" />
-            <span>{t('events.badge')}</span>
+          {/* Section Badge (Liquid Metal) */}
+          <div className="mb-3.5 flex justify-center">
+            <LiquidMetalSurface
+              roundedClassName="rounded-full"
+              className="inline-block transition-transform duration-300 hover:-translate-y-0.5"
+              innerClassName="px-4 py-1.5 inline-flex items-center gap-2 text-white text-xs sm:text-sm font-semibold font-['Poppins']"
+              metalConfig={{
+                colorBack: '#3b82f6',
+                colorTint: '#93c5fd',
+              }}
+            >
+              <Sparkles className="relative z-10 w-3.5 h-3.5 text-sky-300" />
+              <span className="relative z-10">{t('events.badge')}</span>
+            </LiquidMetalSurface>
           </div>
 
           {/* Main Title (Liquid Metal) */}

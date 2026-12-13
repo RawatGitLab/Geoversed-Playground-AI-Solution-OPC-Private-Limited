@@ -8,9 +8,15 @@ import {
 
 import { useLanguage } from '../i18n/LanguageContext';
 import { PerspectiveGrid } from './ui/perspective-grid';
+import { LiquidMetalSurface } from './ui/liquid-metal';
 import visionBannerImg from '../assets/images/about_vision_banner_1797139420771.jpg';
 import missionBannerImg from '../assets/images/about_mission_banner_1797139421546.jpg';
 import objectivesBannerImg from '../assets/images/about_objectives_banner_1797139422482.jpg';
+
+const LIQUID_METAL_CONFIG = {
+  colorBack: '#3b82f6',
+  colorTint: '#93c5fd',
+};
 
 export const AboutSection: React.FC = () => {
   const { t } = useLanguage();
@@ -100,23 +106,46 @@ export const AboutSection: React.FC = () => {
   return (
     <section
       id="about"
-      className="relative py-20 lg:py-24 bg-[#F4F8FF] border-y border-blue-200/70 overflow-hidden"
+      className="relative bg-[#071024] border-y border-blue-400/30 overflow-hidden"
     >
       {/* 3D Perspective Grid Background */}
       <PerspectiveGrid rows={20} cols={20} className="z-0" />
 
-      <div className="relative z-10 w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 w-full">
+        <LiquidMetalSurface
+          roundedClassName="rounded-none"
+          className="w-full !p-[3px]"
+          innerClassName="w-full py-16 sm:py-20 lg:py-24 px-4 sm:px-8 lg:px-12"
+          metalConfig={LIQUID_METAL_CONFIG}
+        >
+          <div className="relative z-10 w-full max-w-[1440px] mx-auto">
 
         {/* 1. Section Header — Leading Editorial Introduction */}
-        <div className="text-center max-w-3xl mx-auto mb-14 lg:mb-16">
-          <div className="inline-flex items-center gap-2 text-blue-700 text-xs font-bold uppercase tracking-[0.18em] font-['Poppins'] mb-3">
-            <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-            <span>{t('about.badge')}</span>
+        <div className="text-center max-w-3xl mx-auto mb-12 lg:mb-14">
+          <div className="mb-3.5 flex justify-center">
+            <LiquidMetalSurface
+              roundedClassName="rounded-full"
+              className="inline-block transition-transform duration-300 hover:-translate-y-0.5"
+              innerClassName="px-4 py-1.5 inline-flex items-center gap-2 text-white text-xs font-bold uppercase tracking-[0.18em] font-['Poppins']"
+              metalConfig={LIQUID_METAL_CONFIG}
+            >
+              <Sparkles className="relative z-10 w-3.5 h-3.5 text-sky-300" />
+              <span className="relative z-10">{t('about.badge')}</span>
+            </LiquidMetalSurface>
           </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-bold text-slate-900 font-['Poppins'] tracking-tight mb-4 leading-[1.15]">
-            {t('about.title')}
-          </h2>
-          <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+          <div className="mb-4 flex justify-center">
+            <LiquidMetalSurface
+              roundedClassName="rounded-2xl sm:rounded-full"
+              className="inline-block max-w-full transition-transform duration-300 hover:-translate-y-0.5"
+              innerClassName="px-6 sm:px-9 py-2.5 sm:py-3.5"
+              metalConfig={LIQUID_METAL_CONFIG}
+            >
+              <h2 className="relative z-10 text-2xl sm:text-3xl lg:text-[40px] font-bold text-white font-['Poppins'] tracking-tight leading-[1.15]">
+                {t('about.title')}
+              </h2>
+            </LiquidMetalSurface>
+          </div>
+          <p className="text-slate-200/90 text-sm sm:text-base leading-relaxed">
             {t('about.description')}
           </p>
         </div>
@@ -124,26 +153,27 @@ export const AboutSection: React.FC = () => {
         {/* 2. Vision, Mission & Objectives — Full-Width Editorial Banner Suite */}
         <div id="mission-vision-objects" className="space-y-6 lg:space-y-8">
 
-          {/* Banner 01: VISION */}
-          <article
+          {/* Banner 01: VISION (Liquid Metal — Bright Full-Visibility Image + Editorial Copy) */}
+          <LiquidMetalSurface
             id="vision"
-            className="scroll-mt-28 relative rounded-2xl overflow-hidden border border-slate-900/15 shadow-lg bg-[#081226] min-h-[300px] sm:min-h-[330px] flex items-end lg:items-center group"
+            metalConfig={LIQUID_METAL_CONFIG}
+            roundedClassName="rounded-2xl"
+            className="scroll-mt-28 shadow-xl !p-[3px]"
+            innerClassName="relative overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch"
           >
-            <img
-              src={visionBannerImg}
-              alt="Snow-capped Central Himalayan peaks with geospatial elevation contours and orbital trajectories"
-              width={1408}
-              height={768}
-              loading="lazy"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#060D1E]/95 via-[#0B1733]/82 to-[#0B1733]/40 lg:bg-gradient-to-r lg:from-[#060D1E]/96 lg:via-[#0B1733]/84 lg:to-[#0B1733]/20"
-            />
-            <div className="relative z-10 w-full max-w-2xl p-7 sm:p-10 lg:p-12">
+            <div className="relative z-10 lg:col-span-6 overflow-hidden bg-slate-900 aspect-[16/9] lg:aspect-auto lg:min-h-[320px] order-1 lg:order-2">
+              <img
+                src={visionBannerImg}
+                alt="Snow-capped Central Himalayan peaks with geospatial elevation contours and orbital trajectories"
+                width={1408}
+                height={768}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover object-center brightness-110 contrast-[1.04] saturate-110 transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              />
+            </div>
+            <div className="relative z-10 lg:col-span-6 flex flex-col justify-center p-7 sm:p-9 lg:p-11 order-2 lg:order-1">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-sky-300 font-['Poppins'] mb-4">
                 <span className="font-mono text-sky-400">01</span>
                 <span className="text-white/30" aria-hidden="true">/</span>
@@ -156,35 +186,36 @@ export const AboutSection: React.FC = () => {
                   {t('about.vision.tag')}
                 </span>
               </div>
-              <h3 className="text-2xl sm:text-[28px] lg:text-3xl font-bold text-white font-['Poppins'] tracking-tight leading-snug mb-3.5">
+              <h3 className="text-2xl sm:text-[26px] lg:text-3xl font-bold text-white font-['Poppins'] tracking-tight leading-snug mb-3.5">
                 {t('about.vision.heading')}
               </h3>
               <p className="text-slate-200/95 text-sm sm:text-[15px] leading-relaxed">
                 {t('about.vision.text')}
               </p>
             </div>
-          </article>
+          </LiquidMetalSurface>
 
-          {/* Banner 02: MISSION (Alternating Right-Anchored Composition) */}
-          <article
+          {/* Banner 02: MISSION (Liquid Metal — Alternating Left Bright Image + Right Copy) */}
+          <LiquidMetalSurface
             id="mission"
-            className="scroll-mt-28 relative rounded-2xl overflow-hidden border border-slate-900/15 shadow-lg bg-[#081529] min-h-[300px] sm:min-h-[330px] flex items-end lg:items-center lg:justify-end group"
+            metalConfig={LIQUID_METAL_CONFIG}
+            roundedClassName="rounded-2xl"
+            className="scroll-mt-28 shadow-xl !p-[3px]"
+            innerClassName="relative overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch"
           >
-            <img
-              src={missionBannerImg}
-              alt="Aerial Himalayan river basin with hydrological GIS flow vectors and LiDAR terrain mesh"
-              width={1408}
-              height={768}
-              loading="lazy"
-              decoding="async"
-              referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#060F21]/95 via-[#0A1832]/84 to-[#0A1832]/40 lg:bg-gradient-to-l lg:from-[#060F21]/96 lg:via-[#0A1832]/86 lg:to-[#0A1832]/18"
-            />
-            <div className="relative z-10 w-full max-w-2xl p-7 sm:p-10 lg:p-12 text-left">
+            <div className="relative z-10 lg:col-span-6 overflow-hidden bg-slate-900 aspect-[16/9] lg:aspect-auto lg:min-h-[320px]">
+              <img
+                src={missionBannerImg}
+                alt="Aerial Himalayan river basin with hydrological GIS flow vectors and LiDAR terrain mesh"
+                width={1408}
+                height={768}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover object-center brightness-110 contrast-[1.04] saturate-110 transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              />
+            </div>
+            <div className="relative z-10 lg:col-span-6 flex flex-col justify-center p-7 sm:p-9 lg:p-11 text-left">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-sky-300 font-['Poppins'] mb-4">
                 <span className="font-mono text-sky-400">02</span>
                 <span className="text-white/30" aria-hidden="true">/</span>
@@ -197,22 +228,25 @@ export const AboutSection: React.FC = () => {
                   {t('about.mission.tag')}
                 </span>
               </div>
-              <h3 className="text-2xl sm:text-[28px] lg:text-3xl font-bold text-white font-['Poppins'] tracking-tight leading-snug mb-3.5">
+              <h3 className="text-2xl sm:text-[26px] lg:text-3xl font-bold text-white font-['Poppins'] tracking-tight leading-snug mb-3.5">
                 {t('about.mission.heading')}
               </h3>
               <p className="text-slate-200/95 text-sm sm:text-[15px] leading-relaxed">
                 {t('about.mission.text')}
               </p>
             </div>
-          </article>
+          </LiquidMetalSurface>
 
-          {/* Banner 03: OBJECTIVES Banner + Statutory Clause Directory */}
-          <div
+          {/* Banner 03: OBJECTIVES Banner + Statutory Clause Directory (Liquid Metal) */}
+          <LiquidMetalSurface
             id="objective"
-            className="scroll-mt-28 rounded-2xl border border-slate-200/90 bg-white shadow-sm overflow-hidden"
+            metalConfig={LIQUID_METAL_CONFIG}
+            roundedClassName="rounded-2xl"
+            className="scroll-mt-28 shadow-xl !p-[3px]"
+            innerClassName="overflow-hidden"
           >
-            {/* Dedicated Objectives Cinematic Banner */}
-            <div className="relative min-h-[250px] sm:min-h-[280px] bg-[#09162B] flex items-end overflow-hidden group">
+            {/* Dedicated Unobstructed Bright Objectives Panoramic Banner */}
+            <div className="relative z-10 w-full aspect-[16/9] sm:aspect-[21/9] max-h-[420px] bg-slate-900 overflow-hidden border-b border-sky-300/25">
               <img
                 src={objectivesBannerImg}
                 alt="Terraced Himalayan foothills and mountain watersheds mapped with precision cartographic contours"
@@ -221,110 +255,107 @@ export const AboutSection: React.FC = () => {
                 loading="lazy"
                 decoding="async"
                 referrerPolicy="no-referrer"
-                className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                className="w-full h-full object-cover object-center brightness-110 contrast-[1.04] saturate-110 transition-transform duration-700 ease-out group-hover:scale-[1.03]"
               />
+            </div>
+
+            {/* Objectives Header & Filter Controls */}
+            <div className="relative z-10 w-full p-7 sm:p-9 lg:px-11 lg:py-9 flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-sky-300/20">
+              <div className="max-w-2xl">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold uppercase tracking-[0.16em] text-sky-300 font-['Poppins'] mb-3.5">
+                  <span className="font-mono text-sky-400">03</span>
+                  <span className="text-white/30" aria-hidden="true">/</span>
+                  <span className="inline-flex items-center gap-1.5 text-white">
+                    <ShieldCheck className="w-3.5 h-3.5 text-sky-400" />
+                    <span>{t('about.objective.badge')}</span>
+                  </span>
+                </div>
+                <h3 className="text-2xl sm:text-[26px] lg:text-3xl font-bold text-white font-['Poppins'] tracking-tight leading-snug">
+                  {t('about.objective.title')}
+                </h3>
+                <p className="text-slate-200/90 text-sm sm:text-[15px] mt-2 leading-relaxed">
+                  {t('about.objective.subtitle')}
+                </p>
+              </div>
+
+              {/* Single-Line Segmented Filter Controls */}
               <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-[#071022]/96 via-[#0A1830]/78 to-[#0A1830]/35 lg:bg-gradient-to-r lg:from-[#071022]/95 lg:via-[#0A1830]/82 lg:to-[#0A1830]/30"
-              />
-
-              <div className="relative z-10 w-full p-7 sm:p-10 lg:px-12 lg:py-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-                <div className="max-w-2xl">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold uppercase tracking-[0.16em] text-sky-300 font-['Poppins'] mb-3.5">
-                    <span className="font-mono text-sky-400">03</span>
-                    <span className="text-white/30" aria-hidden="true">/</span>
-                    <span className="inline-flex items-center gap-1.5 text-white">
-                      <ShieldCheck className="w-3.5 h-3.5 text-sky-400" />
-                      <span>{t('about.objective.badge')}</span>
-                    </span>
-                  </div>
-                  <h3 className="text-2xl sm:text-[28px] lg:text-3xl font-bold text-white font-['Poppins'] tracking-tight leading-snug">
-                    {t('about.objective.title')}
-                  </h3>
-                  <p className="text-slate-200/90 text-sm sm:text-[15px] mt-2 leading-relaxed">
-                    {t('about.objective.subtitle')}
-                  </p>
-                </div>
-
-                {/* Single-Line Segmented Filter Controls */}
-                <div
-                  role="tablist"
-                  aria-label="Filter statutory objectives"
-                  className="inline-flex flex-wrap sm:flex-nowrap items-center gap-1 p-1 bg-slate-950/60 backdrop-blur-md rounded-xl border border-white/15 text-xs font-['Poppins'] self-start lg:self-end shrink-0"
+                role="tablist"
+                aria-label="Filter statutory objectives"
+                className="inline-flex flex-wrap sm:flex-nowrap items-center gap-1 p-1 bg-slate-950/60 backdrop-blur-md rounded-xl border border-white/15 text-xs font-['Poppins'] self-start lg:self-end shrink-0"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={objectsFilter === 'all'}
+                  onClick={() => setObjectsFilter('all')}
+                  className={`px-3.5 py-2 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
+                    objectsFilter === 'all'
+                      ? 'bg-blue-600 text-white shadow-sm'
+                      : 'text-slate-200 hover:text-white hover:bg-white/10'
+                  }`}
                 >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={objectsFilter === 'all'}
-                    onClick={() => setObjectsFilter('all')}
-                    className={`px-3.5 py-2 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
-                      objectsFilter === 'all'
-                        ? 'bg-blue-600 text-white shadow-sm'
-                        : 'text-slate-200 hover:text-white hover:bg-white/10'
-                    }`}
-                  >
-                    All (15)
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={objectsFilter === 'main'}
-                    onClick={() => setObjectsFilter('main')}
-                    className={`px-3.5 py-2 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
-                      objectsFilter === 'main'
-                        ? 'bg-blue-600 text-white shadow-sm'
-                        : 'text-slate-200 hover:text-white hover:bg-white/10'
-                    }`}
-                  >
-                    A. Main Objective (9)
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={objectsFilter === 'furtherance'}
-                    onClick={() => setObjectsFilter('furtherance')}
-                    className={`px-3.5 py-2 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
-                      objectsFilter === 'furtherance'
-                        ? 'bg-blue-600 text-white shadow-sm'
-                        : 'text-slate-200 hover:text-white hover:bg-white/10'
-                    }`}
-                  >
-                    B. Furtherance (6)
-                  </button>
-                </div>
+                  All (15)
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={objectsFilter === 'main'}
+                  onClick={() => setObjectsFilter('main')}
+                  className={`px-3.5 py-2 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
+                    objectsFilter === 'main'
+                      ? 'bg-blue-600 text-white shadow-sm'
+                      : 'text-slate-200 hover:text-white hover:bg-white/10'
+                  }`}
+                >
+                  A. Main Objective (9)
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={objectsFilter === 'furtherance'}
+                  onClick={() => setObjectsFilter('furtherance')}
+                  className={`px-3.5 py-2 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
+                    objectsFilter === 'furtherance'
+                      ? 'bg-blue-600 text-white shadow-sm'
+                      : 'text-slate-200 hover:text-white hover:bg-white/10'
+                  }`}
+                >
+                  B. Furtherance (6)
+                </button>
               </div>
             </div>
 
-            {/* Statutory Clauses Matrix */}
-            <div className="p-6 sm:p-8 lg:p-10 space-y-10 bg-white">
+            {/* Statutory Clauses Matrix (Liquid Metal Metallic Surface) */}
+            <div className="relative z-10 p-6 sm:p-8 lg:p-10 space-y-10">
 
               {/* Part A: Main Objects */}
               {(objectsFilter === 'all' || objectsFilter === 'main') && (
                 <div className="space-y-4">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-slate-200">
-                    <h4 className="font-bold text-sm sm:text-base tracking-wide text-slate-900 font-['Poppins'] uppercase">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-sky-300/20">
+                    <h4 className="font-bold text-sm sm:text-base tracking-wide text-white font-['Poppins'] uppercase">
                       A. Main Objects
                     </h4>
-                    <span className="text-xs font-medium text-slate-500 font-['Poppins']">
+                    <span className="text-xs font-medium text-sky-300 font-['Poppins']">
                       9 Primary Clauses
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-slate-200/80 border border-slate-200/80 rounded-xl overflow-hidden">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-sky-300/15 border border-sky-300/20 rounded-xl overflow-hidden">
                     {mainObjects.map((obj) => (
                       <div
                         key={obj.id}
-                        className="bg-white hover:bg-blue-50/40 p-5 sm:p-6 transition-colors duration-200 flex flex-col justify-start group"
+                        className="bg-[#0B1630]/80 hover:bg-[#10234A]/90 p-5 sm:p-6 transition-colors duration-200 flex flex-col justify-start group/clause"
                       >
                         <div className="flex items-center justify-between mb-3">
-                          <span className="text-xs font-bold font-mono tracking-wider text-blue-600 bg-blue-50 group-hover:bg-blue-600 group-hover:text-white px-2.5 py-1 rounded-md transition-colors">
+                          <span className="text-xs font-bold font-mono tracking-wider text-sky-300 bg-sky-400/15 border border-sky-300/25 group-hover/clause:bg-blue-500 group-hover/clause:text-white group-hover/clause:border-blue-400 px-2.5 py-1 rounded-md transition-colors">
                             {String(obj.id).padStart(2, '0')}
                           </span>
                         </div>
-                        <h5 className="text-sm font-bold text-slate-900 font-['Poppins'] mb-2 group-hover:text-blue-700 transition-colors leading-snug">
+                        <h5 className="text-sm font-bold text-white font-['Poppins'] mb-2 group-hover/clause:text-sky-200 transition-colors leading-snug">
                           {obj.title}
                         </h5>
-                        <p className="text-slate-600 text-xs sm:text-[13px] leading-relaxed">
+                        <p className="text-slate-200/90 text-xs sm:text-[13px] leading-relaxed">
                           {obj.text}
                         </p>
                       </div>
@@ -336,30 +367,30 @@ export const AboutSection: React.FC = () => {
               {/* Part B: Matters Necessary for Furtherance of Objects */}
               {(objectsFilter === 'all' || objectsFilter === 'furtherance') && (
                 <div className="space-y-4">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-slate-200">
-                    <h4 className="font-bold text-sm sm:text-base tracking-wide text-slate-900 font-['Poppins'] uppercase">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-sky-300/20">
+                    <h4 className="font-bold text-sm sm:text-base tracking-wide text-white font-['Poppins'] uppercase">
                       B. Matters Necessary for Furtherance of the Objects
                     </h4>
-                    <span className="text-xs font-medium text-slate-500 font-['Poppins']">
+                    <span className="text-xs font-medium text-sky-300 font-['Poppins']">
                       6 Incidental Clauses
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-slate-200/80 border border-slate-200/80 rounded-xl overflow-hidden">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-sky-300/15 border border-sky-300/20 rounded-xl overflow-hidden">
                     {furtheranceObjects.map((obj) => (
                       <div
                         key={obj.id}
-                        className="bg-white hover:bg-blue-50/40 p-5 sm:p-6 transition-colors duration-200 flex flex-col justify-start group"
+                        className="bg-[#0B1630]/80 hover:bg-[#10234A]/90 p-5 sm:p-6 transition-colors duration-200 flex flex-col justify-start group/clause"
                       >
                         <div className="flex items-center justify-between mb-3">
-                          <span className="text-xs font-bold font-mono tracking-wider text-blue-600 bg-blue-50 group-hover:bg-blue-600 group-hover:text-white px-2.5 py-1 rounded-md transition-colors">
+                          <span className="text-xs font-bold font-mono tracking-wider text-sky-300 bg-sky-400/15 border border-sky-300/25 group-hover/clause:bg-blue-500 group-hover/clause:text-white group-hover/clause:border-blue-400 px-2.5 py-1 rounded-md transition-colors">
                             {String(obj.id).padStart(2, '0')}
                           </span>
                         </div>
-                        <h5 className="text-sm font-bold text-slate-900 font-['Poppins'] mb-2 group-hover:text-blue-700 transition-colors leading-snug">
+                        <h5 className="text-sm font-bold text-white font-['Poppins'] mb-2 group-hover/clause:text-sky-200 transition-colors leading-snug">
                           {obj.title}
                         </h5>
-                        <p className="text-slate-600 text-xs sm:text-[13px] leading-relaxed">
+                        <p className="text-slate-200/90 text-xs sm:text-[13px] leading-relaxed">
                           {obj.text}
                         </p>
                       </div>
@@ -369,10 +400,12 @@ export const AboutSection: React.FC = () => {
               )}
 
             </div>
-          </div>
+          </LiquidMetalSurface>
 
         </div>
 
+          </div>
+        </LiquidMetalSurface>
       </div>
     </section>
   );

@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useInView } from 'motion/react';
 import { DirectorStat } from '../../types';
+import { LiquidMetalSurface } from '../ui/liquid-metal';
 
 interface StatsStripProps {
   stats: DirectorStat[];
@@ -47,27 +48,30 @@ export const StatsStrip: React.FC<StatsStripProps> = ({ stats }) => {
   return (
     <div className="w-full grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
       {stats.map((stat) => (
-        <div
+        <LiquidMetalSurface
           key={stat.id}
-          className="relative group bg-[#23153c]/95 hover:bg-[#23153c] md:backdrop-blur-md border border-[#3b2361]/70 hover:border-fuchsia-500/40 rounded-2xl p-4 sm:p-5 transition-all duration-300 shadow-md hover:shadow-fuchsia-500/15 text-center overflow-hidden"
+          roundedClassName="rounded-2xl"
+          className="transition-all duration-300 hover:-translate-y-1 shadow-md"
+          innerClassName="p-4 sm:p-5 text-center"
+          metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
         >
           {/* Subtle top corner ambient glow */}
-          <div className="hidden md:block absolute -top-10 -right-10 w-24 h-24 bg-cyan-500/10 rounded-full blur-2xl group-hover:bg-cyan-500/20 transition-all pointer-events-none" />
+          <div className="hidden md:block absolute -top-10 -right-10 w-24 h-24 bg-sky-400/15 rounded-full blur-2xl group-hover:bg-sky-400/25 transition-all pointer-events-none" />
 
-          <div className="text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight mb-1">
+          <div className="relative z-10 text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight mb-1">
             <StatCounter value={stat.value} suffix={stat.suffix} />
           </div>
 
-          <h4 className="text-xs sm:text-sm font-bold text-slate-200 font-['Poppins'] tracking-normal">
+          <h4 className="relative z-10 text-xs sm:text-sm font-bold text-slate-100 font-['Poppins'] tracking-normal">
             {stat.label}
           </h4>
 
           {stat.description && (
-            <p className="text-[11px] text-slate-400 mt-1 line-clamp-2">
+            <p className="relative z-10 text-[11px] text-slate-300 mt-1 line-clamp-2">
               {stat.description}
             </p>
           )}
-        </div>
+        </LiquidMetalSurface>
       ))}
     </div>
   );

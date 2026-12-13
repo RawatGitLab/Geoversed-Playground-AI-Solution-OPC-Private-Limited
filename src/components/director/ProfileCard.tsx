@@ -7,6 +7,7 @@ import {
   Code2,
 } from 'lucide-react';
 import { DirectorProfile } from '../../types';
+import { LiquidMetalSurface } from '../ui/liquid-metal';
 
 interface ProfileCardProps {
   profile: DirectorProfile;
@@ -50,8 +51,8 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({ profile }) => {
             minWidth: 200.0,
             scale: 1.0,
             scaleMobile: 1.0,
-            color: 0xff3f81,
-            backgroundColor: 0x23153c,
+            color: 0x60a5fa,
+            backgroundColor: 0x071024,
             size: 1.07,
           });
         } catch (err) {
@@ -97,15 +98,21 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({ profile }) => {
   }, []);
 
   return (
-    <div
-      ref={cardRef}
-      className="relative w-full bg-[#051f15]/95 md:backdrop-blur-xl border border-emerald-950/80 rounded-3xl p-6 sm:p-8 lg:p-10 shadow-2xl overflow-hidden group"
+    <LiquidMetalSurface
+      roundedClassName="rounded-3xl"
+      className="w-full shadow-2xl !p-[3px]"
+      innerClassName="relative overflow-hidden"
+      metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
     >
-      {/* Background ambient lighting blobs (Desktop only) */}
-      <div className="hidden md:block absolute top-0 right-0 w-80 h-80 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none z-[1]" />
-      <div className="hidden md:block absolute bottom-0 left-0 w-80 h-80 bg-emerald-800/20 rounded-full blur-3xl pointer-events-none z-[1]" />
+      <div
+        ref={cardRef}
+        className="relative w-full p-6 sm:p-8 lg:p-10 overflow-hidden"
+      >
+        {/* Background ambient lighting blobs (Desktop only) */}
+        <div className="hidden md:block absolute top-0 right-0 w-80 h-80 bg-blue-500/15 rounded-full blur-3xl pointer-events-none z-[1]" />
+        <div className="hidden md:block absolute bottom-0 left-0 w-80 h-80 bg-sky-500/15 rounded-full blur-3xl pointer-events-none z-[1]" />
 
-      <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 lg:gap-12 items-center">
+        <div className="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 lg:gap-12 items-center">
         {/* Left Column on Desktop: Content (Name, Designation, Roles, Bio, Location, Buttons) */}
         <div className="order-2 md:order-1 md:col-span-7 space-y-5 text-left md:pr-4">
           {/* Eyebrow / Organization Mandate */}
@@ -132,16 +139,21 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({ profile }) => {
           </div>
 
           {/* Rotating Role Line with dynamic typing effect */}
-          <div className="h-7 flex items-center gap-2 text-xs sm:text-sm text-slate-300 font-medium">
-            <span className="text-emerald-400 font-semibold uppercase tracking-wider text-[11px] font-['Poppins']">
+          <div className="min-h-[32px] flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-300 font-medium">
+            <span className="text-sky-300 font-semibold uppercase tracking-wider text-[11px] font-['Poppins']">
               Focus:
             </span>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-white/5 border border-emerald-500/20 text-emerald-200 font-mono text-xs sm:text-sm">
-              <Code2 className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="transition-all duration-300">
+            <LiquidMetalSurface
+              roundedClassName="rounded-lg"
+              className="inline-block shadow-sm shadow-blue-950/40"
+              innerClassName="inline-flex items-center gap-1.5 px-3 py-1 text-white font-mono text-xs sm:text-sm"
+              metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+            >
+              <Code2 className="relative z-10 w-3.5 h-3.5 text-sky-300 shrink-0" />
+              <span className="relative z-10 transition-all duration-300">
                 {profile.roles[currentRoleIndex]}
               </span>
-            </div>
+            </LiquidMetalSurface>
           </div>
 
           {/* Bio Paragraphs */}
@@ -183,14 +195,19 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({ profile }) => {
           </div>
         </div>
 
-        {/* Right Column on Desktop: Portrait with Gradient Ring & Floating Badge */}
+        {/* Right Column on Desktop: Portrait with Liquid Metal Frame & Floating Badge */}
         <div className="order-1 md:order-2 md:col-span-5 flex flex-col items-center md:items-center justify-center">
           <div className="relative group">
-            {/* Gradient Glow Ring */}
-            <div className="absolute -inset-1.5 rounded-3xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-emerald-400 opacity-80 blur-md group-hover:opacity-100 transition duration-500" />
+            {/* Ambient Cobalt Glow Ring */}
+            <div className="absolute -inset-2 rounded-3xl bg-gradient-to-tr from-blue-600 via-sky-400 to-blue-400 opacity-55 blur-md group-hover:opacity-85 transition duration-500" />
 
-            {/* Portrait Frame */}
-            <div className="relative w-48 h-56 xs:w-56 xs:h-64 sm:w-64 sm:h-72 lg:w-72 lg:h-80 max-w-[calc(100vw-80px)] rounded-2xl bg-slate-950 overflow-hidden border-2 border-white/20 shadow-2xl flex items-center justify-center">
+            {/* Liquid Metal Portrait Frame */}
+            <LiquidMetalSurface
+              roundedClassName="rounded-2xl"
+              className="relative w-48 h-56 xs:w-56 xs:h-64 sm:w-64 sm:h-72 lg:w-72 lg:h-80 max-w-[calc(100vw-80px)] !p-[3px] shadow-2xl shadow-blue-950/60"
+              innerClassName="relative overflow-hidden bg-slate-950 flex items-center justify-center"
+              metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+            >
               {!imageFailed ? (
                 <img
                   src={
@@ -222,19 +239,27 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({ profile }) => {
               )}
 
               {/* Subtle glass reflection highlight */}
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent pointer-events-none" />
-            </div>
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent pointer-events-none z-[4]" />
+            </LiquidMetalSurface>
 
-            {/* Floating Glass Badge */}
-            <div className="absolute -bottom-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap bg-emerald-950/90 md:backdrop-blur-md border border-emerald-400/40 px-4 py-1.5 rounded-full shadow-lg shadow-emerald-900/30 flex items-center gap-1.5 z-20">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-xs font-bold text-white font-['Poppins'] tracking-wide">
-                Founder &amp; Director
-              </span>
+            {/* Floating Liquid Metal Badge */}
+            <div className="absolute -bottom-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap z-20">
+              <LiquidMetalSurface
+                roundedClassName="rounded-full"
+                className="shadow-lg shadow-blue-950/50"
+                innerClassName="px-4 py-1.5 flex items-center gap-1.5"
+                metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+              >
+                <span className="relative z-10 w-2 h-2 rounded-full bg-sky-300" />
+                <span className="relative z-10 text-xs font-bold text-white font-['Poppins'] tracking-wide">
+                  Founder &amp; Director
+                </span>
+              </LiquidMetalSurface>
+            </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </LiquidMetalSurface>
   );
 };

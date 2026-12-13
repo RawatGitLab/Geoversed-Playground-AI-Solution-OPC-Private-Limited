@@ -170,15 +170,31 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
         <input type="hidden" name="Message" value={formData.message} />
       </form>
 
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full px-4 sm:px-8 lg:px-12">
         <div className="text-center max-w-2xl mx-auto mb-14">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200/60 text-blue-600 text-xs font-semibold tracking-wider uppercase mb-3 font-['Poppins']">
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>{t('contact.badge')}</span>
+          <div className="mb-3.5 flex justify-center">
+            <LiquidMetalSurface
+              roundedClassName="rounded-full"
+              className="inline-block transition-transform duration-300 hover:-translate-y-0.5"
+              innerClassName="px-4 py-1.5 inline-flex items-center gap-2 text-white text-xs font-semibold tracking-wider uppercase font-['Poppins']"
+              metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+            >
+              <MessageSquare className="relative z-10 w-3.5 h-3.5 text-sky-300" />
+              <span className="relative z-10">{t('contact.badge')}</span>
+            </LiquidMetalSurface>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 font-['Poppins'] tracking-tight">
-            {t('contact.title')}
-          </h2>
+          <div className="mb-3 flex justify-center">
+            <LiquidMetalSurface
+              roundedClassName="rounded-2xl sm:rounded-full"
+              className="inline-block max-w-full transition-transform duration-300 hover:-translate-y-0.5"
+              innerClassName="px-6 sm:px-9 py-2.5 sm:py-3.5"
+              metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+            >
+              <h2 className="relative z-10 text-2xl sm:text-4xl font-bold text-white font-['Poppins'] tracking-tight">
+                {t('contact.title')}
+              </h2>
+            </LiquidMetalSurface>
+          </div>
           <p className="text-slate-600 text-sm sm:text-base mt-2">
             {t('contact.subtitle')}
           </p>
