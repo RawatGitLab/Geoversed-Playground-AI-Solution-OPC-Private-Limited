@@ -118,7 +118,7 @@ export const AboutSection: React.FC = () => {
           innerClassName="w-full py-16 sm:py-20 lg:py-24 px-4 sm:px-8 lg:px-12"
           metalConfig={LIQUID_METAL_CONFIG}
         >
-          <div className="relative z-10 w-full max-w-[1440px] mx-auto">
+          <div className="relative z-10 w-full">
 
         {/* 1. Section Header — Leading Editorial Introduction */}
         <div className="text-center max-w-3xl mx-auto mb-12 lg:mb-14">
@@ -158,7 +158,7 @@ export const AboutSection: React.FC = () => {
             id="vision"
             metalConfig={LIQUID_METAL_CONFIG}
             roundedClassName="rounded-2xl"
-            className="scroll-mt-28 shadow-xl !p-[3px]"
+            className="w-full scroll-mt-28 shadow-xl !p-[3px]"
             innerClassName="relative overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch"
           >
             <div className="relative z-10 lg:col-span-6 overflow-hidden bg-slate-900 aspect-[16/9] lg:aspect-auto lg:min-h-[320px] order-1 lg:order-2">
@@ -200,7 +200,7 @@ export const AboutSection: React.FC = () => {
             id="mission"
             metalConfig={LIQUID_METAL_CONFIG}
             roundedClassName="rounded-2xl"
-            className="scroll-mt-28 shadow-xl !p-[3px]"
+            className="w-full scroll-mt-28 shadow-xl !p-[3px]"
             innerClassName="relative overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch"
           >
             <div className="relative z-10 lg:col-span-6 overflow-hidden bg-slate-900 aspect-[16/9] lg:aspect-auto lg:min-h-[320px]">
@@ -242,7 +242,7 @@ export const AboutSection: React.FC = () => {
             id="objective"
             metalConfig={LIQUID_METAL_CONFIG}
             roundedClassName="rounded-2xl"
-            className="scroll-mt-28 shadow-xl !p-[3px]"
+            className="w-full scroll-mt-28 shadow-xl !p-[3px]"
             innerClassName="overflow-hidden"
           >
             {/* Dedicated Unobstructed Bright Objectives Panoramic Banner */}

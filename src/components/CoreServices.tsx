@@ -169,8 +169,15 @@ export const CoreServices: React.FC<CoreServicesProps> = ({
   const activePillarTheme = SERVICE_THEMES[activePillarService.id] || SERVICE_THEMES['01'];
 
   return (
-    <section id="services" className="py-20 lg:py-24 bg-[#F5E4E4] border-t border-[#800000]/10">
-      <div className="w-full px-4 sm:px-8 lg:px-12">
+    <section id="services" className="relative bg-[#071024] border-t border-blue-400/30 overflow-hidden">
+      <div className="w-full">
+        <LiquidMetalSurface
+          roundedClassName="rounded-none"
+          className="w-full !p-[3px]"
+          innerClassName="w-full py-16 sm:py-20 lg:py-24 px-4 sm:px-8 lg:px-12"
+          metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+        >
+          <div className="relative z-10 w-full">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
           <div className="mb-3.5 flex justify-center">
@@ -201,7 +208,7 @@ export const CoreServices: React.FC<CoreServicesProps> = ({
           </div>
           <p
             id="services-section-subtext"
-            className="text-slate-600 text-base sm:text-lg leading-relaxed font-normal"
+            className="text-slate-200/90 text-base sm:text-lg leading-relaxed font-normal"
           >
             {t('services.subtitle')}
           </p>
@@ -210,7 +217,7 @@ export const CoreServices: React.FC<CoreServicesProps> = ({
         {/* 12-Pillar 3D Cylinder Carousel Showcase */}
         <div
           id="services-pillar-carousel"
-          className="w-full rounded-3xl bg-[#fff3ed] border border-[#800000]/15 shadow-lg overflow-hidden mb-12 sm:mb-14"
+          className="w-full rounded-3xl bg-[#fff3ed] border border-sky-300/25 shadow-2xl overflow-hidden mb-12 sm:mb-14"
         >
           <CylinderCarousel
             images={pillarCarouselItems}
@@ -284,6 +291,8 @@ export const CoreServices: React.FC<CoreServicesProps> = ({
           >
             Consult With Our Experts
           </button>
+        </LiquidMetalSurface>
+          </div>
         </LiquidMetalSurface>
       </div>
     </section>

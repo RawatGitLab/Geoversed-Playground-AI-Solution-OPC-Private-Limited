@@ -15,8 +15,15 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({ onOpenQuote })
   const researchReports = PROJECTS_DATA.slice(0, 3);
 
   return (
-    <section id="insights" className="py-20 lg:py-24 bg-[#E6F8F6] border-t border-teal-200/70">
-      <div className="w-full px-4 sm:px-8 lg:px-12">
+    <section id="insights" className="relative bg-[#071024] border-t border-blue-400/30 overflow-hidden">
+      <div className="w-full">
+        <LiquidMetalSurface
+          roundedClassName="rounded-none"
+          className="w-full !p-[3px]"
+          innerClassName="w-full py-16 sm:py-20 lg:py-24 px-4 sm:px-8 lg:px-12"
+          metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+        >
+          <div className="relative z-10 w-full">
         
         <div className="text-center max-w-3xl mx-auto mb-12">
           <div className="mb-3 flex justify-center">
@@ -42,14 +49,14 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({ onOpenQuote })
               </h2>
             </LiquidMetalSurface>
           </div>
-          <p className="text-slate-600 text-sm sm:text-base mt-2 max-w-xl mx-auto">
+          <p className="text-slate-200/90 text-sm sm:text-base mt-2 max-w-xl mx-auto">
             {t('insights.subtitle')}
           </p>
         </div>
 
         {/* 📄 The Official Research DPRs & Technical Reports */}
         <div>
-          <div className="flex flex-col items-center text-center gap-3 mb-8 pb-5 border-b border-slate-200">
+          <div className="flex flex-col items-center text-center gap-3 mb-8 pb-5 border-b border-white/15">
             <div className="flex flex-col items-center space-y-2.5">
               <div className="flex justify-center">
                 <LiquidMetalSurface
@@ -75,7 +82,7 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({ onOpenQuote })
                 </LiquidMetalSurface>
               </div>
             </div>
-            <span className="text-xs font-semibold text-blue-700 bg-blue-50 px-3.5 py-1 rounded-full border border-blue-200 font-['Poppins']">
+            <span className="text-xs font-semibold text-sky-200 bg-sky-500/15 px-3.5 py-1 rounded-full border border-sky-400/30 font-['Poppins']">
               {t('insights.dprBadge')}
             </span>
           </div>
@@ -142,6 +149,8 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({ onOpenQuote })
           </div>
         </div>
 
+          </div>
+        </LiquidMetalSurface>
       </div>
     </section>
   );

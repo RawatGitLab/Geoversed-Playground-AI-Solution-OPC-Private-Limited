@@ -144,7 +144,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
   };
 
   return (
-    <section id="contact" className="py-20 lg:py-24 bg-[#F8FAFC] border-t border-slate-200/80">
+    <section id="contact" className="relative bg-[#071024] border-t border-blue-400/30 overflow-hidden">
       {/* Hidden iframe & native form bridge for guaranteed FormSubmit delivery */}
       <iframe
         name="contact-formsubmit-hidden-frame"
@@ -170,7 +170,14 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
         <input type="hidden" name="Message" value={formData.message} />
       </form>
 
-      <div className="w-full px-4 sm:px-8 lg:px-12">
+      <div className="w-full">
+        <LiquidMetalSurface
+          roundedClassName="rounded-none"
+          className="w-full !p-[3px]"
+          innerClassName="w-full py-16 sm:py-20 lg:py-24 px-4 sm:px-8 lg:px-12"
+          metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+        >
+          <div className="relative z-10 w-full">
         <div className="text-center max-w-2xl mx-auto mb-14">
           <div className="mb-3.5 flex justify-center">
             <LiquidMetalSurface
@@ -195,14 +202,14 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
               </h2>
             </LiquidMetalSurface>
           </div>
-          <p className="text-slate-600 text-sm sm:text-base mt-2">
+          <p className="text-slate-200/90 text-sm sm:text-base mt-2">
             {t('contact.subtitle')}
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
           {/* Contact Details Card (Deep Royal Navy / Indigo) */}
-          <div className="bg-[#0B132B] text-white rounded-2xl p-8 shadow-xl flex flex-col justify-between border border-slate-800">
+          <div className="bg-[#0B132B]/90 text-white rounded-2xl p-8 shadow-xl flex flex-col justify-between border border-sky-400/25">
             <div>
               <h3 className="text-xl font-bold font-['Poppins'] mb-6 text-white">
                 {t('contact.headquarters')}
@@ -459,6 +466,8 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
             </div>
           </LiquidMetalSurface>
         </div>
+          </div>
+        </LiquidMetalSurface>
       </div>
     </section>
   );

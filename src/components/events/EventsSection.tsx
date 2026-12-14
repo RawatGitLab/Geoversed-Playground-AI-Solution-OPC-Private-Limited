@@ -140,13 +140,20 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ onSelectEvent }) =
     <section
       ref={sectionRef}
       id="events"
-      className="relative py-20 bg-[#EBF5FE] overflow-hidden scroll-mt-20"
+      className="relative bg-[#071024] border-t border-blue-400/30 overflow-hidden scroll-mt-20"
     >
       {/* Ambient background decoration */}
       <div className="hidden md:block absolute top-1/3 left-0 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
       <div className="hidden md:block absolute bottom-1/4 right-0 w-96 h-96 bg-sky-400/5 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="w-full px-4 sm:px-8 lg:px-12 relative z-10">
+      <div className="w-full relative z-10">
+        <LiquidMetalSurface
+          roundedClassName="rounded-none"
+          className="w-full !p-[3px]"
+          innerClassName="w-full py-16 sm:py-20 px-4 sm:px-8 lg:px-12"
+          metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+        >
+          <div className="relative z-10 w-full">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10">
           {/* Section Badge (Liquid Metal) */}
@@ -362,6 +369,8 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ onSelectEvent }) =
             </button>
           </div>
         )}
+          </div>
+        </LiquidMetalSurface>
       </div>
     </section>
   );

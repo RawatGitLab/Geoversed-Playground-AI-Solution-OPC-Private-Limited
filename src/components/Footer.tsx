@@ -55,7 +55,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenPrivacy, onOpenTerms, onOp
   return (
     <footer id="main-footer" className="bg-[#0A0F1D] text-white w-full border-t border-slate-800/80">
       {/* Main Footer Row */}
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div className="w-full px-4 sm:px-8 lg:px-12 py-16">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-12 items-start">
           
           {/* Column 1 (Brand): Company logo graphic, title text, and small tagline */}

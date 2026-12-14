@@ -112,7 +112,7 @@ export const DirectorSection: React.FC = () => {
     <section
       ref={sectionRef}
       id="director"
-      className="relative py-20 sm:py-28 bg-white text-slate-900 overflow-hidden scroll-mt-20 border-t border-slate-200"
+      className="relative bg-[#071024] text-white overflow-hidden scroll-mt-20 border-t border-blue-400/30"
     >
       {/* Ambient background glows matching design system */}
       <div className="hidden md:block absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-cyan-100/40 rounded-full blur-[140px] pointer-events-none z-[1]" />
@@ -128,7 +128,14 @@ export const DirectorSection: React.FC = () => {
         }}
       />
 
-      <div className="relative z-10 w-full px-4 sm:px-8 lg:px-12 space-y-20 sm:space-y-28">
+      <div className="relative z-10 w-full">
+        <LiquidMetalSurface
+          roundedClassName="rounded-none"
+          className="w-full !p-[3px]"
+          innerClassName="w-full py-16 sm:py-24 px-4 sm:px-8 lg:px-12"
+          metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+        >
+          <div className="relative z-10 w-full space-y-20 sm:space-y-28">
         {/* 1. SECTION HEADING */}
         <div className="text-center max-w-3xl mx-auto">
           <div className="mb-3.5 flex justify-center">
@@ -154,7 +161,7 @@ export const DirectorSection: React.FC = () => {
               </h2>
             </LiquidMetalSurface>
           </div>
-          <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
+          <p className="text-slate-200/90 text-base sm:text-lg leading-relaxed">
             Pioneering geospatial intelligence, sustainable hill planning, and AI-driven g-Governance across India.
           </p>
         </div>
@@ -206,6 +213,8 @@ export const DirectorSection: React.FC = () => {
                 <ArrowRight className="w-4 h-4" />
               </a>
             </div>
+          </div>
+        </LiquidMetalSurface>
           </div>
         </LiquidMetalSurface>
       </div>

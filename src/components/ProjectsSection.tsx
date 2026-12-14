@@ -198,21 +198,30 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onOpenQuote })
       </div>
 
       {/* Notable Initiatives & Deployments (Merged into Projects Section) */}
-      <div className="relative z-10 w-full px-4 sm:px-8 lg:px-12 mt-16 sm:mt-20 pt-14 border-t border-[#800000]/10 md:border-white/15 space-y-10">
-        <div className="text-center max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold uppercase tracking-wider mb-3 font-['Poppins']">
-            <Layers className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Flagship Milestones</span>
-          </div>
-          <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 md:text-white font-['Poppins'] tracking-tight md:drop-shadow-md">
-            Notable Initiatives &amp; Deployments
-          </h3>
-          <p className="text-sm sm:text-base text-slate-600 md:text-slate-200 mt-2.5 leading-relaxed md:drop-shadow-xs">
-            Selected projects delivering measurable ecological, economic, and administrative outcomes for public institutions.
-          </p>
-        </div>
+      <div className="relative z-10 w-full px-4 sm:px-8 lg:px-12 mt-16 sm:mt-20">
+        <LiquidMetalSurface
+          roundedClassName="rounded-3xl"
+          className="w-full !p-[3px] shadow-2xl shadow-blue-950/40"
+          innerClassName="p-6 sm:p-8 lg:p-12"
+          metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
+        >
+          <div className="relative z-10 space-y-10">
+            <div className="text-center max-w-2xl mx-auto">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-200 text-xs font-semibold uppercase tracking-wider mb-3 font-['Poppins']">
+                <Layers className="w-3.5 h-3.5 text-sky-300" />
+                <span>Flagship Milestones</span>
+              </div>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-white font-['Poppins'] tracking-tight drop-shadow-sm">
+                Notable Initiatives &amp; Deployments
+              </h3>
+              <p className="text-sm sm:text-base text-slate-200/90 mt-2.5 leading-relaxed">
+                Selected projects delivering measurable ecological, economic, and administrative outcomes for public institutions.
+              </p>
+            </div>
 
-        <FeaturedWork3DShowcase items={DIRECTOR_FEATURED_WORK} />
+            <FeaturedWork3DShowcase items={DIRECTOR_FEATURED_WORK} />
+          </div>
+        </LiquidMetalSurface>
       </div>
     </section>
   );
