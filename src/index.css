@@ -222,6 +222,29 @@ a, button, .transition-smooth {
   }
 }
 
+/* Vanta.Clouds Hero canvas styling */
+#home .vanta-canvas {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0.6 !important;
+  mix-blend-mode: screen !important;
+  pointer-events: none !important;
+  z-index: 1 !important;
+}
+
+#director .vanta-canvas {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: none !important;
+  z-index: 0 !important;
+}
+
 /* ==========================================================================
    Liquid Metal Effects
    - .liquid-metal-btn: Animated conic chrome ring for compact pill buttons
