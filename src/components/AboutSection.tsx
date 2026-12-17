@@ -7,7 +7,6 @@ import {
 } from 'lucide-react';
 
 import { useLanguage } from '../i18n/LanguageContext';
-import { PerspectiveGrid } from './ui/perspective-grid';
 import { LiquidMetalSurface } from './ui/liquid-metal';
 import visionBannerImg from '../assets/images/about_vision_banner_1797139420771.jpg';
 import missionBannerImg from '../assets/images/about_mission_banner_1797139421546.jpg';
@@ -108,9 +107,6 @@ export const AboutSection: React.FC = () => {
       id="about"
       className="relative bg-[#071024] border-y border-blue-400/30 overflow-hidden"
     >
-      {/* 3D Perspective Grid Background */}
-      <PerspectiveGrid rows={20} cols={20} className="z-0" />
-
       <div className="relative z-10 w-full">
         <LiquidMetalSurface
           roundedClassName="rounded-none"
@@ -282,7 +278,7 @@ export const AboutSection: React.FC = () => {
               <div
                 role="tablist"
                 aria-label="Filter statutory objectives"
-                className="inline-flex flex-wrap sm:flex-nowrap items-center gap-1 p-1 bg-slate-950/60 backdrop-blur-md rounded-xl border border-white/15 text-xs font-['Poppins'] self-start lg:self-end shrink-0"
+                className="inline-flex flex-wrap sm:flex-nowrap items-center gap-1 p-1 bg-slate-950/85 rounded-xl border border-white/15 text-xs font-['Poppins'] self-start lg:self-end shrink-0"
               >
                 <button
                   type="button"

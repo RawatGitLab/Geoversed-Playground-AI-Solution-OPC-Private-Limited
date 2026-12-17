@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import {
   Sparkles,
   ArrowRight,
@@ -13,92 +13,7 @@ import { StatsStrip } from './director/StatsStrip';
 import { SkillGroup } from './director/SkillGroup';
 import { LiquidMetalSurface } from './ui/liquid-metal';
 
-interface VantaEffect {
-  destroy: () => void;
-}
-
 export const DirectorSection: React.FC = () => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const vantaEffectRef = useRef<VantaEffect | null>(null);
-
-  // Initialize Vanta.Birds 3D simulation
-  useEffect(() => {
-    let isMounted = true;
-
-    const initVanta = () => {
-      if (!isMounted || !sectionRef.current || vantaEffectRef.current) return;
-      if (typeof window !== 'undefined' && window.innerWidth < 768) return;
-      const win = window as unknown as {
-        VANTA?: {
-          BIRDS: (options: Record<string, unknown>) => VantaEffect;
-        };
-      };
-
-      if (win.VANTA && typeof win.VANTA.BIRDS === 'function') {
-        try {
-          vantaEffectRef.current = win.VANTA.BIRDS({
-            el: sectionRef.current,
-            mouseControls: true,
-            touchControls: true,
-            gyroControls: false,
-            minHeight: 200.0,
-            minWidth: 200.0,
-            scale: 1.0,
-            scaleMobile: 1.0,
-            backgroundColor: 0xffffff,
-            color1: 0x0284c7,
-            color2: 0x1e40af,
-            colorMode: 'variance',
-            birdSize: 1.2,
-            wingSpan: 24.0,
-            speedLimit: 4.5,
-            separation: 35.0,
-            alignment: 35.0,
-            cohesion: 35.0,
-            quantity: 3.5,
-          });
-        } catch (err) {
-          console.warn('Vanta Birds initialization note:', err);
-        }
-      }
-    };
-
-    const win = window as unknown as { VANTA?: { BIRDS?: unknown } };
-    if (win.VANTA?.BIRDS) {
-      initVanta();
-    } else {
-      const interval = setInterval(() => {
-        const currentWin = window as unknown as { VANTA?: { BIRDS?: unknown } };
-        if (currentWin.VANTA?.BIRDS) {
-          clearInterval(interval);
-          initVanta();
-        }
-      }, 100);
-
-      const timeout = setTimeout(() => {
-        clearInterval(interval);
-      }, 6000);
-
-      return () => {
-        isMounted = false;
-        clearInterval(interval);
-        clearTimeout(timeout);
-        if (vantaEffectRef.current) {
-          vantaEffectRef.current.destroy();
-          vantaEffectRef.current = null;
-        }
-      };
-    }
-
-    return () => {
-      isMounted = false;
-      if (vantaEffectRef.current) {
-        vantaEffectRef.current.destroy();
-        vantaEffectRef.current = null;
-      }
-    };
-  }, []);
-
   const handleContactClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     const contactElem = document.getElementById('contact');
@@ -110,24 +25,9 @@ export const DirectorSection: React.FC = () => {
 
   return (
     <section
-      ref={sectionRef}
       id="director"
       className="relative bg-[#071024] text-white overflow-hidden scroll-mt-20 border-t border-blue-400/30"
     >
-      {/* Ambient background glows matching design system */}
-      <div className="hidden md:block absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-cyan-100/40 rounded-full blur-[140px] pointer-events-none z-[1]" />
-      <div className="hidden md:block absolute top-2/3 right-[-100px] w-[500px] h-[500px] bg-blue-100/40 rounded-full blur-[140px] pointer-events-none z-[1]" />
-      <div className="hidden md:block absolute bottom-10 left-[-100px] w-[500px] h-[500px] bg-indigo-100/40 rounded-full blur-[140px] pointer-events-none z-[1]" />
-
-      {/* Subtle geospatial grid background */}
-      <div
-        className="absolute inset-0 opacity-[0.04] pointer-events-none z-[1]"
-        style={{
-          backgroundImage: `radial-gradient(circle at 1px 1px, #64748b 1px, transparent 0)`,
-          backgroundSize: '36px 36px',
-        }}
-      />
-
       <div className="relative z-10 w-full">
         <LiquidMetalSurface
           roundedClassName="rounded-none"

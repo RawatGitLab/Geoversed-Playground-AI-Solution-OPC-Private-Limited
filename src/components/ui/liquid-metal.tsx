@@ -123,29 +123,22 @@ export const LiquidMetalSurface: React.FC<LiquidMetalSurfaceProps> = ({
 }) => {
   const colorBack = metalConfig?.colorBack ?? '#3b82f6';
   const colorTint = metalConfig?.colorTint ?? '#93c5fd';
-  const speed = metalConfig?.speed ?? 1;
 
   const cssVars = {
     '--lm-back': colorBack,
     '--lm-tint': colorTint,
-    '--lm-duration': `${Math.max(1.5, 4.2 / speed)}s`,
-    '--lm-duration-alt': `${Math.max(2, 6.4 / speed)}s`,
   } as React.CSSProperties;
 
   const innerContent = (
-    <>
-      <span aria-hidden="true" className="liquid-metal-layer liquid-metal-primary" />
-      <span aria-hidden="true" className="liquid-metal-layer liquid-metal-secondary" />
-      <div
-        className={`liquid-metal-core relative z-10 w-full h-full ${roundedClassName} ${innerClassName}`}
-      >
-        <span aria-hidden="true" className="liquid-metal-sheen" />
-        {children}
-      </div>
-    </>
+    <div
+      className={`liquid-metal-core relative z-10 w-full h-full ${roundedClassName} ${innerClassName}`}
+    >
+      <span aria-hidden="true" className="liquid-metal-sheen" />
+      {children}
+    </div>
   );
 
-  const shellClassName = `liquid-metal-btn group relative overflow-hidden p-[2px] ${roundedClassName} ${className}`;
+  const shellClassName = `liquid-metal-surface group relative overflow-hidden p-[2px] ${roundedClassName} ${className}`;
 
   if (href) {
     return (

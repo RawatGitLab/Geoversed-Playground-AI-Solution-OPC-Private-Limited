@@ -390,18 +390,14 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
 
                   {/* Pillar Card Footer Content (Liquid Metal) */}
                   <div
-                    className="liquid-metal-btn relative h-[42%] p-[2px] overflow-hidden rounded-b-2xl"
+                    className="liquid-metal-surface relative h-[42%] p-[2px] overflow-hidden rounded-b-2xl"
                     style={
                       {
                         '--lm-back': '#3b82f6',
                         '--lm-tint': '#93c5fd',
-                        '--lm-duration': '4.2s',
-                        '--lm-duration-alt': '6.4s',
                       } as React.CSSProperties
                     }
                   >
-                    <span aria-hidden="true" className="liquid-metal-layer liquid-metal-primary" />
-                    <span aria-hidden="true" className="liquid-metal-layer liquid-metal-secondary" />
                     <div className="liquid-metal-core relative z-10 h-full p-3 flex flex-col justify-between rounded-b-[14px]">
                       <span aria-hidden="true" className="liquid-metal-sheen" />
                       <div className="relative z-10">
@@ -538,18 +534,14 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
                   </div>
                   <div
-                    className="liquid-metal-btn relative p-[2px] overflow-hidden rounded-b-2xl"
+                    className="liquid-metal-surface relative p-[2px] overflow-hidden rounded-b-2xl"
                     style={
                       {
                         '--lm-back': '#3b82f6',
                         '--lm-tint': '#93c5fd',
-                        '--lm-duration': '4.2s',
-                        '--lm-duration-alt': '6.4s',
                       } as React.CSSProperties
                     }
                   >
-                    <span aria-hidden="true" className="liquid-metal-layer liquid-metal-primary" />
-                    <span aria-hidden="true" className="liquid-metal-layer liquid-metal-secondary" />
                     <div className="liquid-metal-core relative z-10 p-3.5 rounded-b-[14px]">
                       <span aria-hidden="true" className="liquid-metal-sheen" />
                       <div className="relative z-10">

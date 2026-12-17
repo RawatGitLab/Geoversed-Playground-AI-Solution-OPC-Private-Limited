@@ -127,9 +127,9 @@ export const Header: React.FC<HeaderProps> = ({ onOpenQuote, onOpenSitemap, onOp
   return (
     <header
       id="main-header"
-      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
+      className={`sticky top-0 z-50 w-full transition-[padding,background-color,box-shadow] duration-300 ${
         isScrolled
-          ? 'bg-[#0A0F1D]/95 md:backdrop-blur-md shadow-xs py-3 border-b border-slate-800/80'
+          ? 'bg-[#0A0F1D]/[0.97] shadow-xs py-3 border-b border-slate-800/80'
           : 'bg-[#0A0F1D] py-4 border-b border-slate-800/80'
       }`}
     >

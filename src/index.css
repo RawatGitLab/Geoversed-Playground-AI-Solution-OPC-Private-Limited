@@ -36,7 +36,21 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Smooth transition defaults */
 a, button, .transition-smooth {
-  transition: all 0.25s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* Skip layout & paint for off-screen sections while preserving anchor layout estimation */
+#about,
+#services,
+#events,
+#projects,
+#insights,
+#director,
+#corporate-charter,
+#contact,
+#main-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
 }
 
 /* Modern pill button classes */
@@ -49,7 +63,7 @@ a, button, .transition-smooth {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.25s ease;
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 .btn-primary:hover {
   background-color: var(--primary-blue-hover);
@@ -66,7 +80,7 @@ a, button, .transition-smooth {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.25s ease;
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 .btn-cyan:hover {
   background-color: #0284C7;
@@ -75,7 +89,7 @@ a, button, .transition-smooth {
 }
 
 .btn-outline-white {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.14);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.3);
   padding: 0.625rem 1.5rem;
@@ -84,11 +98,10 @@ a, button, .transition-smooth {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(4px);
-  transition: all 0.25s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 .btn-outline-white:hover {
-  background-color: rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.22);
   border-color: rgba(255, 255, 255, 0.6);
   transform: translateY(-1px);
 }
@@ -209,37 +222,10 @@ a, button, .transition-smooth {
   }
 }
 
-/* Vanta 3D canvas styling */
-#home .vanta-canvas {
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  opacity: 0.6 !important;
-  mix-blend-mode: screen !important;
-  pointer-events: none !important;
-  z-index: 1 !important;
-}
-
-#events .vanta-canvas,
-#director .vanta-canvas,
-#about .vanta-canvas,
-#about .p5Canvas,
-#projects .vanta-canvas,
-#projects .p5Canvas,
-#projects #defaultCanvas0 {
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  pointer-events: none !important;
-  z-index: 0 !important;
-}
-
 /* ==========================================================================
-   Liquid Metal Button Effect (GPU-accelerated conic chromatic chrome border)
+   Liquid Metal Effects
+   - .liquid-metal-btn: Animated conic chrome ring for compact pill buttons
+   - .liquid-metal-surface: GPU-zero metallic border for cards & full sections
    ========================================================================== */
 @keyframes liquid-metal-spin {
   0% {
@@ -252,13 +238,13 @@ a, button, .transition-smooth {
 
 @keyframes liquid-metal-counter {
   0% {
-    transform: translate(-50%, -50%) rotate(360deg) scale(1.06);
+    transform: translate(-50%, -50%) rotate(360deg) scale(1.04);
   }
   50% {
-    transform: translate(-50%, -50%) rotate(180deg) scale(0.96);
+    transform: translate(-50%, -50%) rotate(180deg) scale(0.97);
   }
   100% {
-    transform: translate(-50%, -50%) rotate(0deg) scale(1.06);
+    transform: translate(-50%, -50%) rotate(0deg) scale(1.04);
   }
 }
 
@@ -267,6 +253,7 @@ a, button, .transition-smooth {
   --lm-tint: #93c5fd;
   --lm-duration: 4.2s;
   --lm-duration-alt: 6.4s;
+  contain: layout paint;
   box-shadow:
     0 8px 26px -6px color-mix(in srgb, var(--lm-back) 65%, transparent),
     0 0 0 1px color-mix(in srgb, var(--lm-tint) 30%, transparent);
@@ -282,7 +269,7 @@ a, button, .transition-smooth {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 240%;
+  width: 155%;
   aspect-ratio: 1 / 1;
   pointer-events: none;
   will-change: transform;
@@ -320,9 +307,27 @@ a, button, .transition-smooth {
     var(--lm-tint) 325deg,
     transparent 360deg
   );
-  mix-blend-mode: screen;
-  opacity: 0.7;
+  opacity: 0.45;
   animation: liquid-metal-counter var(--lm-duration-alt) linear infinite;
+}
+
+/* Lightweight static metallic border surface for sections, cards & banners */
+.liquid-metal-surface {
+  --lm-back: #3b82f6;
+  --lm-tint: #93c5fd;
+  background: linear-gradient(
+    135deg,
+    #0b132b 0%,
+    var(--lm-back) 20%,
+    var(--lm-tint) 38%,
+    #e0f2fe 50%,
+    var(--lm-tint) 62%,
+    var(--lm-back) 80%,
+    #0b132b 100%
+  );
+  box-shadow:
+    0 8px 24px -8px color-mix(in srgb, var(--lm-back) 45%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--lm-tint) 25%, transparent);
 }
 
 .liquid-metal-core {
@@ -338,11 +343,12 @@ a, button, .transition-smooth {
     inset 0 -2px 6px color-mix(in srgb, var(--lm-tint) 28%, transparent);
 }
 
-.liquid-metal-btn:hover .liquid-metal-core {
+.liquid-metal-btn:hover .liquid-metal-core,
+.liquid-metal-surface:hover > .liquid-metal-core {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--lm-back) 52%, #0f172a) 0%,
-    color-mix(in srgb, var(--lm-back) 28%, #09132a) 52%,
+    color-mix(in srgb, var(--lm-back) 50%, #0f172a) 0%,
+    color-mix(in srgb, var(--lm-back) 26%, #09132a) 52%,
     #070e21 100%
   );
 }
@@ -354,7 +360,7 @@ a, button, .transition-smooth {
   background: linear-gradient(
     115deg,
     transparent 25%,
-    rgba(255, 255, 255, 0.28) 48%,
+    rgba(255, 255, 255, 0.24) 48%,
     rgba(255, 255, 255, 0.05) 56%,
     transparent 70%
   );
@@ -363,7 +369,8 @@ a, button, .transition-smooth {
   pointer-events: none;
 }
 
-.liquid-metal-btn:hover .liquid-metal-sheen {
+.liquid-metal-btn:hover .liquid-metal-sheen,
+.liquid-metal-surface:hover > .liquid-metal-core > .liquid-metal-sheen {
   transform: translateX(120%);
 }
 

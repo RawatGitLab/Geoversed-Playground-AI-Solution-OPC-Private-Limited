@@ -95,7 +95,7 @@ export const EventCard: React.FC<EventCardProps> = ({ event, onSelectEvent }) =>
     <a
       href={`#events/${event.id}`}
       onClick={handleClick}
-      className="group relative flex flex-col bg-white/80 hover:bg-white md:backdrop-blur-md rounded-2xl border border-slate-200/80 hover:border-blue-400/50 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+      className="group relative flex flex-col bg-white rounded-2xl border border-slate-200/80 hover:border-blue-400/50 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-[transform,box-shadow,border-color] duration-300 overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
       aria-label={`View details for ${event.title}`}
     >
       {/* Cover Image Container */}
@@ -142,14 +142,14 @@ export const EventCard: React.FC<EventCardProps> = ({ event, onSelectEvent }) =>
         <div className="absolute top-3.5 inset-x-3.5 flex items-center justify-between pointer-events-none">
           {/* Category Chip */}
           <span
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold md:backdrop-blur-md border shadow-xs ${colors.bg} ${colors.text} ${colors.border} bg-white/90`}
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border shadow-xs ${colors.bg} ${colors.text} ${colors.border} bg-white/95`}
           >
             <span className={`w-1.5 h-1.5 rounded-full ${colors.dot}`} />
             {event.category}
           </span>
 
-          {/* Media Count Pill (Liquid Glass) */}
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-950/70 md:backdrop-blur-md text-white text-[11px] font-medium border border-white/20 shadow-xs">
+          {/* Media Count Pill */}
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-950/85 text-white text-[11px] font-medium border border-white/20 shadow-xs">
             {photoCount > 0 && (
               <span className="flex items-center gap-1">
                 <ImageIcon className="w-3 h-3 text-sky-400" />
@@ -176,18 +176,14 @@ export const EventCard: React.FC<EventCardProps> = ({ event, onSelectEvent }) =>
 
       {/* Card Content Area (Liquid Metal) */}
       <div
-        className="liquid-metal-btn relative flex-1 flex flex-col p-[2px] overflow-hidden rounded-b-2xl"
+        className="liquid-metal-surface relative flex-1 flex flex-col p-[2px] overflow-hidden rounded-b-2xl"
         style={
           {
             '--lm-back': '#3b82f6',
             '--lm-tint': '#93c5fd',
-            '--lm-duration': '4.2s',
-            '--lm-duration-alt': '6.4s',
           } as React.CSSProperties
         }
       >
-        <span aria-hidden="true" className="liquid-metal-layer liquid-metal-primary" />
-        <span aria-hidden="true" className="liquid-metal-layer liquid-metal-secondary" />
         <div className="liquid-metal-core relative z-10 p-5 sm:p-6 flex-1 flex flex-col justify-between text-left rounded-b-[14px]">
           <span aria-hidden="true" className="liquid-metal-sheen" />
           <div className="relative z-10">

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Search, Calendar, Sparkles, RefreshCw, ChevronDown } from 'lucide-react';
 import { EventCard } from './EventCard';
 import { getAllEvents, getEventYears, EVENT_CATEGORIES } from '../../data/events';
@@ -14,8 +14,6 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ onSelectEvent }) =
   const { t } = useLanguage();
   const allEvents = useMemo(() => getAllEvents(), []);
   const availableYears = useMemo(() => getEventYears(), []);
-  const sectionRef = useRef<HTMLElement>(null);
-  const vantaWavesRef = useRef<{ destroy: () => void } | null>(null);
 
   // Filter and search states
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -68,84 +66,11 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ onSelectEvent }) =
     setVisibleCount(6);
   };
 
-  // Initialize Vanta.Waves 3D animation
-  useEffect(() => {
-    let isMounted = true;
-
-    const initWaves = () => {
-      if (!isMounted || !sectionRef.current || vantaWavesRef.current) return;
-      if (typeof window !== 'undefined' && window.innerWidth < 768) return;
-      const win = window as unknown as {
-        VANTA?: {
-          WAVES: (options: Record<string, unknown>) => { destroy: () => void };
-        };
-      };
-
-      if (win.VANTA && typeof win.VANTA.WAVES === 'function') {
-        try {
-          vantaWavesRef.current = win.VANTA.WAVES({
-            el: sectionRef.current,
-            mouseControls: true,
-            touchControls: true,
-            gyroControls: false,
-            minHeight: 200.0,
-            minWidth: 200.0,
-            scale: 1.0,
-            scaleMobile: 1.0,
-            color: 0xb4333,
-          });
-        } catch (err) {
-          console.warn('Vanta Waves initialization note:', err);
-        }
-      }
-    };
-
-    const win = window as unknown as { VANTA?: { WAVES?: unknown } };
-    if (win.VANTA?.WAVES) {
-      initWaves();
-    } else {
-      const interval = setInterval(() => {
-        const currentWin = window as unknown as { VANTA?: { WAVES?: unknown } };
-        if (currentWin.VANTA?.WAVES) {
-          clearInterval(interval);
-          initWaves();
-        }
-      }, 100);
-
-      const timeout = setTimeout(() => {
-        clearInterval(interval);
-      }, 6000);
-
-      return () => {
-        isMounted = false;
-        clearInterval(interval);
-        clearTimeout(timeout);
-        if (vantaWavesRef.current) {
-          vantaWavesRef.current.destroy();
-          vantaWavesRef.current = null;
-        }
-      };
-    }
-
-    return () => {
-      isMounted = false;
-      if (vantaWavesRef.current) {
-        vantaWavesRef.current.destroy();
-        vantaWavesRef.current = null;
-      }
-    };
-  }, []);
-
   return (
     <section
-      ref={sectionRef}
       id="events"
       className="relative bg-[#071024] border-t border-blue-400/30 overflow-hidden scroll-mt-20"
     >
-      {/* Ambient background decoration */}
-      <div className="hidden md:block absolute top-1/3 left-0 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="hidden md:block absolute bottom-1/4 right-0 w-96 h-96 bg-sky-400/5 rounded-full blur-3xl pointer-events-none" />
-
       <div className="w-full relative z-10">
         <LiquidMetalSurface
           roundedClassName="rounded-none"
@@ -208,7 +133,7 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ onSelectEvent }) =
         </div>
 
         {/* Floating Filter & Search Bar */}
-        <div className="bg-white/95 md:backdrop-blur-md rounded-2xl p-4 sm:p-5 shadow-lg border border-slate-200/80 mb-6 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3.5">
+        <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-lg border border-slate-200/80 mb-6 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3.5">
           {/* Search Box */}
           <div className="relative flex-1 min-w-[220px]">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />

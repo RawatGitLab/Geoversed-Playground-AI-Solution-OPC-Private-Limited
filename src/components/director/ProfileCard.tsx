@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   MapPin,
   Linkedin,
@@ -16,8 +16,6 @@ interface ProfileCardProps {
 export const ProfileCard: React.FC<ProfileCardProps> = ({ profile }) => {
   const [imageFailed, setImageFailed] = useState(false);
   const [currentRoleIndex, setCurrentRoleIndex] = useState(0);
-  const cardRef = useRef<HTMLDivElement>(null);
-  const vantaGlobeRef = useRef<{ destroy: () => void } | null>(null);
 
   // Cycling/typing role line
   useEffect(() => {
@@ -28,75 +26,6 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({ profile }) => {
     return () => clearInterval(interval);
   }, [profile.roles]);
 
-  // Initialize Vanta.Globe 3D geospatial animation (Desktop only for GPU memory safety)
-  useEffect(() => {
-    let isMounted = true;
-
-    const initGlobe = () => {
-      if (!isMounted || !cardRef.current || vantaGlobeRef.current || window.innerWidth < 768) return;
-      const win = window as unknown as {
-        VANTA?: {
-          GLOBE: (options: Record<string, unknown>) => { destroy: () => void };
-        };
-      };
-
-      if (win.VANTA && typeof win.VANTA.GLOBE === 'function') {
-        try {
-          vantaGlobeRef.current = win.VANTA.GLOBE({
-            el: cardRef.current,
-            mouseControls: true,
-            touchControls: true,
-            gyroControls: false,
-            minHeight: 200.0,
-            minWidth: 200.0,
-            scale: 1.0,
-            scaleMobile: 1.0,
-            color: 0x60a5fa,
-            backgroundColor: 0x071024,
-            size: 1.07,
-          });
-        } catch (err) {
-          console.warn('Vanta Globe initialization note:', err);
-        }
-      }
-    };
-
-    const win = window as unknown as { VANTA?: { GLOBE?: unknown } };
-    if (win.VANTA?.GLOBE) {
-      initGlobe();
-    } else {
-      const interval = setInterval(() => {
-        const currentWin = window as unknown as { VANTA?: { GLOBE?: unknown } };
-        if (currentWin.VANTA?.GLOBE) {
-          clearInterval(interval);
-          initGlobe();
-        }
-      }, 100);
-
-      const timeout = setTimeout(() => {
-        clearInterval(interval);
-      }, 6000);
-
-      return () => {
-        isMounted = false;
-        clearInterval(interval);
-        clearTimeout(timeout);
-        if (vantaGlobeRef.current) {
-          vantaGlobeRef.current.destroy();
-          vantaGlobeRef.current = null;
-        }
-      };
-    }
-
-    return () => {
-      isMounted = false;
-      if (vantaGlobeRef.current) {
-        vantaGlobeRef.current.destroy();
-        vantaGlobeRef.current = null;
-      }
-    };
-  }, []);
-
   return (
     <LiquidMetalSurface
       roundedClassName="rounded-3xl"
@@ -104,10 +33,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({ profile }) => {
       innerClassName="relative overflow-hidden"
       metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
     >
-      <div
-        ref={cardRef}
-        className="relative w-full p-6 sm:p-8 lg:p-10 overflow-hidden"
-      >
+      <div className="relative w-full p-6 sm:p-8 lg:p-10 overflow-hidden">
         {/* Background ambient lighting blobs (Desktop only) */}
         <div className="hidden md:block absolute top-0 right-0 w-80 h-80 bg-blue-500/15 rounded-full blur-3xl pointer-events-none z-[1]" />
         <div className="hidden md:block absolute bottom-0 left-0 w-80 h-80 bg-sky-500/15 rounded-full blur-3xl pointer-events-none z-[1]" />
