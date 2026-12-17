@@ -132,12 +132,12 @@ export const CorporateCharterSection: React.FC = () => {
         <LiquidMetalSurface
           roundedClassName="rounded-none"
           className="w-full !p-[3px]"
-          innerClassName="w-full py-16 sm:py-20 lg:py-24 px-4 sm:px-8 lg:px-12"
+          innerClassName="w-full py-12 sm:py-20 lg:py-24 px-3.5 sm:px-8 lg:px-12"
           metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
         >
           <div className="relative z-10 w-full">
         {/* Section Header & Interactive Tab Switcher */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-10 pb-6 border-b border-white/15">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8 sm:mb-10 pb-6 border-b border-white/15">
           <div className="space-y-3">
             <div>
               <LiquidMetalSurface
@@ -166,12 +166,12 @@ export const CorporateCharterSection: React.FC = () => {
           </div>
 
           {/* Interactive Tabs Header */}
-          <div className="overflow-x-auto pb-1 scrollbar-none -mx-1 px-1">
-            <div className="inline-flex p-1 bg-slate-950/55 rounded-xl border border-white/15 shadow-sm gap-1 text-xs font-['Poppins']">
+          <div className="w-full md:w-auto">
+            <div className="grid grid-cols-2 sm:inline-flex p-1.5 sm:p-1 bg-slate-950/55 rounded-xl border border-white/15 shadow-sm gap-1 text-xs font-['Poppins']">
               <button
                 type="button"
                 onClick={() => setActiveTab('profile')}
-                className={`px-3.5 sm:px-4 py-2 rounded-lg font-semibold transition-all duration-200 cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${
+                className={`px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg font-semibold transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${
                   activeTab === 'profile'
                     ? 'bg-gradient-to-r from-blue-500 to-sky-400 text-white shadow-md shadow-blue-500/30'
                     : 'text-slate-200 hover:text-white hover:bg-white/10'
@@ -184,7 +184,7 @@ export const CorporateCharterSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveTab('objects')}
-                className={`px-3.5 sm:px-4 py-2 rounded-lg font-semibold transition-all duration-200 cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${
+                className={`px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg font-semibold transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${
                   activeTab === 'objects'
                     ? 'bg-gradient-to-r from-blue-500 to-sky-400 text-white shadow-md shadow-blue-500/30'
                     : 'text-slate-200 hover:text-white hover:bg-white/10'
@@ -197,7 +197,7 @@ export const CorporateCharterSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveTab('missions')}
-                className={`px-3.5 sm:px-4 py-2 rounded-lg font-semibold transition-all duration-200 cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${
+                className={`px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg font-semibold transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${
                   activeTab === 'missions'
                     ? 'bg-gradient-to-r from-blue-500 to-sky-400 text-white shadow-md shadow-blue-500/30'
                     : 'text-slate-200 hover:text-white hover:bg-white/10'
@@ -210,7 +210,7 @@ export const CorporateCharterSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setActiveTab('governance')}
-                className={`px-3.5 sm:px-4 py-2 rounded-lg font-semibold transition-all duration-200 cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${
+                className={`px-3 sm:px-4 py-2.5 sm:py-2 rounded-lg font-semibold transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300 ${
                   activeTab === 'governance'
                     ? 'bg-gradient-to-r from-blue-500 to-sky-400 text-white shadow-md shadow-blue-500/30'
                     : 'text-slate-200 hover:text-white hover:bg-white/10'
@@ -257,18 +257,18 @@ export const CorporateCharterSection: React.FC = () => {
                 </div>
 
                 {/* Key Metrics Ribbon */}
-                <div className="relative z-10 grid grid-cols-3 gap-4 pt-4 border-t border-white/15 mt-auto">
+                <div className="relative z-10 grid grid-cols-3 gap-2.5 sm:gap-4 pt-4 border-t border-white/15 mt-auto">
                   <div>
-                    <span className="block text-2xl font-bold text-white font-['Poppins']">13</span>
-                    <span className="text-xs text-slate-300">Districts Covered</span>
+                    <span className="block text-xl sm:text-2xl font-bold text-white font-['Poppins']">13</span>
+                    <span className="text-[11px] sm:text-xs text-slate-300">Districts Covered</span>
                   </div>
                   <div>
-                    <span className="block text-2xl font-bold text-sky-300 font-['Poppins']">53,483</span>
-                    <span className="text-xs text-slate-300">km² Himalayan Atlas</span>
+                    <span className="block text-xl sm:text-2xl font-bold text-sky-300 font-['Poppins']">53,483</span>
+                    <span className="text-[11px] sm:text-xs text-slate-300">km² Himalayan Atlas</span>
                   </div>
                   <div>
-                    <span className="block text-2xl font-bold text-white font-['Poppins']">100%</span>
-                    <span className="text-xs text-slate-300">MCA Registered</span>
+                    <span className="block text-xl sm:text-2xl font-bold text-white font-['Poppins']">100%</span>
+                    <span className="text-[11px] sm:text-xs text-slate-300">MCA Registered</span>
                   </div>
                 </div>
               </LiquidMetalSurface>
@@ -301,7 +301,7 @@ export const CorporateCharterSection: React.FC = () => {
                       </strong>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3 pt-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                       <div>
                         <span className="text-slate-300 block text-[11px] font-medium">Company Structure</span>
                         <span className="text-white font-semibold">One Person Company (OPC)</span>
@@ -314,7 +314,7 @@ export const CorporateCharterSection: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-3 pt-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                       <div>
                         <span className="text-slate-300 block text-[11px] font-medium">State of Incorporation</span>
                         <span className="text-white font-semibold flex items-center gap-1">
@@ -687,29 +687,29 @@ export const CorporateCharterSection: React.FC = () => {
               </p>
 
               <div className="bg-[#F8F9FA] rounded-xl p-4 border border-slate-200/80 space-y-2.5 text-xs">
-                <div className="flex justify-between border-b border-slate-200/60 pb-1.5">
+                <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-4 border-b border-slate-200/60 pb-2">
                   <span className="text-slate-500">Corporate Entity:</span>
-                  <span className="font-semibold text-[#0F2042] text-right">GEOVERSED PLAYGROUND AI SOLUTION (OPC) PRIVATE LIMITED</span>
+                  <span className="font-semibold text-[#0F2042] sm:text-right">GEOVERSED PLAYGROUND AI SOLUTION (OPC) PRIVATE LIMITED</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-200/60 pb-1.5">
+                <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-4 border-b border-slate-200/60 pb-2">
                   <span className="text-slate-500">Company Category:</span>
-                  <span className="font-semibold text-[#0F2042]">One Person Company (OPC)</span>
+                  <span className="font-semibold text-[#0F2042] sm:text-right">One Person Company (OPC)</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-200/60 pb-1.5">
+                <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-4 border-b border-slate-200/60 pb-2">
                   <span className="text-slate-500">State / RoC:</span>
-                  <span className="font-semibold text-[#0F2042]">RoC - Uttarakhand</span>
+                  <span className="font-semibold text-[#0F2042] sm:text-right">RoC - Uttarakhand</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-200/60 pb-1.5">
+                <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-4 border-b border-slate-200/60 pb-2">
                   <span className="text-slate-500">Registered Office:</span>
-                  <span className="font-semibold text-[#0F2042] text-right">Khatyari, Manoj Vihar, Almora, Uttarakhand 263601</span>
+                  <span className="font-semibold text-[#0F2042] sm:text-right">Khatyari, Manoj Vihar, Almora, Uttarakhand 263601</span>
                 </div>
-                <div className="flex justify-between border-b border-slate-200/60 pb-1.5">
+                <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-4 border-b border-slate-200/60 pb-2">
                   <span className="text-slate-500">Founder &amp; Director:</span>
-                  <span className="font-semibold text-[#0F2042]">Mr. Varun Rawat</span>
+                  <span className="font-semibold text-[#0F2042] sm:text-right">Mr. Varun Rawat</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-4">
                   <span className="text-slate-500">Statutory Charters:</span>
-                  <span className="font-semibold text-[#0F2042]">Form INC-33 (e-MOA) &amp; Form INC-34 (e-AOA)</span>
+                  <span className="font-semibold text-[#0F2042] sm:text-right">Form INC-33 (e-MOA) &amp; Form INC-34 (e-AOA)</span>
                 </div>
               </div>
 

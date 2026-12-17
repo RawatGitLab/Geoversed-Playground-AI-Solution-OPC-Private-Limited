@@ -243,7 +243,7 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
 
       <div
         id="quote-modal-container"
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-lg my-auto overflow-hidden border border-slate-100 transform transition-all"
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto my-auto border border-slate-100 transform transition-all"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -352,9 +352,9 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
                       href={`https://formsubmit.co/${CC_MAILBOX}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg transition-colors shadow-2xs cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg transition-colors shadow-2xs cursor-pointer break-all text-left"
                     >
-                      <ExternalLink className="w-3.5 h-3.5" />
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                       <span>Trigger FormSubmit Activation to {CC_MAILBOX}</span>
                     </a>
                   </div>
@@ -363,14 +363,14 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
 
               {/* Summary card */}
               <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 text-left text-xs space-y-2">
-                <div className="flex justify-between items-center text-slate-500 pb-2 border-b border-slate-200">
+                <div className="flex flex-wrap justify-between items-center gap-1 text-slate-500 pb-2 border-b border-slate-200">
                   <span className="font-semibold uppercase tracking-wider text-[10px]">Inquiry Parameters</span>
-                  <span className="text-emerald-700 font-medium flex items-center gap-1 text-[11px]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="text-emerald-700 font-medium flex items-center gap-1 text-[11px] break-all">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                     Routing to {PRIMARY_MAILBOX}
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-2 text-slate-700">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-700">
                   <div>
                     <span className="text-slate-400 block text-[10px]">Client / Contact</span>
                     <span className="font-medium text-slate-800 truncate block">

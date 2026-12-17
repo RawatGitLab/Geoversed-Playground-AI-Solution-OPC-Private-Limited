@@ -30,7 +30,7 @@ export const FeaturedWorkCard: React.FC<FeaturedWorkCardProps> = ({ item, index 
       <LiquidMetalSurface
         roundedClassName="rounded-3xl"
         className="w-full h-full hover:-translate-y-1.5 transition-transform duration-300 group"
-        innerClassName="flex flex-col justify-between p-5 sm:p-6 lg:p-7 h-full"
+        innerClassName="flex flex-col justify-between p-4 sm:p-6 lg:p-7 h-full"
         metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
       >
         {/* Top & Body Content */}

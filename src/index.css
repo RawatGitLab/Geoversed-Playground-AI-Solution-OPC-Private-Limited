@@ -222,27 +222,35 @@ a, button, .transition-smooth {
   }
 }
 
-/* Vanta.Clouds Hero canvas styling */
-#home .vanta-canvas {
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  opacity: 0.6 !important;
-  mix-blend-mode: screen !important;
-  pointer-events: none !important;
-  z-index: 1 !important;
+/* Vanta.js canvases: desktop-only (removed on mobile viewports) */
+@media (max-width: 767px) {
+  .vanta-canvas {
+    display: none !important;
+  }
 }
 
-#director .vanta-canvas {
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  pointer-events: none !important;
-  z-index: 0 !important;
+@media (min-width: 768px) {
+  #home .vanta-canvas {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    opacity: 0.6 !important;
+    mix-blend-mode: screen !important;
+    pointer-events: none !important;
+    z-index: 1 !important;
+  }
+
+  #director .vanta-canvas {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    pointer-events: none !important;
+    z-index: 0 !important;
+  }
 }
 
 /* ==========================================================================

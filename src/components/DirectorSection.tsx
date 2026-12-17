@@ -32,10 +32,10 @@ export const DirectorSection: React.FC = () => {
         <LiquidMetalSurface
           roundedClassName="rounded-none"
           className="w-full !p-[3px]"
-          innerClassName="w-full py-16 sm:py-24 px-4 sm:px-8 lg:px-12"
+          innerClassName="w-full py-12 sm:py-24 px-3.5 sm:px-8 lg:px-12"
           metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
         >
-          <div className="relative z-10 w-full space-y-20 sm:space-y-28">
+          <div className="relative z-10 w-full space-y-12 sm:space-y-20 lg:space-y-28">
         {/* 1. SECTION HEADING */}
         <div className="text-center max-w-3xl mx-auto">
           <div className="mb-3.5 flex justify-center">
@@ -81,9 +81,9 @@ export const DirectorSection: React.FC = () => {
 
         {/* 7. CLOSING CALL-TO-ACTION (Liquid Metal) */}
         <LiquidMetalSurface
-          roundedClassName="rounded-3xl"
+          roundedClassName="rounded-2xl sm:rounded-3xl"
           className="shadow-2xl !p-[3px]"
-          innerClassName="relative p-8 sm:p-12 text-center"
+          innerClassName="relative p-5 sm:p-12 text-center"
           metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
         >
           {/* Subtle glow orb */}
@@ -95,7 +95,7 @@ export const DirectorSection: React.FC = () => {
               <span>Collaboration &amp; Consulting</span>
             </div>
 
-            <h3 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white font-['Poppins'] tracking-tight">
+            <h3 className="text-xl sm:text-3xl md:text-4xl font-extrabold text-white font-['Poppins'] tracking-tight">
               Let&apos;s build something impactful together
             </h3>
 
@@ -107,7 +107,7 @@ export const DirectorSection: React.FC = () => {
               <a
                 href="#contact"
                 onClick={handleContactClick}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold text-sm shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all cursor-pointer transform hover:-translate-y-0.5 font-['Poppins']"
+                className="inline-flex w-full sm:w-auto justify-center items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold text-sm shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all cursor-pointer transform hover:-translate-y-0.5 font-['Poppins']"
               >
                 <span>Get in Touch</span>
                 <ArrowRight className="w-4 h-4" />

@@ -20,7 +20,7 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({ onOpenQuote })
         <LiquidMetalSurface
           roundedClassName="rounded-none"
           className="w-full !p-[3px]"
-          innerClassName="w-full py-16 sm:py-20 lg:py-24 px-4 sm:px-8 lg:px-12"
+          innerClassName="w-full py-12 sm:py-20 lg:py-24 px-3.5 sm:px-8 lg:px-12"
           metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
         >
           <div className="relative z-10 w-full">

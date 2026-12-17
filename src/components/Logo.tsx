@@ -39,12 +39,12 @@ export const Logo: React.FC<LogoProps> = ({
       gap: 'gap-2 sm:gap-2.5',
     },
     md: {
-      height: 'h-10 sm:h-12',
+      height: 'h-9 sm:h-12',
       emblemWidth: 46,
       emblemHeight: 46,
-      titleSize: 'text-lg sm:text-xl md:text-2xl',
-      subSize: 'text-[10px] sm:text-xs md:text-[13px]',
-      gap: 'gap-2.5 sm:gap-3',
+      titleSize: 'text-base sm:text-xl md:text-2xl',
+      subSize: 'text-[9px] sm:text-xs md:text-[13px]',
+      gap: 'gap-2 sm:gap-3',
     },
     lg: {
       height: 'h-12 sm:h-14',
@@ -99,7 +99,7 @@ export const Logo: React.FC<LogoProps> = ({
           viewBox="0 0 68 64"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="transition-transform duration-300 group-hover:scale-[1.02]"
+          className="w-9 h-9 sm:w-auto sm:h-auto transition-transform duration-300 group-hover:scale-[1.02]"
         >
           {/* Lower Left Navy Wing of "A" */}
           <path
@@ -186,10 +186,10 @@ export const Logo: React.FC<LogoProps> = ({
 
       {/* Official Typography Lockup */}
       {showText && (
-        <div className="flex flex-col justify-center leading-none">
+        <div className="flex flex-col justify-center leading-none min-w-0">
           {/* Main Brand Title: GEOVERSED */}
           <span
-            className={`font-['Poppins'] font-extrabold tracking-wide uppercase ${colors.titleText} ${currentSize.titleSize}`}
+            className={`font-['Poppins'] font-extrabold tracking-wide uppercase truncate ${colors.titleText} ${currentSize.titleSize}`}
             style={{ letterSpacing: '0.035em' }}
           >
             GEOVERSED
@@ -197,7 +197,7 @@ export const Logo: React.FC<LogoProps> = ({
 
           {/* Subtitle */}
           <span
-            className={`font-['Poppins'] font-medium tracking-normal mt-0.5 sm:mt-1 ${currentSize.subSize} ${
+            className={`font-['Poppins'] font-medium tracking-normal mt-0.5 sm:mt-1 leading-tight line-clamp-1 sm:line-clamp-none ${currentSize.subSize} ${
               subtitleColor?.startsWith('text-') ? subtitleColor : ''
             }`}
             style={{

@@ -180,7 +180,7 @@ export const SitemapModal: React.FC<SitemapModalProps> = ({
 
           {/* Section 2: 12 Core Geospatial Services */}
           <div>
-            <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-200">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-3 border-b border-slate-200">
               <div className="flex items-center gap-2">
                 <Layers className="w-4 h-4 text-[#B3864B]" />
                 <h3 className="font-bold text-sm sm:text-base text-[#0F2042] font-['Poppins'] uppercase tracking-wider">
@@ -278,8 +278,8 @@ export const SitemapModal: React.FC<SitemapModalProps> = ({
                     </p>
                   </div>
 
-                  <div className="pt-2.5 mt-2.5 border-t border-slate-100 flex items-center justify-between">
-                    <span className="text-[11px] text-slate-400 font-mono truncate max-w-[200px]">
+                  <div className="pt-2.5 mt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] text-slate-400 font-mono truncate max-w-[150px] sm:max-w-[200px]">
                       {rep.pdfUrl}
                     </span>
                     <a

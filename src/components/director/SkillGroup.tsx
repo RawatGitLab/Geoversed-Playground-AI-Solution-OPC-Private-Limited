@@ -27,7 +27,7 @@ export const SkillGroup: React.FC<SkillGroupProps> = ({ categories }) => {
     <LiquidMetalSurface
       roundedClassName="rounded-3xl"
       className="w-full !p-[3px] shadow-2xl shadow-blue-950/30"
-      innerClassName="p-6 sm:p-8 lg:p-10"
+      innerClassName="p-4 sm:p-8 lg:p-10"
       metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
     >
       <div className="relative z-10 w-full space-y-8">

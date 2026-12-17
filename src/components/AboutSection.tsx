@@ -111,7 +111,7 @@ export const AboutSection: React.FC = () => {
         <LiquidMetalSurface
           roundedClassName="rounded-none"
           className="w-full !p-[3px]"
-          innerClassName="w-full py-16 sm:py-20 lg:py-24 px-4 sm:px-8 lg:px-12"
+          innerClassName="w-full py-12 sm:py-20 lg:py-24 px-3.5 sm:px-8 lg:px-12"
           metalConfig={LIQUID_METAL_CONFIG}
         >
           <div className="relative z-10 w-full">
@@ -169,7 +169,7 @@ export const AboutSection: React.FC = () => {
                 className="w-full h-full object-cover object-center brightness-110 contrast-[1.04] saturate-110 transition-transform duration-700 ease-out group-hover:scale-[1.03]"
               />
             </div>
-            <div className="relative z-10 lg:col-span-6 flex flex-col justify-center p-7 sm:p-9 lg:p-11 order-2 lg:order-1">
+            <div className="relative z-10 lg:col-span-6 flex flex-col justify-center p-5 sm:p-9 lg:p-11 order-2 lg:order-1">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-sky-300 font-['Poppins'] mb-4">
                 <span className="font-mono text-sky-400">01</span>
                 <span className="text-white/30" aria-hidden="true">/</span>
@@ -211,7 +211,7 @@ export const AboutSection: React.FC = () => {
                 className="w-full h-full object-cover object-center brightness-110 contrast-[1.04] saturate-110 transition-transform duration-700 ease-out group-hover:scale-[1.03]"
               />
             </div>
-            <div className="relative z-10 lg:col-span-6 flex flex-col justify-center p-7 sm:p-9 lg:p-11 text-left">
+            <div className="relative z-10 lg:col-span-6 flex flex-col justify-center p-5 sm:p-9 lg:p-11 text-left">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-sky-300 font-['Poppins'] mb-4">
                 <span className="font-mono text-sky-400">02</span>
                 <span className="text-white/30" aria-hidden="true">/</span>
@@ -256,7 +256,7 @@ export const AboutSection: React.FC = () => {
             </div>
 
             {/* Objectives Header & Filter Controls */}
-            <div className="relative z-10 w-full p-7 sm:p-9 lg:px-11 lg:py-9 flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-sky-300/20">
+            <div className="relative z-10 w-full p-5 sm:p-9 lg:px-11 lg:py-9 flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6 border-b border-sky-300/20">
               <div className="max-w-2xl">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold uppercase tracking-[0.16em] text-sky-300 font-['Poppins'] mb-3.5">
                   <span className="font-mono text-sky-400">03</span>
@@ -266,7 +266,7 @@ export const AboutSection: React.FC = () => {
                     <span>{t('about.objective.badge')}</span>
                   </span>
                 </div>
-                <h3 className="text-2xl sm:text-[26px] lg:text-3xl font-bold text-white font-['Poppins'] tracking-tight leading-snug">
+                <h3 className="text-xl sm:text-[26px] lg:text-3xl font-bold text-white font-['Poppins'] tracking-tight leading-snug">
                   {t('about.objective.title')}
                 </h3>
                 <p className="text-slate-200/90 text-sm sm:text-[15px] mt-2 leading-relaxed">
@@ -274,18 +274,18 @@ export const AboutSection: React.FC = () => {
                 </p>
               </div>
 
-              {/* Single-Line Segmented Filter Controls */}
+              {/* Responsive Segmented Filter Controls */}
               <div
                 role="tablist"
                 aria-label="Filter statutory objectives"
-                className="inline-flex flex-wrap sm:flex-nowrap items-center gap-1 p-1 bg-slate-950/85 rounded-xl border border-white/15 text-xs font-['Poppins'] self-start lg:self-end shrink-0"
+                className="w-full sm:w-auto flex flex-wrap sm:inline-flex sm:flex-nowrap items-center gap-1 p-1 bg-slate-950/85 rounded-xl border border-white/15 text-xs font-['Poppins'] self-start lg:self-end shrink-0"
               >
                 <button
                   type="button"
                   role="tab"
                   aria-selected={objectsFilter === 'all'}
                   onClick={() => setObjectsFilter('all')}
-                  className={`px-3.5 py-2 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
+                  className={`flex-1 sm:flex-none px-3 sm:px-3.5 py-2 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
                     objectsFilter === 'all'
                       ? 'bg-blue-600 text-white shadow-sm'
                       : 'text-slate-200 hover:text-white hover:bg-white/10'
@@ -298,7 +298,7 @@ export const AboutSection: React.FC = () => {
                   role="tab"
                   aria-selected={objectsFilter === 'main'}
                   onClick={() => setObjectsFilter('main')}
-                  className={`px-3.5 py-2 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
+                  className={`flex-1 sm:flex-none px-3 sm:px-3.5 py-2 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
                     objectsFilter === 'main'
                       ? 'bg-blue-600 text-white shadow-sm'
                       : 'text-slate-200 hover:text-white hover:bg-white/10'
@@ -311,7 +311,7 @@ export const AboutSection: React.FC = () => {
                   role="tab"
                   aria-selected={objectsFilter === 'furtherance'}
                   onClick={() => setObjectsFilter('furtherance')}
-                  className={`px-3.5 py-2 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
+                  className={`flex-1 sm:flex-none px-3 sm:px-3.5 py-2 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
                     objectsFilter === 'furtherance'
                       ? 'bg-blue-600 text-white shadow-sm'
                       : 'text-slate-200 hover:text-white hover:bg-white/10'
@@ -323,7 +323,7 @@ export const AboutSection: React.FC = () => {
             </div>
 
             {/* Statutory Clauses Matrix (Liquid Metal Metallic Surface) */}
-            <div className="relative z-10 p-6 sm:p-8 lg:p-10 space-y-10">
+            <div className="relative z-10 p-4 sm:p-8 lg:p-10 space-y-8 sm:space-y-10">
 
               {/* Part A: Main Objects */}
               {(objectsFilter === 'all' || objectsFilter === 'main') && (

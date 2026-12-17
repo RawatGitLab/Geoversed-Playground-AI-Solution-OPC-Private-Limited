@@ -212,11 +212,11 @@ export const EventCard: React.FC<EventCardProps> = ({ event, onSelectEvent }) =>
           </div>
 
           {/* Bottom Micro Footer */}
-          <div className="relative z-10 pt-4 mt-4 border-t border-white/15 flex items-center justify-between text-xs font-semibold text-sky-300 group-hover:text-white">
+          <div className="relative z-10 pt-3.5 mt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-sky-300 group-hover:text-white">
             <span className="font-['Poppins'] tracking-wide">
               {photoCount} Photos · {videoCount} {videoCount === 1 ? 'Video' : 'Videos'}
             </span>
-            <span className="inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+            <span className="inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform ml-auto">
               View Gallery &amp; Details →
             </span>
           </div>

@@ -8,6 +8,11 @@ import {
 } from 'lucide-react';
 import { DirectorProfile } from '../../types';
 import { LiquidMetalSurface } from '../ui/liquid-metal';
+import {
+  isMobileVantaDisabled,
+  loadVantaEffect,
+  VantaInstance,
+} from '../../utils/vantaLoader';
 
 interface ProfileCardProps {
   profile: DirectorProfile;
@@ -17,7 +22,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({ profile }) => {
   const [imageFailed, setImageFailed] = useState(false);
   const [currentRoleIndex, setCurrentRoleIndex] = useState(0);
   const cardRef = useRef<HTMLDivElement>(null);
-  const vantaGlobeRef = useRef<{ destroy: () => void } | null>(null);
+  const vantaGlobeRef = useRef<VantaInstance | null>(null);
 
   // Cycling/typing role line
   useEffect(() => {
@@ -28,21 +33,32 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({ profile }) => {
     return () => clearInterval(interval);
   }, [profile.roles]);
 
-  // Initialize Vanta.Globe on the focused ProfileCard container
+  // Initialize Vanta.Globe on desktop viewports only (disabled on mobile)
   useEffect(() => {
     let isMounted = true;
+    const desktopMql = window.matchMedia('(min-width: 768px)');
 
-    const initGlobe = () => {
-      if (!isMounted || !cardRef.current || vantaGlobeRef.current) return;
-      const win = window as unknown as {
-        VANTA?: {
-          GLOBE?: (options: Record<string, unknown>) => { destroy: () => void };
-        };
-      };
+    const destroyGlobe = () => {
+      if (vantaGlobeRef.current) {
+        vantaGlobeRef.current.destroy();
+        vantaGlobeRef.current = null;
+      }
+    };
 
-      if (win.VANTA && typeof win.VANTA.GLOBE === 'function') {
+    const syncGlobe = async () => {
+      if (isMobileVantaDisabled()) {
+        destroyGlobe();
+        return;
+      }
+
+      const ready = await loadVantaEffect('GLOBE');
+      if (!isMounted || !ready || isMobileVantaDisabled() || !cardRef.current || vantaGlobeRef.current) {
+        return;
+      }
+
+      if (window.VANTA && typeof window.VANTA.GLOBE === 'function') {
         try {
-          vantaGlobeRef.current = win.VANTA.GLOBE({
+          vantaGlobeRef.current = window.VANTA.GLOBE({
             el: cardRef.current,
             mouseControls: true,
             touchControls: true,
@@ -60,38 +76,13 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({ profile }) => {
       }
     };
 
-    const win = window as unknown as { VANTA?: { GLOBE?: unknown } };
-    if (win.VANTA?.GLOBE) {
-      initGlobe();
-      return () => {
-        isMounted = false;
-        if (vantaGlobeRef.current) {
-          vantaGlobeRef.current.destroy();
-          vantaGlobeRef.current = null;
-        }
-      };
-    }
-
-    const interval = setInterval(() => {
-      const currentWin = window as unknown as { VANTA?: { GLOBE?: unknown } };
-      if (currentWin.VANTA?.GLOBE) {
-        clearInterval(interval);
-        initGlobe();
-      }
-    }, 100);
-
-    const timeout = setTimeout(() => {
-      clearInterval(interval);
-    }, 6000);
+    syncGlobe();
+    desktopMql.addEventListener('change', syncGlobe);
 
     return () => {
       isMounted = false;
-      clearInterval(interval);
-      clearTimeout(timeout);
-      if (vantaGlobeRef.current) {
-        vantaGlobeRef.current.destroy();
-        vantaGlobeRef.current = null;
-      }
+      desktopMql.removeEventListener('change', syncGlobe);
+      destroyGlobe();
     };
   }, []);
 
@@ -104,7 +95,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({ profile }) => {
     >
       <div
         ref={cardRef}
-        className="relative w-full p-6 sm:p-8 lg:p-10 overflow-hidden"
+        className="relative w-full p-4 sm:p-8 lg:p-10 overflow-hidden"
       >
         {/* Background ambient lighting blobs (Desktop only) */}
         <div className="hidden md:block absolute top-0 right-0 w-80 h-80 bg-blue-500/15 rounded-full blur-3xl pointer-events-none z-[1]" />
@@ -128,7 +119,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({ profile }) => {
 
           {/* Name & Designation */}
           <div>
-            <h3 className="text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white font-['Poppins'] tracking-tight break-words">
+            <h3 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white font-['Poppins'] tracking-tight break-words">
               {profile.name}
             </h3>
             <p className="text-xs sm:text-base text-emerald-300 font-medium font-['Poppins'] mt-1 break-words">
@@ -194,7 +185,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({ profile }) => {
         </div>
 
         {/* Right Column on Desktop: Portrait with Liquid Metal Frame & Floating Badge */}
-        <div className="order-1 md:order-2 md:col-span-5 flex flex-col items-center md:items-center justify-center">
+        <div className="order-1 md:order-2 md:col-span-5 flex flex-col items-center md:items-center justify-center mb-4 md:mb-0">
           <div className="relative group">
             {/* Ambient Cobalt Glow Ring */}
             <div className="absolute -inset-2 rounded-3xl bg-gradient-to-tr from-blue-600 via-sky-400 to-blue-400 opacity-55 blur-md group-hover:opacity-85 transition duration-500" />
@@ -202,7 +193,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({ profile }) => {
             {/* Liquid Metal Portrait Frame */}
             <LiquidMetalSurface
               roundedClassName="rounded-2xl"
-              className="relative w-48 h-56 xs:w-56 xs:h-64 sm:w-64 sm:h-72 lg:w-72 lg:h-80 max-w-[calc(100vw-80px)] !p-[3px] shadow-2xl shadow-blue-950/60"
+              className="relative w-52 h-60 sm:w-64 sm:h-72 lg:w-72 lg:h-80 max-w-[calc(100vw-72px)] !p-[3px] shadow-2xl shadow-blue-950/60"
               innerClassName="relative overflow-hidden bg-slate-950 flex items-center justify-center"
               metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
             >

@@ -46,13 +46,13 @@ const StatCounter: React.FC<{ value: number; suffix: string }> = ({ value, suffi
 
 export const StatsStrip: React.FC<StatsStripProps> = ({ stats }) => {
   return (
-    <div className="w-full grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
+    <div className="w-full grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
       {stats.map((stat) => (
         <LiquidMetalSurface
           key={stat.id}
           roundedClassName="rounded-2xl"
           className="transition-all duration-300 hover:-translate-y-1 shadow-md"
-          innerClassName="p-4 sm:p-5 text-center"
+          innerClassName="p-3.5 sm:p-5 text-center"
           metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
         >
           {/* Subtle top corner ambient glow */}

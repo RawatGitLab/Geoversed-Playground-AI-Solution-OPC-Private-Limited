@@ -169,22 +169,22 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Header */}
-        <div className="bg-[#0F2042] text-white p-6 relative shrink-0">
+        <div className="bg-[#0F2042] text-white p-4 sm:p-6 relative shrink-0">
           <button
             id="service-detail-modal-close-btn"
             onClick={onClose}
-            className="absolute top-5 right-5 p-1.5 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="absolute top-4 right-4 sm:top-5 sm:right-5 p-1.5 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
           </button>
-          <div className="inline-flex items-center gap-2 bg-[#B3864B] text-white font-bold text-xs tracking-wider px-2.5 py-1 rounded-[4px] mb-3">
+          <div className="inline-flex items-center gap-2 bg-[#B3864B] text-white font-bold text-xs tracking-wider px-2.5 py-1 rounded-[4px] mb-2.5 sm:mb-3">
             SERVICE {service.id}
           </div>
-          <h3 className="text-xl sm:text-2xl font-bold font-['Poppins'] pr-8 leading-snug">
+          <h3 className="text-lg sm:text-2xl font-bold font-['Poppins'] pr-8 leading-snug">
             {service.title}
           </h3>
-          <p className="text-slate-300 text-xs sm:text-sm mt-1 flex items-center gap-2">
+          <p className="text-slate-300 text-xs sm:text-sm mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span>{service.category}</span>
             {isService01 && (
               <>
@@ -262,7 +262,7 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
         </div>
 
         {/* Scrollable Modal Body */}
-        <div className="p-6 overflow-y-auto space-y-6 text-sm text-slate-700">
+        <div className="p-4 sm:p-6 overflow-y-auto space-y-5 sm:space-y-6 text-sm text-slate-700">
           {/* SERVICE 01 DETAILED SPECIALIZED VIEW */}
           {isService01 ? (
             <div className="space-y-6">

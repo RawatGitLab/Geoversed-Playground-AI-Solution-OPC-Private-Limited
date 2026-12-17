@@ -174,7 +174,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
         <LiquidMetalSurface
           roundedClassName="rounded-none"
           className="w-full !p-[3px]"
-          innerClassName="w-full py-16 sm:py-20 lg:py-24 px-4 sm:px-8 lg:px-12"
+          innerClassName="w-full py-12 sm:py-20 lg:py-24 px-3.5 sm:px-8 lg:px-12"
           metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
         >
           <div className="relative z-10 w-full">
@@ -207,9 +207,9 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">
           {/* Contact Details Card (Deep Royal Navy / Indigo) */}
-          <div className="bg-[#0B132B]/90 text-white rounded-2xl p-8 shadow-xl flex flex-col justify-between border border-sky-400/25">
+          <div className="bg-[#0B132B]/90 text-white rounded-2xl p-5 sm:p-8 shadow-xl flex flex-col justify-between border border-sky-400/25">
             <div>
               <h3 className="text-xl font-bold font-['Poppins'] mb-6 text-white">
                 {t('contact.headquarters')}
@@ -283,7 +283,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
           <LiquidMetalSurface
             roundedClassName="rounded-2xl"
             className="lg:col-span-2 transition-all duration-300"
-            innerClassName="p-8 flex flex-col justify-between"
+            innerClassName="p-5 sm:p-8 flex flex-col justify-between"
             metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
           >
             <div className="relative z-10">
@@ -446,7 +446,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
                     <button
                       type="submit"
                       disabled={loading}
-                      className="inline-flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-400 text-white text-sm font-semibold px-7 py-3 rounded-full transition-all duration-300 shadow-md shadow-blue-500/35 hover:shadow-lg hover:-translate-y-0.5 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed font-['Poppins']"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-400 text-white text-sm font-semibold px-7 py-3 rounded-full transition-all duration-300 shadow-md shadow-blue-500/35 hover:shadow-lg hover:-translate-y-0.5 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed font-['Poppins']"
                     >
                       {loading ? (
                         <>

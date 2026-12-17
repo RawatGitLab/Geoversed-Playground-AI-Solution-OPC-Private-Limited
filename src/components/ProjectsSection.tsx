@@ -30,8 +30,8 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onOpenQuote })
   ];
 
   return (
-    <section id="projects" className="relative py-20 lg:py-24 bg-[#F5E4E4] md:bg-gradient-to-b md:from-[#041421] md:via-[#07182d] md:to-[#051020] border-t border-[#800000]/10 md:border-blue-900/40 overflow-hidden">
-      <div className="relative z-10 w-full px-4 sm:px-8 lg:px-12">
+    <section id="projects" className="relative py-14 sm:py-20 lg:py-24 bg-[#F5E4E4] md:bg-gradient-to-b md:from-[#041421] md:via-[#07182d] md:to-[#051020] border-t border-[#800000]/10 md:border-blue-900/40 overflow-hidden">
+      <div className="relative z-10 w-full px-3.5 sm:px-8 lg:px-12">
         
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
@@ -128,11 +128,11 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onOpenQuote })
       </div>
 
       {/* Notable Initiatives & Deployments (Merged into Projects Section) */}
-      <div className="relative z-10 w-full px-4 sm:px-8 lg:px-12 mt-16 sm:mt-20">
+      <div className="relative z-10 w-full px-3.5 sm:px-8 lg:px-12 mt-12 sm:mt-20">
         <LiquidMetalSurface
           roundedClassName="rounded-3xl"
           className="w-full !p-[3px] shadow-2xl shadow-blue-950/40"
-          innerClassName="p-6 sm:p-8 lg:p-12"
+          innerClassName="p-4 sm:p-8 lg:p-12"
           metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
         >
           <div className="relative z-10 space-y-10">

@@ -75,7 +75,7 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ onSelectEvent }) =
         <LiquidMetalSurface
           roundedClassName="rounded-none"
           className="w-full !p-[3px]"
-          innerClassName="w-full py-16 sm:py-20 px-4 sm:px-8 lg:px-12"
+          innerClassName="w-full py-12 sm:py-20 px-3.5 sm:px-8 lg:px-12"
           metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
         >
           <div className="relative z-10 w-full">
@@ -133,9 +133,9 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ onSelectEvent }) =
         </div>
 
         {/* Floating Filter & Search Bar */}
-        <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-lg border border-slate-200/80 mb-6 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3.5">
+        <div className="bg-white rounded-2xl p-3.5 sm:p-5 shadow-lg border border-slate-200/80 mb-6 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3.5">
           {/* Search Box */}
-          <div className="relative flex-1 min-w-[220px]">
+          <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
@@ -161,17 +161,17 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ onSelectEvent }) =
           </div>
 
           {/* Year Dropdown Filter & Clear Filters */}
-          <div className="flex items-center gap-3">
-            <div className="relative shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <div className="relative flex-1 sm:flex-initial shrink-0">
               <div className="flex items-center gap-2 pl-3.5 pr-8 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 bg-slate-50/50 hover:bg-white transition-all cursor-pointer">
-                <Calendar className="w-4 h-4 text-blue-600" />
+                <Calendar className="w-4 h-4 text-blue-600 shrink-0" />
                 <select
                   value={selectedYear}
                   onChange={(e) => {
                     setSelectedYear(e.target.value);
                     setVisibleCount(6);
                   }}
-                  className="bg-transparent focus:outline-none cursor-pointer pr-2 appearance-none text-slate-800"
+                  className="w-full bg-transparent focus:outline-none cursor-pointer pr-2 appearance-none text-slate-800"
                   aria-label="Filter events by year"
                 >
                   <option value="All">{t('events.allYears')}</option>

@@ -2,6 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ArrowRight, ChevronRight, Layers, MapPin, Sparkles, ShieldCheck, ExternalLink } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { LiquidMetalButton, LiquidMetalSurface } from './ui/liquid-metal';
+import {
+  isMobileVantaDisabled,
+  loadVantaEffect,
+  VantaInstance,
+} from '../utils/vantaLoader';
 import heroBgWebp from '../assets/images/himalayan_peaks_sharp_1789732575223.webp';
 import heroBgJpg from '../assets/images/himalayan_peaks_sharp_1789732575223.jpg';
 
@@ -14,22 +19,33 @@ export const Hero: React.FC<HeroProps> = ({ onExploreServices, onViewProjects })
   const { t } = useLanguage();
   const [isLoaded, setIsLoaded] = useState(false);
   const cloudsRef = useRef<HTMLDivElement>(null);
-  const vantaCloudsRef = useRef<{ destroy: () => void } | null>(null);
+  const vantaCloudsRef = useRef<VantaInstance | null>(null);
 
   useEffect(() => {
     let isMounted = true;
+    const desktopMql = window.matchMedia('(min-width: 768px)');
 
-    const initClouds = () => {
-      if (!isMounted || !cloudsRef.current || vantaCloudsRef.current) return;
-      const win = window as unknown as {
-        VANTA?: {
-          CLOUDS?: (options: Record<string, unknown>) => { destroy: () => void };
-        };
-      };
+    const destroyClouds = () => {
+      if (vantaCloudsRef.current) {
+        vantaCloudsRef.current.destroy();
+        vantaCloudsRef.current = null;
+      }
+    };
 
-      if (win.VANTA && typeof win.VANTA.CLOUDS === 'function') {
+    const syncClouds = async () => {
+      if (isMobileVantaDisabled()) {
+        destroyClouds();
+        return;
+      }
+
+      const ready = await loadVantaEffect('CLOUDS');
+      if (!isMounted || !ready || isMobileVantaDisabled() || !cloudsRef.current || vantaCloudsRef.current) {
+        return;
+      }
+
+      if (window.VANTA && typeof window.VANTA.CLOUDS === 'function') {
         try {
-          vantaCloudsRef.current = win.VANTA.CLOUDS({
+          vantaCloudsRef.current = window.VANTA.CLOUDS({
             el: cloudsRef.current,
             mouseControls: true,
             touchControls: true,
@@ -43,45 +59,20 @@ export const Hero: React.FC<HeroProps> = ({ onExploreServices, onViewProjects })
       }
     };
 
-    const win = window as unknown as { VANTA?: { CLOUDS?: unknown } };
-    if (win.VANTA?.CLOUDS) {
-      initClouds();
-      return () => {
-        isMounted = false;
-        if (vantaCloudsRef.current) {
-          vantaCloudsRef.current.destroy();
-          vantaCloudsRef.current = null;
-        }
-      };
-    }
-
-    const interval = setInterval(() => {
-      const currentWin = window as unknown as { VANTA?: { CLOUDS?: unknown } };
-      if (currentWin.VANTA?.CLOUDS) {
-        clearInterval(interval);
-        initClouds();
-      }
-    }, 100);
-
-    const timeout = setTimeout(() => {
-      clearInterval(interval);
-    }, 6000);
+    syncClouds();
+    desktopMql.addEventListener('change', syncClouds);
 
     return () => {
       isMounted = false;
-      clearInterval(interval);
-      clearTimeout(timeout);
-      if (vantaCloudsRef.current) {
-        vantaCloudsRef.current.destroy();
-        vantaCloudsRef.current = null;
-      }
+      desktopMql.removeEventListener('change', syncClouds);
+      destroyClouds();
     };
   }, []);
 
   return (
     <section
       id="home"
-      className="relative min-h-[600px] md:min-h-[680px] lg:min-h-[740px] flex flex-col justify-between overflow-hidden"
+      className="relative min-h-[540px] sm:min-h-[640px] lg:min-h-[740px] flex flex-col justify-between overflow-hidden"
     >
       {/* Vanta Clouds Layered Over Himalayan Mountain Peaks Photo */}
       <div ref={cloudsRef} className="absolute inset-0 z-0 overflow-hidden bg-[#0e2238]">
@@ -106,10 +97,10 @@ export const Hero: React.FC<HeroProps> = ({ onExploreServices, onViewProjects })
       </div>
 
       {/* Main Hero Content Container */}
-      <div className="relative z-10 w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-12 text-center flex flex-col items-center flex-1 justify-center">
+      <div className="relative z-10 w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-18 lg:pt-20 pb-8 sm:pb-12 text-center flex flex-col items-center flex-1 justify-center">
         {/* Subtle Pill Badge (Liquid Metal) */}
         <div
-          className="liquid-metal-btn group relative inline-flex items-center justify-center rounded-full p-[2px] overflow-hidden mb-5 select-none transition-transform duration-300 hover:-translate-y-0.5"
+          className="liquid-metal-btn group relative inline-flex max-w-full items-center justify-center rounded-full p-[2px] overflow-hidden mb-5 select-none transition-transform duration-300 hover:-translate-y-0.5"
           style={
             {
               '--lm-back': '#3b82f6',
@@ -121,22 +112,22 @@ export const Hero: React.FC<HeroProps> = ({ onExploreServices, onViewProjects })
         >
           <span aria-hidden="true" className="liquid-metal-layer liquid-metal-primary" />
           <span aria-hidden="true" className="liquid-metal-layer liquid-metal-secondary" />
-          <span className="liquid-metal-core relative z-10 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-white text-xs sm:text-sm font-medium tracking-wide">
+          <span className="liquid-metal-core relative z-10 inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full text-white text-[11px] sm:text-sm font-medium tracking-wide">
             <span aria-hidden="true" className="liquid-metal-sheen" />
-            <span className="relative z-10 w-2 h-2 rounded-full bg-sky-300 animate-pulse" />
+            <span className="relative z-10 w-2 h-2 rounded-full bg-sky-300 animate-pulse shrink-0" />
             <span className="relative z-10">{t('hero.badge')}</span>
           </span>
         </div>
 
-        {/* Main Heading (H1) with vibrant Cyan / Sky highlight */}
+        {/* Main Heading (H1) with readable mobile wrapping */}
         <h1
           id="hero-main-heading"
-          className="text-white font-bold text-xl sm:text-2xl md:text-3xl lg:text-[38px] xl:text-[42px] tracking-tight leading-[1.25] sm:leading-[1.28] w-full max-w-5xl mb-8 font-['Poppins'] text-center drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] break-words px-2"
+          className="text-white font-bold tracking-tight leading-[1.25] sm:leading-[1.25] w-full max-w-5xl mb-7 sm:mb-8 font-['Poppins'] text-center drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] break-words px-1 sm:px-2"
         >
-          <span className="block mb-1 whitespace-nowrap text-[clamp(0.65rem,2.95vw,2.25rem)]">
+          <span className="block mb-1.5 sm:mb-1 text-[22px] sm:text-3xl md:text-[34px] lg:text-[38px] xl:text-[42px] md:whitespace-nowrap">
             {t('hero.heading1')}
           </span>
-          <span className="block text-white font-extrabold whitespace-nowrap text-[clamp(0.63rem,2.85vw,2.2rem)]">
+          <span className="block text-white font-extrabold text-[20px] sm:text-[28px] md:text-[32px] lg:text-[36px] xl:text-[40px] md:whitespace-nowrap">
             {t('hero.heading2')}
           </span>
         </h1>

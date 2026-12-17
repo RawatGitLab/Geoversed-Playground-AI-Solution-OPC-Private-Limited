@@ -507,7 +507,7 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
           <div
             ref={mobileScrollRef}
             onScroll={handleMobileScroll}
-            className="flex gap-4 overflow-x-auto snap-x snap-mandatory px-6 pb-3 scrollbar-none"
+            className="flex gap-3.5 sm:gap-4 overflow-x-auto snap-x snap-mandatory px-4 sm:px-6 pb-3 scrollbar-none"
           >
             {images.map((item, idx) => {
               const isFront = idx === activeIndex;
@@ -515,7 +515,7 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
                 <div
                   key={item.id ?? `${item.src}-${idx}`}
                   onClick={() => onSelectItem?.(item, idx)}
-                  className={`snap-center shrink-0 w-[260px] rounded-2xl overflow-hidden bg-white cursor-pointer transition-shadow ${
+                  className={`snap-center shrink-0 w-[240px] sm:w-[260px] max-w-[82vw] rounded-2xl overflow-hidden bg-white cursor-pointer transition-shadow ${
                     isFront
                       ? 'ring-2 ring-[#800000] shadow-xl'
                       : 'ring-1 ring-slate-900/10 shadow-md'

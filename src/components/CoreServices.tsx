@@ -174,7 +174,7 @@ export const CoreServices: React.FC<CoreServicesProps> = ({
         <LiquidMetalSurface
           roundedClassName="rounded-none"
           className="w-full !p-[3px]"
-          innerClassName="w-full py-16 sm:py-20 lg:py-24 px-4 sm:px-8 lg:px-12"
+          innerClassName="w-full py-12 sm:py-20 lg:py-24 px-3.5 sm:px-8 lg:px-12"
           metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
         >
           <div className="relative z-10 w-full">
@@ -230,7 +230,7 @@ export const CoreServices: React.FC<CoreServicesProps> = ({
           />
 
           {/* Active Pillar Spotlight Panel */}
-          <div className="bg-white/95 border-t border-[#800000]/10 px-5 sm:px-8 py-5 sm:py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 lg:gap-8">
+          <div className="bg-white/95 border-t border-[#800000]/10 px-4 sm:px-8 py-4 sm:py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 lg:gap-8">
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2.5 mb-2">
                 <span
@@ -269,8 +269,8 @@ export const CoreServices: React.FC<CoreServicesProps> = ({
         {/* Bottom Banner: Liquid Metal CTA Banner */}
         <LiquidMetalSurface
           roundedClassName="rounded-2xl"
-          className="mt-12 shadow-xl !p-[3px]"
-          innerClassName="p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 text-white"
+          className="mt-10 sm:mt-12 shadow-xl !p-[3px]"
+          innerClassName="p-5 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6 text-white"
           metalConfig={{ colorBack: '#3b82f6', colorTint: '#93c5fd' }}
         >
           <div className="relative z-10 max-w-2xl">
@@ -278,16 +278,16 @@ export const CoreServices: React.FC<CoreServicesProps> = ({
               <CheckCircle2 className="w-4 h-4 text-sky-300" />
               Tailored Himalayan Solutions
             </div>
-            <h4 className="text-xl sm:text-2xl font-bold font-['Poppins'] text-white">
+            <h4 className="text-lg sm:text-2xl font-bold font-['Poppins'] text-white">
               Need a customized geospatial, geomorphological or geographical survey?
             </h4>
-            <p className="text-slate-200 text-sm mt-2 leading-relaxed">
+            <p className="text-slate-200 text-xs sm:text-sm mt-2 leading-relaxed">
               Our multidisciplinary team delivers precision mapping, field data acquisition, and spatial analytics for public agencies and research institutions.
             </p>
           </div>
           <button
             onClick={() => onSelectServiceForQuote(CORE_SERVICES[0])}
-            className="relative z-10 shrink-0 bg-sky-500 hover:bg-sky-400 text-white font-semibold text-sm px-7 py-3.5 rounded-full transition-all duration-300 shadow-lg shadow-sky-500/25 hover:-translate-y-0.5 cursor-pointer font-['Poppins']"
+            className="relative z-10 w-full md:w-auto shrink-0 bg-sky-500 hover:bg-sky-400 text-white font-semibold text-sm px-6 sm:px-7 py-3.5 rounded-full transition-all duration-300 shadow-lg shadow-sky-500/25 hover:-translate-y-0.5 cursor-pointer font-['Poppins'] text-center"
           >
             Consult With Our Experts
           </button>

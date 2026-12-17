@@ -55,8 +55,8 @@ export const Footer: React.FC<FooterProps> = ({ onOpenPrivacy, onOpenTerms, onOp
   return (
     <footer id="main-footer" className="bg-[#0A0F1D] text-white w-full border-t border-slate-800/80">
       {/* Main Footer Row */}
-      <div className="w-full px-4 sm:px-8 lg:px-12 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-12 items-start">
+      <div className="w-full px-4 sm:px-8 lg:px-12 py-12 sm:py-16">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10 lg:gap-12 items-start">
           
           {/* Column 1 (Brand): Company logo graphic, title text, and small tagline */}
           <div id="footer-brand-column" className="space-y-4">
@@ -158,7 +158,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenPrivacy, onOpenTerms, onOp
         </div>
 
         {/* Bottom Sub-footer */}
-        <div className="mt-14 pt-8 border-t border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <div className="mt-10 sm:mt-14 pt-6 sm:pt-8 border-t border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400 text-center md:text-left">
           <p>© {new Date().getFullYear()} {COMPANY_INFO.name}. {t('footer.rights')}</p>
           <div className="flex flex-wrap items-center justify-center md:justify-end gap-4 sm:gap-6">
             <LanguageSelector variant="footer" />
