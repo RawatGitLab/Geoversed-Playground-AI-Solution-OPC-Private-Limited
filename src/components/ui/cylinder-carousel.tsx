@@ -27,7 +27,7 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
   onActiveChange,
   onSelectItem,
   autoRotate = true,
-  autoRotateSpeed = 7.5,
+  autoRotateSpeed = 12,
   className = '',
 }) => {
   const count = images.length;
@@ -46,11 +46,6 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
   const [isLarge, setIsLarge] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true
   );
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false
-  );
   const [isAutoPlaying, setIsAutoPlaying] = useState<boolean>(autoRotate);
   const [isInView, setIsInView] = useState<boolean>(true);
   const [isGrabbing, setIsGrabbing] = useState<boolean>(false);
@@ -60,7 +55,6 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
   const targetRotationRef = useRef<number | null>(null);
   const isPointerDownRef = useRef<boolean>(false);
   const isDraggingRef = useRef<boolean>(false);
-  const isHoveredRef = useRef<boolean>(false);
   const dragStartXRef = useRef<number>(0);
   const dragStartRotRef = useRef<number>(0);
   const dragLastXRef = useRef<number>(0);
@@ -68,6 +62,10 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
   const dragDistanceRef = useRef<number>(0);
   const suppressClickUntilRef = useRef<number>(0);
   const lastReportedIndexRef = useRef<number>(activeIndex);
+  const controlledIndexRef = useRef<number | undefined>(controlledIndex);
+  const onActiveChangeRef = useRef<((index: number) => void) | undefined>(onActiveChange);
+  controlledIndexRef.current = controlledIndex;
+  onActiveChangeRef.current = onActiveChange;
 
   const cardWidth = isLarge ? 234 : 194;
   const cardHeight = isLarge ? 276 : 240;
@@ -78,31 +76,24 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
     return Math.max(240, Math.round(faceWidth / (2 * Math.tan(Math.PI / count))));
   }, [count, cardWidth, isLarge]);
 
-  // Responsive breakpoint & reduced motion observers
+  // Responsive breakpoint observers
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const mdQuery = window.matchMedia('(min-width: 768px)');
     const lgQuery = window.matchMedia('(min-width: 1024px)');
-    const rmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const update = () => {
       setIsDesktop(mdQuery.matches);
       setIsLarge(lgQuery.matches);
-      setPrefersReducedMotion(rmQuery.matches);
-      if (rmQuery.matches) {
-        setIsAutoPlaying(false);
-      }
     };
 
     update();
     mdQuery.addEventListener('change', update);
     lgQuery.addEventListener('change', update);
-    rmQuery.addEventListener('change', update);
 
     return () => {
       mdQuery.removeEventListener('change', update);
       lgQuery.removeEventListener('change', update);
-      rmQuery.removeEventListener('change', update);
     };
   }, []);
 
@@ -117,24 +108,21 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
           setIsInView(entries[0].isIntersecting);
         }
       },
-      { threshold: 0.05 }
+      { threshold: 0 }
     );
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
 
-  const reportIndex = useCallback(
-    (idx: number) => {
-      if (idx !== lastReportedIndexRef.current) {
-        lastReportedIndexRef.current = idx;
-        if (controlledIndex === undefined) {
-          setInternalIndex(idx);
-        }
-        onActiveChange?.(idx);
+  const reportIndex = useCallback((idx: number) => {
+    if (idx !== lastReportedIndexRef.current) {
+      lastReportedIndexRef.current = idx;
+      if (controlledIndexRef.current === undefined) {
+        setInternalIndex(idx);
       }
-    },
-    [controlledIndex, onActiveChange]
-  );
+      onActiveChangeRef.current?.(idx);
+    }
+  }, []);
 
   const rotateToIndex = useCallback(
     (targetIdx: number) => {
@@ -147,7 +135,7 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
         if (scroller) {
           const child = scroller.children[normalizedIdx] as HTMLElement | undefined;
           child?.scrollIntoView({
-            behavior: prefersReducedMotion ? 'auto' : 'smooth',
+            behavior: 'smooth',
             inline: 'center',
             block: 'nearest',
           });
@@ -162,20 +150,10 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
       if (diff > 180) diff -= 360;
       if (diff < -180) diff += 360;
 
-      const nextTarget = currentRot + diff;
-      if (prefersReducedMotion) {
-        rotationRef.current = nextTarget;
-        targetRotationRef.current = null;
-        if (drumRef.current) {
-          drumRef.current.style.transform = `translateZ(-${radius}px) rotateY(${nextTarget}deg)`;
-        }
-      } else {
-        targetRotationRef.current = nextTarget;
-      }
-
+      targetRotationRef.current = currentRot + diff;
       reportIndex(normalizedIdx);
     },
-    [count, isDesktop, prefersReducedMotion, radius, reportIndex, stepDeg]
+    [count, isDesktop, reportIndex, stepDeg]
   );
 
   // Sync when controlledIndex changes externally
@@ -195,7 +173,7 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
     }
   }, [isDesktop, radius]);
 
-  // Desktop 3D cylinder animation loop (paused on mobile, offscreen, or reduced-motion idle)
+  // Desktop 3D cylinder animation loop
   useEffect(() => {
     if (!isDesktop || !isInView || count === 0) return;
 
@@ -203,7 +181,7 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
     let lastTime = performance.now();
 
     const tick = (now: number) => {
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      const dt = Math.min(Math.max((now - lastTime) / 1000, 0), 0.05);
       lastTime = now;
 
       let rot = rotationRef.current;
@@ -217,7 +195,7 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
           } else {
             rot += delta * Math.min(1, dt * 10);
           }
-        } else if (isAutoPlaying && !isHoveredRef.current && !prefersReducedMotion) {
+        } else if (isAutoPlaying && !isPointerDownRef.current) {
           rot -= autoRotateSpeed * dt;
         }
       }
@@ -244,7 +222,6 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
     isInView,
     count,
     isAutoPlaying,
-    prefersReducedMotion,
     autoRotateSpeed,
     radius,
     stepDeg,
@@ -336,12 +313,6 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
     <div
       ref={containerRef}
       className={`relative w-full select-none ${className}`}
-      onMouseEnter={() => {
-        isHoveredRef.current = true;
-      }}
-      onMouseLeave={() => {
-        isHoveredRef.current = false;
-      }}
     >
       {/* Desktop & Tablet True 3D Cylinder Stage */}
       {isDesktop ? (
@@ -354,6 +325,11 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
           onPointerMove={handlePointerMove}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
+          onPointerLeave={() => {
+            if (!isDraggingRef.current) {
+              isPointerDownRef.current = false;
+            }
+          }}
           role="region"
           aria-roledescription="carousel"
           aria-label="12 Core Service Pillars 3D Cylinder Carousel"
@@ -410,17 +386,6 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
                       className="w-full h-full object-cover pointer-events-none transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-900/15 to-transparent" />
-
-                    {/* Pillar Number Badge */}
-                    {item.id && (
-                      <span
-                        className={`absolute top-2.5 left-2.5 inline-flex items-center justify-center px-2.5 py-1 rounded-lg text-[11px] font-bold tracking-wider text-white shadow-sm font-['Poppins'] ${
-                          item.badgeBg || 'bg-[#800000]'
-                        }`}
-                      >
-                        PILLAR {item.id}
-                      </span>
-                    )}
                   </div>
 
                   {/* Pillar Card Footer Content (Liquid Metal) */}
@@ -512,29 +477,27 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
               <RotateCw className="w-3 h-3 text-[#800000]" />
               Drag to spin 360°
             </span>
-            {!prefersReducedMotion && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsAutoPlaying((prev) => !prev);
-                }}
-                aria-label={isAutoPlaying ? 'Pause auto rotation' : 'Resume auto rotation'}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 hover:text-[#800000] bg-white/95 border border-slate-200/90 px-2.5 py-1 rounded-full shadow-2xs transition-colors cursor-pointer"
-              >
-                {isAutoPlaying ? (
-                  <>
-                    <Pause className="w-3 h-3" />
-                    <span>Pause</span>
-                  </>
-                ) : (
-                  <>
-                    <Play className="w-3 h-3" />
-                    <span>Spin</span>
-                  </>
-                )}
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsAutoPlaying((prev) => !prev);
+              }}
+              aria-label={isAutoPlaying ? 'Pause auto rotation' : 'Resume auto rotation'}
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 hover:text-[#800000] bg-white/95 border border-slate-200/90 px-2.5 py-1 rounded-full shadow-2xs transition-colors cursor-pointer"
+            >
+              {isAutoPlaying ? (
+                <>
+                  <Pause className="w-3 h-3" />
+                  <span>Pause</span>
+                </>
+              ) : (
+                <>
+                  <Play className="w-3 h-3" />
+                  <span>Spin</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
       ) : (
@@ -573,15 +536,6 @@ export const CylinderCarousel: React.FC<CylinderCarouselProps> = ({
                       className="w-full h-full object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent" />
-                    {item.id && (
-                      <span
-                        className={`absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg text-[11px] font-bold text-white font-['Poppins'] ${
-                          item.badgeBg || 'bg-[#800000]'
-                        }`}
-                      >
-                        PILLAR {item.id}
-                      </span>
-                    )}
                   </div>
                   <div
                     className="liquid-metal-btn relative p-[2px] overflow-hidden rounded-b-2xl"
