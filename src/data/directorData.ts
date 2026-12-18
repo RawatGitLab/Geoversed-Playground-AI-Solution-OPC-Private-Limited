@@ -6,6 +6,14 @@ import {
   FeaturedWorkItem,
   CertificationItem,
 } from '../types';
+import uttarakhandGeoportalImg from '../assets/Projects/Uttarakhand-Geoportal.png';
+import almoraGisImg from '../assets/Projects/Almora.png';
+import springNaulaImg from '../assets/Projects/springnaula.png';
+import geoFieldDataCollectorImg from '../assets/Projects/GeoFieldDataCollector.png';
+import bageshwarGisImg from '../assets/Projects/BageshwarGISPortal.png';
+import nainitalGisImg from '../assets/Projects/NainitalGISPortal.png';
+import dehradunGisImg from '../assets/Projects/DehradunGISPortal.png';
+import upperKosiWatershedImg from '../assets/Projects/Upperkosiwatershed.png';
 
 export const DIRECTOR_PROFILE: DirectorProfile = {
   name: 'Mr. Varun Rawat',
@@ -132,7 +140,7 @@ export const DIRECTOR_FEATURED_WORK: FeaturedWorkItem[] = [
     id: 'Uttarakhand-GIS-Viewer',
     title: 'Uttarakhand GIS Portal',
     category: '',
-    image: '/assets/projects/Uttarakhand-Geoportal.png',
+    image: uttarakhandGeoportalImg,
     verified: true,
     tags: [
     ],
@@ -156,7 +164,7 @@ export const DIRECTOR_FEATURED_WORK: FeaturedWorkItem[] = [
     }
   },
   {
-    image: '/assets/projects/Almora.png',
+    image: almoraGisImg,
     id: 'Almora-GIS-Viewer',
     title: 'District Almora UK GIS Portal',
     category: '',
@@ -188,7 +196,7 @@ export const DIRECTOR_FEATURED_WORK: FeaturedWorkItem[] = [
     id: 'springshed',
     title: 'Hydrological Assessment & Springshed Management',
     category: '',
-    image: '/assets/projects/springnaula.png',
+    image: springNaulaImg,
     period: 'Sep 25 – Apr 26',
     verified: true,
     tags: [
@@ -213,140 +221,155 @@ export const DIRECTOR_FEATURED_WORK: FeaturedWorkItem[] = [
     }
   },
   {
-    id: 'water-mgmt',
-    title: 'Natural Resource Water Management',
-    category:'',
-    image: '/assets/projects/water.png',
-    period: 'Feb 24 – Aug 25',
+    id: 'datacollector',
+    title: 'Geo-Field Data Acquisition',
+    category: '',
+    image: geoFieldDataCollectorImg,
+    period: 'Feb 26 – Aug 26',
     verified: true,
     tags: [
     ],
-    description: 'A regional dashboard showcasing 200+ infiltration well village sites, WASH metrics, and rainwater calculators.',
-    demoUrl: 'https://www.worldbank.org/ext/en/topic/water/water-for-planet',
-    linkUrl: 'https://www.worldbank.org/ext/en/topic/water/water-for-planet',
-    metrics: '200+ Infiltration Wells',
+    description: 'A professional, offline-capable GIS field survey application for surveyors, environmental scientists, and GIS analysts.',
+    demoUrl: 'https://geo-field-data-collector-gps-mobile.vercel.app/',
+    githubUrl: 'https://github.com/RawatGitLab/GeoField-Data-Collector---GPS-Mobile-GIS',
+    linkUrl: 'https://geo-field-data-collector-gps-mobile.vercel.app/',
+    metrics: 'Collect field data with coordinated',
     details: {
-      overview: 'Integrated broad geospatial datasets to optimize site selections and monitor domestic water systems across rugged rural communities.',
+      overview: 'GeoField GIS turns any smartphone into a lightweight mobile GIS field-survey tool. Field surveyors can capture 📍 Points, 〰️ Lines, and ⬡ Polygons directly from GPS, attach attributes and photos 📸, and export professional, QGIS-ready spatial datasets — even when the signal drops in the field. 🏔️ Built for real fieldwork across terrain like Uttarakhand Himalayan districts — springs, water sources, footpaths, forest boundaries, and land parcels — where connectivity is never guaranteed and coordinate accuracy always matters.',
       keyFeatures: [
-        'Dynamic state-wise filters showcasing 200+ infiltration wells throughout Uttarakhand and Himachal Pradesh.',
-        'Designed real-time impact dashboards showing community-level metrics serving over 55,000+ citizens.',
-        'Developed a beautiful "Blue Schools" interactive micro-calculator for matching rainwater harvests with school curriculums.'
+        '📝 Dynamic per-geometry attribute forms (custom fields: text, number, dropdown, date, boolean',
+        '📷 In-app photo capture & attachment per feature, with external storage + URL reference in MongoDB',
+        '📤 Geometry-specific Shapefile exports (points.zip, lines.zip, polygons.zip) bundled in one download'
       ],
       technicalArchitecture: [
-        'Utilized Mapbox and ArcGIS ESRI APIs for seamless layer maps overlaying hydrography datasets.',
-        'Orchestrated Azure web app hosting, slicing mobile client load delays by 35% under poor remote bandwidths.'
+        'Coded interactive front-end visual mapping components in React paired with Tailwind grids.',
+        'Integrated Leaflet map layouts with custom popup overlays showing seasonal flow attributes.'
       ],
-      roleAndImpact: 'Full-Stack Developer & GIS Specialist. Created donation/grant modules monitoring funds for over 2,000+ local families.'
+      roleAndImpact: 'lightweight mobile GIS field-survey tool for Field surveyors, Researchers and Data collectors'
     }
   },
   {
-    id: 'michigan-spatial',
-    title: 'Michigan Land Authority GIS Portal',
+    id: 'Bageshwar-GIS-Viewer',
+    title: 'District Bageshwar UK GIS Portal',
     category: '',
-    image: '/assets/projects/michigan.png',
-    period: 'Feb 22 – Jan 24',
+    image: bageshwarGisImg,
+    period: 'Jan 26 – Mar 26',
     verified: true,
     tags: [
     ],
-    description: 'A powerful state geospatial catalog aggregating 1,200+ spatial layers from over 20+ government agencies.',
-    demoUrl: 'https://gis-michigan.opendata.arcgis.com/',
-    linkUrl: 'https://gis-michigan.opendata.arcgis.com/',
-    metrics: '1,200+ Spatial Layers',
+    description: 'Centralized, real-time geospatial data hub for District Bageshwar Uttarakhand India planners with live Geo-Spatial data.',
+    demoUrl: 'https://district-bageshwar.onrender.com/',
+    githubUrl: 'https://github.com/RawatGitLab/District-Bageshwar',
+    linkUrl: 'https://district-bageshwar.onrender.com/',
+    metrics: '50+ Spatial Layers',
     details: {
-      overview: 'Engineered an enterprise-grade ArcGIS Open Data gateway enabling secure public downloads and interactive maps modeling for state infrastructure, roads, and environment items.',
+      overview: 'District Bageshwar is a live, real-time Geographic Information System (GIS) visualization platform built specifically for district planners and administrators of Bageshwar, Uttarakhand India',
       keyFeatures: [
-        'Merged huge directories containing 1,200+ spatial data assets, making discovery 35% faster across departments.',
-        'Supported flexible multi-format shapefiles downloads including GeoJSON, KML, and standard CSV blocks.',
-        'Published 86 interactive maps, 5 detailed storyboards, and 65 comprehensive data records built on Michigan EGLE standards.'
-      ],
-      technicalArchitecture: [
-        'Utilized robust OGC-compliant map requests (WMS, WFS) mapping roads, hydrography, and civil divisions.',
-        'Integrated faceted text search libraries to filter agency assets dynamically.'
-      ],
-      roleAndImpact: 'Senior GIS Software Engineer. Implemented high-performance spatial aggregations, increasing community engagement metrics by 20%.'
-    }
-  },
-  {
-    id: 'singapore-gis',
-    title: 'Singapore Land Authority Geoportal',
-    category: '',
-    image: '/assets/projects/singapore.png',
-    period: 'Feb 21 – Jan 22',
-    verified: true,
-    tags: [
-    ],
-    description: 'An authoritative national map platform aggregating spatial land assets from 65+ Singapore public agencies.',
-    demoUrl: 'https://www.sla.gov.sg/',
-    linkUrl: 'https://www.sla.gov.sg/',
-    metrics: '65+ Public Agencies',
-    details: {
-      overview: 'Designed a high-throughput geospatial platform serving thousands of monthly transactions for cadastral calculations and property searches.',
-      keyFeatures: [
-        'Aggregated spatial maps from 65+ government agencies, supporting version histories since 2010.',
-        'Optimized site coordinates and boundary assets for 11,000 hectares of state territory and 2,600 properties, including 600 heritage bungalows.'
-      ],
-      technicalArchitecture: [
-        'Engineered responsive web layout using React-JS paired with Mapbox GL (MapGL) vector engines.',
-        'Created high-performance data pipelines to serve transactional land searches instantly.'
-      ],
-      roleAndImpact: 'Frontend Specialist. Engineered robust spatial boundaries modeling, raising overall data accuracy and tenant lease conversion speeds.'
-    }
-  },
-  {
-    id: 'c4i-system',
-    title: 'Command Control Communication Computer (C4I)',
-    category: '',
-    image: '/assets/projects/c4i.png',
-    period: 'Feb 20 – Oct 20',
-    verified: true,
-    tags: [
-    ],
-    description: 'A tactical mapping dashboard deployed to support defense coordination operations, managing 64 tactical targets real-time.',
-    demoUrl: 'https://www.ecil.co.in/vision',
-    linkUrl: 'https://www.ecil.co.in/vision',
-    metrics: '64 Real-Time Targets',
-    details: {
-      overview: 'Engineered high-security interactive defense dashboard blocks visualizing weapon targets coordinates, missile trajectories, and mobile command shelters.',
-      keyFeatures: [
-        'Designed dashboard widgets tracking telemetry feeds from radar modules to four discrete troop control stations.',
-        'Automated real-time position updates for 5 critical weapons systems, demonstrating fast data processing.',
-        'Created responsive screen layouts for 4 multi-terrain mobile military command vehicles (TATRA 8x8 shelter models).'
-      ],
-      technicalArchitecture: [
-        'Utilized Leaflet libraries and GDAL data translators to render geospatial elevation meshes perfectly.',
-        'Used Azure secure services to lock down operational weapon feeds and data-streaming sockets.'
-      ],
-      roleAndImpact: 'GIS System Architect & Lead Developer. Programmed custom mapping controls representing the ₹980 Cr Akash Missile tactical command system with absolute zero-lag rendering.'
-    }
-  },
-  {
-    id: 'sri-lanka-sdi',
-    title: 'Sri Lanka National Spatial Data Infrastructure',
-    category: '',
-    image: '/assets/projects/Srilanka.png',
-    period: 'Jul 18 – May 19',
-    verified: true,
-    tags: [
-    ],
-    description: 'A multi-agency national geoportal serving 5 domain use-case web-maps across tourism, agriculture, and urban planning.',
-    demoUrl: 'https://geoportal.nsdi.gov.lk/',
-    linkUrl: 'https://geoportal.nsdi.gov.lk/',
-    metrics: '130+ Spatial Layers',
-    details: {
-      overview: 'Created an OGC-compliant spatial portal to enable distributed GIS layers sharing among 27+ Sri Lankan government organizations.',
-      keyFeatures: [
-        'Assembled a centralized catalog processing 130+ national spatial layers, slashing cross-agency lookup efforts by 20%.',
+        'Assembled a centralized catalog processing 50+ national spatial layers, slashing cross-agency lookup efforts by 20%.',
         'Standardized spatial records profiles metadata, raising map coordinate query speeds by 25%.',
-        'Built 5 distinct target modules (Urban zoning, Disaster mitigation, Archaeology, Tourism, Agriculture).'
+        'Built 7+ distinct target modules (Administrative, Education, Health, Police, River, Nagar Nigam, Municipality).'
       ],
       technicalArchitecture: [
-        'Implemented WMS/WFS map queries on open Leaflet canvas layouts.',
-        'Secured portal client views with Azure user groups privileges.'
+        'Implemented GeoJSON data on open Leaflet canvas layouts.',
+        'Secured portal client views with Github- Actions user groups privileges.'
       ],
-      roleAndImpact: 'Trainee GIS & Web Analyst. Deployed unified maps frameworks, accelerating public GIS operations and citizen-focused information services by 20%.'
+      roleAndImpact: 'Architected and deployed an integrated GIS web platform that modernized public service delivery, boosting operational efficiency in spatial data handling and citizen engagement by 20%.'
     }
   },
-  
+  {
+    id: 'Nainital-GIS-Viewer',
+    title: 'District Nainital UK GIS Portal',
+    category: '',
+    image: nainitalGisImg,
+    period: 'Apr 26 – June 26',
+    verified: true,
+    tags: [
+    ],
+    description: 'Centralized, real-time geospatial data hub for District Nainital Uttarakhand India planners with live Geo-Spatial data.',
+    demoUrl: 'https://district-nainital.onrender.com/',
+    githubUrl: 'https://github.com/RawatGitLab/District-Nainital',
+    linkUrl: 'https://district-nainital.onrender.com/',
+    metrics: '50+ Spatial Layers',
+    details: {
+      overview: 'District Nainital is a live, real-time Geographic Information System (GIS) visualization platform built specifically for district planners and administrators of Nainital, Uttarakhand India',
+      keyFeatures: [
+        'Assembled a centralized catalog processing 50+ national spatial layers, slashing cross-agency lookup efforts by 20%.',
+        'Standardized spatial records profiles metadata, raising map coordinate query speeds by 25%.',
+        'Built 7+ distinct target modules (Administrative, Education, Health, Police, River, Nagar Nigam, Municipality).'
+      ],
+      technicalArchitecture: [
+        'Implemented GeoJSON data on open Leaflet canvas layouts.',
+        'Secured portal client views with Github- Actions user groups privileges.'
+      ],
+      roleAndImpact: 'Architected and deployed an integrated GIS web platform that modernized public service delivery, boosting operational efficiency in spatial data handling and citizen engagement by 20%.'
+    }
+  },
+  {
+    id: 'Dehradun-GIS-Viewer',
+    title: 'District Dehradun UK GIS Portal',
+    category: '',
+    image: dehradunGisImg,
+    period: 'June 26 – Aug 26',
+    verified: true,
+    tags: [
+    ],
+    description: 'Centralized, real-time geospatial data hub for District Dehradun Uttarakhand India planners with live Geo-Spatial data.',
+    demoUrl: 'https://district-dehradun.onrender.com/',
+    githubUrl: 'https://github.com/RawatGitLab/District-Dehradun',
+    linkUrl: 'https://district-dehradun.onrender.com/',
+    metrics: '50+ Spatial Layers',
+    details: {
+      overview: 'District Dehradun is a live, real-time Geographic Information System (GIS) visualization platform built specifically for district planners and administrators of Dehradun, Uttarakhand India',
+      keyFeatures: [
+        'Assembled a centralized catalog processing 50+ national spatial layers, slashing cross-agency lookup efforts by 20%.',
+        'Standardized spatial records profiles metadata, raising map coordinate query speeds by 25%.',
+        'Built 7+ distinct target modules (Administrative, Education, Health, Police, River, Nagar Nigam, Municipality).'
+      ],
+      technicalArchitecture: [
+        'Implemented GeoJSON data on open Leaflet canvas layouts.',
+        'Secured portal client views with Github- Actions user groups privileges.'
+      ],
+      roleAndImpact: 'Architected and deployed an integrated GIS web platform that modernized public service delivery, boosting operational efficiency in spatial data handling and citizen engagement by 20%.'
+    }
+  },
+  {
+    id: 'UpperKosi-GIS-Viewer',
+    title: 'Upper Kosi Watershed',
+    category: '',
+    image: upperKosiWatershedImg,
+    period: 'Aug 26 – Oct 26',
+    verified: true,
+    tags: [
+    ],
+    description: '🗺️ A Full-Stack Web GIS Platform for the Upper Kosi Watershed, Uttarakhand.',
+    demoUrl: 'https://upper-kosi-watershed-geoportal.onrender.com/',
+    githubUrl: 'https://github.com/RawatGitLab/Kosi-Watershed-Geoportal',
+    linkUrl: 'https://upper-kosi-watershed-geoportal.onrender.com/',
+    metrics: '50+ Spatial Layers',
+    details: {
+      overview: 'The Kosi Watershed Geoportal is a full-stack Geographic Information System (GIS) web application built to fetch, explore, and visualize the geography of the Upper Kosi Watershed in Uttarakhand, India 🇮🇳. It brings together watershed boundaries, river streams, tehsils, and villages into a single, fast, interactive mapping experience — powered by a live MongoDB Atlas geospatial backend.',
+      keyFeatures: [
+        '🗺️ Interactive Leaflet Map — pan, zoom, and explore GIS layers rendered directly from live MongoDB data',
+        '🧩 Dynamic Layer Manager — toggle visibility, adjust opacity, and recolor each layer (watersheds, rivers, tehsils, villages) on the fly',
+        '📊 Attribute Table Explorer — searchable, paginated table view of feature attributes for every layer',
+        '🔍 Live Search & Filter — instantly search feature attributes within any active layer',
+        '📏 Measurement Tools — draw-to-measure distance and area directly on the map (Haversine distance + Shoelace polygon area)',
+        '🎯 Zoom-to-Layer / Zoom-to-Feature — instantly fly to any layer bounds or a selected feature',
+        '🌓 Light & Dark Theme — fully themeable UI with persisted user preference',
+        '🛰️ Multiple Basemaps — switch between OpenStreetMap, light, and dark cartographic basemaps',
+        '🇮🇳 Bhuvan (ISRO) Tile Proxy — server-side proxy for India Bhuvan vector tiles with automatic OSM fallback if the tile server is unreachable',
+        '📐 Dual Coordinate Reprojection — on-the-fly conversion from UTM Zone 44N and a custom India Lambert Conformal Conic projection to WGS84, so raw shapefile-sourced coordinates render correctly',
+        '⚡ Gzip-Compressed Feature Streaming — server caches and compresses GeoJSON feature payloads for fast, bandwidth-friendly loading',
+        '🔐 Login-Gated Access — simple credential-based authentication to access the portal',
+        '📱 Responsive UI — collapsible sidebar and attribute panel for both desktop and mobile use'
+      ],
+      technicalArchitecture: [
+        'Implemented GeoJSON data on open Leaflet canvas layouts.',
+        'Secured portal client views with Github- Actions user groups privileges.'
+      ],
+      roleAndImpact: 'Architected and deployed an integrated GIS web platform that modernized public service delivery, boosting operational efficiency in spatial data handling and citizen engagement by 20%.'
+    }
+  }
 ];
 
 /**
