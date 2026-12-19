@@ -42,11 +42,6 @@ const WhatsAppFloatingButton = lazy(() =>
     default: m.WhatsAppFloatingButton,
   }))
 );
-const GeminiChatbot = lazy(() =>
-  import('./components/GeminiChatbot').then((m) => ({
-    default: m.GeminiChatbot,
-  }))
-);
 
 // Lazy load modals so heavy assets and videos don't block the initial page render
 const QuoteModal = lazy(() =>
@@ -341,11 +336,6 @@ export default function App() {
       {/* Floating WhatsApp Quick Contact & Preview Widget */}
       <Suspense fallback={null}>
         <WhatsAppFloatingButton onOpenShare={() => setIsShareOpen(true)} />
-      </Suspense>
-
-      {/* Floating Gemini AI Assistant Chatbot */}
-      <Suspense fallback={null}>
-        <GeminiChatbot onOpenQuote={() => handleOpenQuote()} />
       </Suspense>
     </div>
   </MotionConfig>
