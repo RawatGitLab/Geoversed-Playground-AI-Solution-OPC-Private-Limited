@@ -2,6 +2,7 @@ import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { MotionConfig } from 'motion/react';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
+import { SatelliteLandingPage } from './components/SatelliteLandingPage';
 import { ServiceItem, EventItem } from './types';
 import { CORE_SERVICES } from './data/servicesData';
 import { getEventById } from './data/events';
@@ -76,6 +77,17 @@ const ShareModal = lazy(() =>
 );
 
 export default function App() {
+  const [hasEnteredWebsite, setHasEnteredWebsite] = useState<boolean>(() => {
+    const initialHash = window.location.hash || '';
+    return (
+      initialHash.startsWith('#events/') ||
+      initialHash.startsWith('#event/') ||
+      initialHash === '#privacy' ||
+      initialHash === '#terms' ||
+      initialHash === '#sitemap' ||
+      initialHash === '#share'
+    );
+  });
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [isQuoteOpen, setIsQuoteOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
@@ -152,6 +164,29 @@ export default function App() {
     setSelectedEvent(null);
     window.location.hash = '#events';
   };
+
+  const handleEnterWebsite = (targetSection?: string) => {
+    setHasEnteredWebsite(true);
+    if (targetSection && targetSection.startsWith('#')) {
+      window.location.hash = targetSection;
+      window.setTimeout(() => {
+        const el = document.querySelector(targetSection);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 150);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  };
+
+  if (!hasEnteredWebsite) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <SatelliteLandingPage onEnterWebsite={handleEnterWebsite} />
+      </MotionConfig>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">
