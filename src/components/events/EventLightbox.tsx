@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { X, ChevronLeft, ChevronRight, Download, ZoomIn } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, ZoomIn } from 'lucide-react';
 import { resolveImageUrl } from '../../data/events';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 interface EventLightboxProps {
   isOpen: boolean;
@@ -17,6 +18,7 @@ export const EventLightbox: React.FC<EventLightboxProps> = ({
   eventTitle,
   onClose,
 }) => {
+  const { t } = useLanguage();
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [isLoaded, setIsLoaded] = useState(false);
   const touchStartXRef = useRef<number | null>(null);
@@ -98,7 +100,7 @@ export const EventLightbox: React.FC<EventLightboxProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`${eventTitle} Photo Gallery`}
+      aria-label={`${eventTitle} ${t('events.photos')}`}
       className="fixed inset-0 z-[100] flex items-center justify-center bg-black/92 md:backdrop-blur-md select-none transition-opacity duration-300 animate-in fade-in"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
@@ -121,7 +123,7 @@ export const EventLightbox: React.FC<EventLightboxProps> = ({
               {currentIndex + 1} / {photos.length}
             </span>
             <span className="text-[10px] text-slate-400 hidden sm:inline">
-              (Use ← → arrow keys or swipe)
+              ({t('events.arrowHint')})
             </span>
           </div>
         </div>
@@ -132,9 +134,9 @@ export const EventLightbox: React.FC<EventLightboxProps> = ({
             href={fullSizeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            title="Open original high-res image"
+            title={t('events.openOriginal')}
             className="p-2 sm:p-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors border border-white/15 cursor-pointer"
-            aria-label="View original image in new tab"
+            aria-label={t('events.openOriginal')}
           >
             <ZoomIn className="w-5 h-5" />
           </a>
@@ -142,7 +144,7 @@ export const EventLightbox: React.FC<EventLightboxProps> = ({
             type="button"
             onClick={onClose}
             className="p-2 sm:p-2.5 rounded-full bg-white/15 hover:bg-red-500/80 text-white transition-colors border border-white/20 cursor-pointer shadow-lg"
-            aria-label="Close lightbox"
+            aria-label={t('events.closeLightbox')}
           >
             <X className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
@@ -154,14 +156,14 @@ export const EventLightbox: React.FC<EventLightboxProps> = ({
         {/* Loading Skeleton */}
         {!isLoaded && (
           <div className="w-full max-w-4xl max-h-[75vh] aspect-[16/10] bg-slate-800/80 rounded-2xl animate-pulse flex items-center justify-center text-slate-400">
-            <span className="text-xs tracking-wider uppercase font-semibold animate-pulse">Loading high-resolution photo...</span>
+            <span className="text-xs tracking-wider uppercase font-semibold animate-pulse">{t('events.loadingPhoto')}</span>
           </div>
         )}
 
         <img
           key={fullSizeUrl}
           src={fullSizeUrl}
-          alt={`${eventTitle} - Photo ${currentIndex + 1}`}
+          alt={`${eventTitle} - ${t('events.photo')} ${currentIndex + 1}`}
           width="1600"
           height="1000"
           loading="lazy"
@@ -178,7 +180,7 @@ export const EventLightbox: React.FC<EventLightboxProps> = ({
         <button
           type="button"
           onClick={goToPrevious}
-          aria-label="Previous photo"
+          aria-label={t('events.prevPhoto')}
           className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/40 hover:bg-white/25 text-white transition-all md:backdrop-blur-md border border-white/20 shadow-xl cursor-pointer hover:scale-110 active:scale-95 group"
         >
           <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7 group-hover:-translate-x-0.5 transition-transform" />
@@ -190,7 +192,7 @@ export const EventLightbox: React.FC<EventLightboxProps> = ({
         <button
           type="button"
           onClick={goToNext}
-          aria-label="Next photo"
+          aria-label={t('events.nextPhoto')}
           className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-black/40 hover:bg-white/25 text-white transition-all md:backdrop-blur-md border border-white/20 shadow-xl cursor-pointer hover:scale-110 active:scale-95 group"
         >
           <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7 group-hover:translate-x-0.5 transition-transform" />
@@ -211,11 +213,11 @@ export const EventLightbox: React.FC<EventLightboxProps> = ({
                   ? 'border-sky-400 scale-105 shadow-md shadow-sky-500/40 ring-1 ring-sky-300'
                   : 'border-transparent opacity-50 hover:opacity-100'
               }`}
-              aria-label={`Jump to photo ${idx + 1}`}
+              aria-label={`${t('events.jumpToPhoto')} ${idx + 1}`}
             >
               <img
                 src={thumbUrl}
-                alt={`Thumbnail ${idx + 1}`}
+                alt={`${t('events.photo')} ${idx + 1}`}
                 width="64"
                 height="40"
                 loading="lazy"

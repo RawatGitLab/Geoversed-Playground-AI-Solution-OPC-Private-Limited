@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import {
   X,
   MapPin,
@@ -11,13 +11,13 @@ import {
   Landmark,
   ArrowRight,
   BookOpen,
-  Phone,
   Mail,
   Cpu,
 } from 'lucide-react';
 import { CORE_SERVICES, COMPANY_INFO, NAV_LINKS, RESEARCH_REPORTS } from '../data/servicesData';
 import { ServiceItem } from '../types';
 import { useLanguage } from '../i18n/LanguageContext';
+import { getLocalizedReports, getLocalizedServices } from '../i18n/contentTranslations';
 
 interface SitemapModalProps {
   isOpen: boolean;
@@ -36,7 +36,17 @@ export const SitemapModal: React.FC<SitemapModalProps> = ({
   onOpenTerms,
   onOpenQuote,
 }) => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+
+  const localizedServices = useMemo(
+    () => getLocalizedServices(CORE_SERVICES, language),
+    [language]
+  );
+
+  const localizedReports = useMemo(
+    () => getLocalizedReports(RESEARCH_REPORTS, language),
+    [language]
+  );
 
   const getNavLabel = (label: string): string => {
     switch (label) {
@@ -58,6 +68,7 @@ export const SitemapModal: React.FC<SitemapModalProps> = ({
         return label;
     }
   };
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -105,20 +116,20 @@ export const SitemapModal: React.FC<SitemapModalProps> = ({
           <button
             onClick={onClose}
             className="absolute top-5 right-5 p-2 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-            aria-label="Close sitemap dialog"
+            aria-label={t('sitemap.closeAria')}
           >
             <X className="w-5 h-5" />
           </button>
 
           <div className="flex items-center gap-2 text-[#B3864B] text-xs font-semibold uppercase tracking-wider mb-1 font-['Poppins']">
             <Compass className="w-4 h-4" />
-            <span>Complete Architectural Index</span>
+            <span>{t('sitemap.eyebrow')}</span>
           </div>
           <h2 id="sitemap-modal-title" className="text-2xl font-bold font-['Poppins']">
-            Website Sitemap &amp; Directory
+            {t('sitemap.title')}
           </h2>
           <p className="text-slate-300 text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
-            Index of all pages, 12 core geoscience services, official technical research publications (PDFs), statutory charters, and administrative contact channels.
+            {t('sitemap.subtitle')}
           </p>
 
           <div className="mt-4 flex flex-wrap items-center gap-2.5 pt-3 border-t border-white/10">
@@ -127,10 +138,10 @@ export const SitemapModal: React.FC<SitemapModalProps> = ({
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#B3864B] hover:bg-[#9c733d] text-white font-semibold text-xs transition-colors shadow-xs"
-              title="Open standard XML sitemap for search crawlers"
+              title={t('sitemap.xmlBtn')}
             >
               <FileCode className="w-3.5 h-3.5" />
-              <span>View XML Sitemap (/sitemap.xml)</span>
+              <span>{t('sitemap.xmlBtn')}</span>
               <ExternalLink className="w-3 h-3 ml-0.5 opacity-80" />
             </a>
             <a
@@ -138,10 +149,10 @@ export const SitemapModal: React.FC<SitemapModalProps> = ({
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white font-medium text-xs transition-colors border border-white/10"
-              title="Open robots.txt configuration"
+              title={t('sitemap.robotsBtn')}
             >
               <FileText className="w-3.5 h-3.5 text-[#B3864B]" />
-              <span>View robots.txt</span>
+              <span>{t('sitemap.robotsBtn')}</span>
               <ExternalLink className="w-3 h-3 ml-0.5 opacity-70" />
             </a>
           </div>
@@ -149,13 +160,12 @@ export const SitemapModal: React.FC<SitemapModalProps> = ({
 
         {/* Scrollable Content */}
         <div className="p-5 sm:p-7 overflow-y-auto space-y-8 flex-1 text-slate-700">
-          
           {/* Section 1: Main Landmark Sections */}
           <div>
             <div className="flex items-center gap-2 pb-2 mb-3 border-b border-slate-200">
               <Compass className="w-4 h-4 text-[#B3864B]" />
               <h3 className="font-bold text-sm sm:text-base text-[#0F2042] font-['Poppins'] uppercase tracking-wider">
-                1. Main Website Sections
+                {t('sitemap.sec1')}
               </h3>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
@@ -184,7 +194,7 @@ export const SitemapModal: React.FC<SitemapModalProps> = ({
               <div className="flex items-center gap-2">
                 <Layers className="w-4 h-4 text-[#B3864B]" />
                 <h3 className="font-bold text-sm sm:text-base text-[#0F2042] font-['Poppins'] uppercase tracking-wider">
-                  2. Core Geoscience &amp; GIS Services (12 Domains)
+                  {t('sitemap.sec2')}
                 </h3>
               </div>
               <button
@@ -192,56 +202,61 @@ export const SitemapModal: React.FC<SitemapModalProps> = ({
                 onClick={() => handleNavigate('#services')}
                 className="text-xs font-semibold text-[#B3864B] hover:underline cursor-pointer"
               >
-                View Full Grid →
+                {t('sitemap.viewFullGrid')}
               </button>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {CORE_SERVICES.map((srv) => (
-                <div
-                  key={srv.id}
-                  className="p-3.5 bg-slate-50/70 hover:bg-white rounded-xl border border-slate-200/80 hover:border-[#B3864B]/50 transition-all duration-200 group flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between text-[11px] mb-1">
-                      <span className="font-bold text-[#B3864B] font-mono">SERVICE {srv.id}</span>
-                      <span className="text-[10px] text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">
-                        {srv.category}
-                      </span>
+              {localizedServices.map((srv, idx) => {
+                const rawService = CORE_SERVICES[idx];
+                return (
+                  <div
+                    key={srv.id}
+                    className="p-3.5 bg-slate-50/70 hover:bg-white rounded-xl border border-slate-200/80 hover:border-[#B3864B]/50 transition-all duration-200 group flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 text-[11px] mb-1">
+                        <span className="font-bold text-[#B3864B] font-mono shrink-0">
+                          {t('sitemap.servicePrefix')} {srv.id}
+                        </span>
+                        <span className="text-[10px] text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200 truncate">
+                          {srv.category}
+                        </span>
+                      </div>
+                      <h4 className="text-xs sm:text-sm font-bold text-[#0F2042] font-['Poppins'] leading-snug group-hover:text-[#B3864B] transition-colors">
+                        {srv.title}
+                      </h4>
+                      <p className="text-xs text-slate-600 line-clamp-2 mt-1 leading-relaxed">
+                        {srv.description}
+                      </p>
                     </div>
-                    <h4 className="text-xs sm:text-sm font-bold text-[#0F2042] font-['Poppins'] leading-snug group-hover:text-[#B3864B] transition-colors">
-                      {srv.title}
-                    </h4>
-                    <p className="text-xs text-slate-600 line-clamp-2 mt-1 leading-relaxed">
-                      {srv.description}
-                    </p>
-                  </div>
 
-                  <div className="pt-2.5 mt-2.5 border-t border-slate-200/60 flex items-center justify-between text-xs">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onClose();
-                        onSelectService?.(srv);
-                      }}
-                      className="text-[#0F2042] hover:text-[#B3864B] font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
-                    >
-                      <span>Specifications</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onClose();
-                        onOpenQuote?.(srv);
-                      }}
-                      className="text-[#B3864B] hover:text-[#9c733d] font-semibold text-[11px] cursor-pointer"
-                    >
-                      Request Quote
-                    </button>
+                    <div className="pt-2.5 mt-2.5 border-t border-slate-200/60 flex items-center justify-between text-xs">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          onSelectService?.(rawService);
+                        }}
+                        className="text-[#0F2042] hover:text-[#B3864B] font-semibold text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <span>{t('sitemap.specs')}</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onClose();
+                          onOpenQuote?.(rawService);
+                        }}
+                        className="text-[#B3864B] hover:text-[#9c733d] font-semibold text-[11px] cursor-pointer"
+                      >
+                        {t('sitemap.requestQuote')}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
@@ -251,30 +266,30 @@ export const SitemapModal: React.FC<SitemapModalProps> = ({
               <div className="flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-[#B3864B]" />
                 <h3 className="font-bold text-sm sm:text-base text-[#0F2042] font-['Poppins'] uppercase tracking-wider">
-                  3. Published Technical Research DPRs &amp; Documents
+                  {t('sitemap.sec3')}
                 </h3>
               </div>
-              <span className="text-xs text-slate-500">Official PDFs</span>
+              <span className="text-xs text-slate-500">{t('sitemap.officialPdfs')}</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {RESEARCH_REPORTS.map((rep, idx) => (
+              {localizedReports.map((rep, idx) => (
                 <div
                   key={idx}
                   className="p-3.5 bg-white rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-sm transition-all duration-200 flex flex-col justify-between"
                 >
                   <div>
-                    <div className="flex items-center justify-between text-xs mb-1">
+                    <div className="flex items-center justify-between gap-2 text-xs mb-1">
                       <span className="font-semibold text-[#B3864B] text-[11px]">{rep.region}</span>
-                      <span className="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded border border-emerald-200 font-medium">
-                        Verified PDF
+                      <span className="text-[10px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded border border-emerald-200 font-medium shrink-0">
+                        {t('sitemap.verifiedPdf')}
                       </span>
                     </div>
                     <h4 className="text-xs sm:text-sm font-bold text-[#0F2042] font-['Poppins'] leading-snug">
                       {rep.title}
                     </h4>
                     <p className="text-xs text-slate-500 mt-1">
-                      Authors / Issuing Body: <strong>{rep.authors}</strong>
+                      {t('sitemap.authors')} <strong>{rep.authors}</strong>
                     </p>
                   </div>
 
@@ -289,7 +304,7 @@ export const SitemapModal: React.FC<SitemapModalProps> = ({
                       className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#0F2042] hover:bg-[#162c5c] text-white text-xs font-semibold transition-colors shadow-2xs"
                     >
                       <FileText className="w-3 h-3 text-[#B3864B]" />
-                      <span>Open PDF</span>
+                      <span>{t('sitemap.openPdf')}</span>
                       <ExternalLink className="w-2.5 h-2.5 opacity-70" />
                     </a>
                   </div>
@@ -303,7 +318,7 @@ export const SitemapModal: React.FC<SitemapModalProps> = ({
             <div className="flex items-center gap-2 pb-2 mb-3 border-b border-slate-200">
               <Landmark className="w-4 h-4 text-[#B3864B]" />
               <h3 className="font-bold text-sm sm:text-base text-[#0F2042] font-['Poppins'] uppercase tracking-wider">
-                4. Statutory Charters &amp; Corporate Objects (INC-33 / INC-34)
+                {t('sitemap.sec4')}
               </h3>
             </div>
 
@@ -311,51 +326,51 @@ export const SitemapModal: React.FC<SitemapModalProps> = ({
               <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80">
                 <div className="font-bold text-[#0F2042] font-['Poppins'] mb-1 flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#B3864B]" />
-                  <span>Main Objects 3(a)</span>
+                  <span>{t('sitemap.mainObjects')}</span>
                 </div>
                 <p className="text-slate-600 text-[11px] leading-relaxed">
-                  9 statutory business objects: SaaS Platforms, AI/ML spatial systems, Remote Sensing, Drone &amp; LiDAR surveying, Web-GIS, IT Consulting, and DPR preparation.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => handleNavigate('#objective')}
-                  className="mt-2 text-[#B3864B] font-semibold hover:underline block cursor-pointer"
-                >
-                  View 9 Clauses →
-                </button>
-              </div>
-
-              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80">
-                <div className="font-bold text-[#0F2042] font-['Poppins'] mb-1 flex items-center gap-1.5">
-                  <Cpu className="w-3.5 h-3.5 text-[#B3864B]" />
-                  <span>National Missions 3(a)(10)</span>
-                </div>
-                <p className="text-slate-600 text-[11px] leading-relaxed">
-                  Chartered consulting and implementing partner for PM Gati-Shakti, Jal Jeevan Mission, Namami Gange, SARRA, CAMPA, MGNREGA, Smart Cities, and Disaster Management.
+                  {t('sitemap.mainObjectsDesc')}
                 </p>
                 <button
                   type="button"
                   onClick={() => handleNavigate('#about')}
                   className="mt-2 text-[#B3864B] font-semibold hover:underline block cursor-pointer"
                 >
-                  View National Missions →
+                  {t('sitemap.view9Clauses')}
+                </button>
+              </div>
+
+              <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80">
+                <div className="font-bold text-[#0F2042] font-['Poppins'] mb-1 flex items-center gap-1.5">
+                  <Cpu className="w-3.5 h-3.5 text-[#B3864B]" />
+                  <span>{t('sitemap.nationalMissions')}</span>
+                </div>
+                <p className="text-slate-600 text-[11px] leading-relaxed">
+                  {t('sitemap.nationalMissionsDesc')}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('#charter')}
+                  className="mt-2 text-[#B3864B] font-semibold hover:underline block cursor-pointer"
+                >
+                  {t('sitemap.viewMissions')}
                 </button>
               </div>
 
               <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80">
                 <div className="font-bold text-[#0F2042] font-['Poppins'] mb-1 flex items-center gap-1.5">
                   <FileText className="w-3.5 h-3.5 text-[#B3864B]" />
-                  <span>Furtherance Objects 3(b)</span>
+                  <span>{t('sitemap.furtheranceObjects')}</span>
                 </div>
                 <p className="text-slate-600 text-[11px] leading-relaxed">
-                  6 incidental clauses including establishing R&amp;D centers, training institutes, university curriculum accreditations, and intellectual property development.
+                  {t('sitemap.furtheranceObjectsDesc')}
                 </p>
                 <button
                   type="button"
-                  onClick={() => handleNavigate('#objective')}
+                  onClick={() => handleNavigate('#about')}
                   className="mt-2 text-[#B3864B] font-semibold hover:underline block cursor-pointer"
                 >
-                  View Furtherance Mandate →
+                  {t('sitemap.viewFurtherance')}
                 </button>
               </div>
             </div>
@@ -365,10 +380,10 @@ export const SitemapModal: React.FC<SitemapModalProps> = ({
           <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="text-xs font-bold text-[#0F2042] font-['Poppins'] uppercase tracking-wider mb-1">
-                Legal &amp; Regulatory Compliance
+                {t('sitemap.legalCompliance')}
               </div>
               <p className="text-xs text-slate-500">
-                {COMPANY_INFO.name} • Almora, Uttarakhand 263601, India
+                {t('company.name')} • {t('company.location')}
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -380,7 +395,7 @@ export const SitemapModal: React.FC<SitemapModalProps> = ({
                 }}
                 className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-slate-400 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
               >
-                Privacy Policy
+                {t('footer.privacy')}
               </button>
               <button
                 type="button"
@@ -390,11 +405,10 @@ export const SitemapModal: React.FC<SitemapModalProps> = ({
                 }}
                 className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-slate-400 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
               >
-                Terms of Service
+                {t('footer.terms')}
               </button>
             </div>
           </div>
-
         </div>
 
         {/* Modal Footer */}
@@ -402,7 +416,7 @@ export const SitemapModal: React.FC<SitemapModalProps> = ({
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1.5">
               <MapPin className="w-3.5 h-3.5 text-[#B3864B]" />
-              {COMPANY_INFO.location}
+              {t('company.location')}
             </span>
             <span className="hidden md:inline">•</span>
             <a
@@ -420,11 +434,10 @@ export const SitemapModal: React.FC<SitemapModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 bg-[#0F2042] hover:bg-[#162c5c] text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer shadow-xs"
             >
-              Close Sitemap
+              {t('sitemap.closeBtn')}
             </button>
           </div>
         </div>
-
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface LogoProps {
   className?: string;
@@ -24,10 +25,12 @@ export const Logo: React.FC<LogoProps> = ({
   variant = 'dark',
   textColor,
   subtitleColor,
-  subtitle = 'Playground AI Solution OPC Pvt LTD',
+  subtitle,
   size = 'md',
   emblemVariant,
 }) => {
+  const { t } = useLanguage();
+  const resolvedSubtitle = subtitle ?? t('company.shortSubtitle');
   // Height and scale configurations for responsive sizing
   const sizeConfigs = {
     sm: {
@@ -83,7 +86,7 @@ export const Logo: React.FC<LogoProps> = ({
   return (
     <div
       className={`inline-flex items-center ${currentSize.gap} ${className} select-none group`}
-      aria-label={`GEOVERSED ${subtitle}`}
+      aria-label={`${t('company.brandTitle')} ${resolvedSubtitle}`}
     >
       {/* Precision Vector Emblem Graphic */}
       <div
@@ -192,7 +195,7 @@ export const Logo: React.FC<LogoProps> = ({
             className={`font-['Poppins'] font-extrabold tracking-wide uppercase truncate ${colors.titleText} ${currentSize.titleSize}`}
             style={{ letterSpacing: '0.035em' }}
           >
-            GEOVERSED
+            {t('company.brandTitle')}
           </span>
 
           {/* Subtitle */}
@@ -207,7 +210,7 @@ export const Logo: React.FC<LogoProps> = ({
                 : (isDarkBg ? '#D4A76A' : '#87A9FF'),
             }}
           >
-            {subtitle}
+            {resolvedSubtitle}
           </span>
         </div>
       )}

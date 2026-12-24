@@ -1,6 +1,40 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Play } from 'lucide-react';
 import { registerVideo } from '../../utils/videoManager';
+import { useLanguage, type SupportedLanguage } from '../../i18n/LanguageContext';
+
+const VIDEO_LABELS: Record<SupportedLanguage, { playAria: string; youtubeHint: string; hdHint: string; unsupported: string }> = {
+  en: {
+    playAria: 'Play video',
+    youtubeHint: 'Click to stream YouTube video',
+    hdHint: 'Click to play HD video recording',
+    unsupported: 'Your browser does not support the video tag.',
+  },
+  hi: {
+    playAria: 'वीडियो चलाएँ',
+    youtubeHint: 'YouTube वीडियो चलाने के लिए क्लिक करें',
+    hdHint: 'HD वीडियो रिकॉर्डिंग चलाने के लिए क्लिक करें',
+    unsupported: 'आपका ब्राउज़र वीडियो टैग का समर्थन नहीं करता है।',
+  },
+  te: {
+    playAria: 'వీడియోను ప్లే చేయండి',
+    youtubeHint: 'YouTube వీడియో స్ట్రీమ్ చేయడానికి క్లిక్ చేయండి',
+    hdHint: 'HD వీడియో రికార్డింగ్ ప్లే చేయడానికి క్లిక్ చేయండి',
+    unsupported: 'మీ బ్రౌజర్ వీడియో ట్యాగ్‌కు మద్దతు ఇవ్వదు.',
+  },
+  mr: {
+    playAria: 'व्हिडिओ प्ले करा',
+    youtubeHint: 'YouTube व्हिडिओ पाहण्यासाठी क्लिक करा',
+    hdHint: 'HD व्हिडिओ रेकॉर्डिंग प्ले करण्यासाठी क्लिक करा',
+    unsupported: 'तुमचा ब्राउझर व्हिडिओ टॅगला समर्थन देत नाही.',
+  },
+  bn: {
+    playAria: 'ভিডিও চালান',
+    youtubeHint: 'YouTube ভিডিও স্ট্রিম করতে ক্লিক করুন',
+    hdHint: 'HD ভিডিও রেকর্ডিং চালাতে ক্লিক করুন',
+    unsupported: 'আপনার ব্রাউজার ভিডিও ট্যাগ সমর্থন করে না।',
+  },
+};
 
 interface YouTubeFacadeProps {
   youtubeId?: string;
@@ -27,6 +61,8 @@ export const YouTubeFacade: React.FC<YouTubeFacadeProps> = ({
   title,
   className = '',
 }) => {
+  const { language } = useLanguage();
+  const labels = VIDEO_LABELS[language];
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const activeVideoRef = useRef<HTMLVideoElement>(null);
@@ -72,7 +108,7 @@ export const YouTubeFacade: React.FC<YouTubeFacadeProps> = ({
             preload="none"
             className="w-full h-full object-contain"
           >
-            Your browser does not support the video tag.
+            {labels.unsupported}
           </video>
         </div>
       );
@@ -96,7 +132,7 @@ export const YouTubeFacade: React.FC<YouTubeFacadeProps> = ({
           setIsPlaying(true);
         }
       }}
-      aria-label={`Play video: ${title}`}
+      aria-label={`${labels.playAria}: ${title}`}
     >
       {/* Background for YouTube vs Local Video */}
       {thumbnailUrl ? (
@@ -145,7 +181,7 @@ export const YouTubeFacade: React.FC<YouTubeFacadeProps> = ({
           {title}
         </p>
         <span className="inline-block mt-1 text-[10px] sm:text-xs text-sky-300 font-medium tracking-wide">
-          {effectiveYoutubeId ? 'Click to stream YouTube video' : 'Click to play HD video recording'}
+          {effectiveYoutubeId ? labels.youtubeHint : labels.hdHint}
         </span>
       </div>
     </div>

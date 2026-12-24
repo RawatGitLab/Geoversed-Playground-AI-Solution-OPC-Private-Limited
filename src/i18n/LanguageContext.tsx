@@ -3,8 +3,17 @@ import { TRANSLATIONS, TranslationKey } from './translations';
 
 export type SupportedLanguage = 'en' | 'hi' | 'te' | 'mr' | 'bn';
 
+const LOCALE_MAP: Record<SupportedLanguage, string> = {
+  en: 'en-US',
+  hi: 'hi-IN',
+  te: 'te-IN',
+  mr: 'mr-IN',
+  bn: 'bn-IN',
+};
+
 export interface LanguageContextType {
   language: SupportedLanguage;
+  locale: string;
   setLanguage: (lang: SupportedLanguage) => void;
   t: (key: TranslationKey, fallback?: string) => string;
   isHindi: boolean;
@@ -47,6 +56,10 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.lang = language;
+      const metaTitle = TRANSLATIONS[language]?.['meta.title'] || TRANSLATIONS.en['meta.title'];
+      if (metaTitle) {
+        document.title = metaTitle;
+      }
     }
   }, [language]);
 
@@ -67,6 +80,7 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
     <LanguageContext.Provider
       value={{
         language,
+        locale: LOCALE_MAP[language],
         setLanguage,
         t,
         isHindi: language === 'hi',

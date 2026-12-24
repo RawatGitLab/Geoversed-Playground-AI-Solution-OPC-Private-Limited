@@ -4,6 +4,8 @@ import 'leaflet/dist/leaflet.css';
 import { ArrowRight, Globe2 } from 'lucide-react';
 import { Logo } from './Logo';
 import { DIRECTOR_FEATURED_WORK } from '../data/directorData';
+import { useLanguage } from '../i18n/LanguageContext';
+import { getLocalizedFeaturedWork } from '../i18n/contentTranslations';
 
 interface SatelliteLandingPageProps {
   onEnterWebsite: (targetSection?: string) => void;
@@ -40,10 +42,36 @@ const GEOVERSED_RADAR_SITES: RadarSite[] = [
 export const SatelliteLandingPage: React.FC<SatelliteLandingPageProps> = ({
   onEnterWebsite,
 }) => {
+  const { t, language } = useLanguage();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
+  const popupRefs = useRef<{
+    titleEl?: HTMLElement;
+    metaEl?: HTMLElement;
+    viewMoreBtn?: HTMLButtonElement;
+    items: { id: string; titleEl: HTMLElement; badgeEl: HTMLElement; linkEl: HTMLAnchorElement }[];
+  }>({ items: [] });
   const [isExiting, setIsExiting] = useState(false);
   const [isZoomLoopActive, setIsZoomLoopActive] = useState(false);
+
+  // Keep Leaflet popup text synced with the active language without recreating the map
+  useEffect(() => {
+    const localized = getLocalizedFeaturedWork(DIRECTOR_FEATURED_WORK, language);
+    const titleMap = new Map(localized.map((item) => [item.id, item.title]));
+    if (popupRefs.current.titleEl) popupRefs.current.titleEl.textContent = t('sat.state');
+    if (popupRefs.current.metaEl) {
+      popupRefs.current.metaEl.textContent = `${t('sat.projectsCount')} ${LIVE_PROJECTS.length}`;
+    }
+    if (popupRefs.current.viewMoreBtn) {
+      popupRefs.current.viewMoreBtn.textContent = `${t('sat.viewMore')} →`;
+    }
+    popupRefs.current.items.forEach((entry) => {
+      const nextTitle = titleMap.get(entry.id) || entry.titleEl.textContent || '';
+      entry.titleEl.textContent = nextTitle;
+      entry.linkEl.title = `${nextTitle} — ${t('sat.live')}`;
+      entry.badgeEl.textContent = `${t('sat.live')} ↗`;
+    });
+  }, [language, t]);
 
   const handleOpenWebsite = (targetSection?: string) => {
     if (isExiting) return;
@@ -122,11 +150,11 @@ export const SatelliteLandingPage: React.FC<SatelliteLandingPageProps> = ({
 
       const titleEl = document.createElement('h3');
       titleEl.className = 'geoversed-popup-title';
-      titleEl.textContent = site.state;
+      titleEl.textContent = t('sat.state');
 
       const metaEl = document.createElement('p');
       metaEl.className = 'geoversed-popup-meta';
-      metaEl.textContent = `Projects: ${LIVE_PROJECTS.length}`;
+      metaEl.textContent = `${t('sat.projectsCount')} ${LIVE_PROJECTS.length}`;
 
       headerEl.appendChild(titleEl);
       headerEl.appendChild(metaEl);
@@ -134,31 +162,41 @@ export const SatelliteLandingPage: React.FC<SatelliteLandingPageProps> = ({
       const listEl = document.createElement('div');
       listEl.className = 'geoversed-popup-list';
 
+      const localizedWork = getLocalizedFeaturedWork(DIRECTOR_FEATURED_WORK, language);
+      const workTitleMap = new Map(localizedWork.map((w) => [w.id, w.title]));
+      popupRefs.current.items = [];
+
       LIVE_PROJECTS.forEach((project) => {
+        const displayTitle = workTitleMap.get(project.id) || project.title;
         const itemLink = document.createElement('a');
         itemLink.className = 'geoversed-popup-item';
         itemLink.href = project.url;
         itemLink.target = '_blank';
         itemLink.rel = 'noopener noreferrer';
-        itemLink.title = `${project.title} — Open live site`;
+        itemLink.title = `${displayTitle} — ${t('sat.live')}`;
 
         const itemTitle = document.createElement('span');
         itemTitle.className = 'geoversed-popup-item-title';
-        itemTitle.textContent = project.title;
+        itemTitle.textContent = displayTitle;
 
         const itemBadge = document.createElement('span');
         itemBadge.className = 'geoversed-popup-item-link';
-        itemBadge.textContent = 'Live ↗';
+        itemBadge.textContent = `${t('sat.live')} ↗`;
 
         itemLink.appendChild(itemTitle);
         itemLink.appendChild(itemBadge);
         listEl.appendChild(itemLink);
+        popupRefs.current.items.push({ id: project.id, titleEl: itemTitle, badgeEl: itemBadge, linkEl: itemLink });
       });
 
       const viewMoreBtn = document.createElement('button');
       viewMoreBtn.type = 'button';
       viewMoreBtn.className = 'geoversed-popup-btn';
-      viewMoreBtn.textContent = 'View More →';
+      viewMoreBtn.textContent = `${t('sat.viewMore')} →`;
+
+      popupRefs.current.titleEl = titleEl;
+      popupRefs.current.metaEl = metaEl;
+      popupRefs.current.viewMoreBtn = viewMoreBtn;
 
       popupContent.appendChild(headerEl);
       popupContent.appendChild(listEl);
@@ -222,13 +260,16 @@ export const SatelliteLandingPage: React.FC<SatelliteLandingPageProps> = ({
     window.addEventListener('resize', handleResize);
 
     // Fly from full world map to the India/Uttarakhand view, then begin the zoom loop
+    let isDisposed = false;
     let introTimer: number | null = null;
     let settleTimer: number | null = null;
 
     const handleIntroMoveEnd = () => {
+      if (isDisposed || mapInstanceRef.current !== map) return;
       map.invalidateSize({ animate: false });
       satelliteLayer.redraw();
       settleTimer = window.setTimeout(() => {
+        if (isDisposed || mapInstanceRef.current !== map) return;
         map.invalidateSize({ animate: false });
         setIsZoomLoopActive(true);
       }, 220);
@@ -236,22 +277,47 @@ export const SatelliteLandingPage: React.FC<SatelliteLandingPageProps> = ({
 
     if (!prefersReducedMotion) {
       introTimer = window.setTimeout(() => {
-        map.once('moveend', handleIntroMoveEnd);
-        map.flyTo(targetCenter, targetZoom, {
-          animate: true,
-          duration: 2.5,
-          easeLinearity: 0.25,
-        });
+        if (isDisposed || mapInstanceRef.current !== map || !container.isConnected) return;
+        map.invalidateSize({ animate: false });
+        const size = map.getSize();
+        const currentCenter = map.getCenter();
+        const canFly =
+          size.x > 0 &&
+          size.y > 0 &&
+          Number.isFinite(currentCenter.lat) &&
+          Number.isFinite(currentCenter.lng) &&
+          Number.isFinite(map.getZoom());
+
+        if (!canFly) {
+          map.setView(targetCenter, targetZoom, { animate: false });
+          handleIntroMoveEnd();
+          return;
+        }
+
+        try {
+          map.once('moveend', handleIntroMoveEnd);
+          map.flyTo(targetCenter, targetZoom, {
+            animate: true,
+            duration: 2.5,
+            easeLinearity: 0.25,
+          });
+        } catch {
+          map.off('moveend', handleIntroMoveEnd);
+          map.setView(targetCenter, targetZoom, { animate: false });
+          handleIntroMoveEnd();
+        }
       }, 750);
     }
 
     return () => {
+      isDisposed = true;
       if (introTimer !== null) {
         window.clearTimeout(introTimer);
       }
       if (settleTimer !== null) {
         window.clearTimeout(settleTimer);
       }
+      map.stop();
       map.off('moveend', handleIntroMoveEnd);
       window.removeEventListener('resize', handleResize);
       map.remove();
@@ -263,7 +329,7 @@ export const SatelliteLandingPage: React.FC<SatelliteLandingPageProps> = ({
     <div
       id="satellite-landing-gateway"
       role="region"
-      aria-label="GEOVERSED Satellite Landing Gateway"
+      aria-label={t('sat.gatewayAria')}
       className={`fixed inset-0 z-[100] w-screen h-[100dvh] bg-[#0a2335] overflow-hidden transition-opacity duration-300 ${
         isExiting ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
@@ -277,7 +343,7 @@ export const SatelliteLandingPage: React.FC<SatelliteLandingPageProps> = ({
         <div
           ref={mapContainerRef}
           className="w-full h-full bg-[#0a2335]"
-          aria-label="Interactive satellite map of India and Himalayan project sites"
+          aria-label={t('sat.mapAria')}
         />
       </div>
 
@@ -287,11 +353,11 @@ export const SatelliteLandingPage: React.FC<SatelliteLandingPageProps> = ({
           id="landing-company-logo-btn"
           type="button"
           onClick={() => handleOpenWebsite()}
-          title="Click logo to open GEOVERSED website"
-          aria-label="GEOVERSED — Click to open website"
+          title={t('sat.clickLogoTitle')}
+          aria-label={t('sat.clickLogoAria')}
           className="group flex items-center gap-2.5 sm:gap-3.5 px-3.5 py-2 sm:px-4.5 sm:py-2.5 rounded-2xl bg-[#071024]/82 hover:bg-[#0B1733]/94 backdrop-blur-md border border-white/25 hover:border-sky-400/75 shadow-[0_12px_36px_rgba(0,0,0,0.55)] transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
         >
-          <Logo variant="light" size="md" subtitleColor="#D4A76A" />
+          <Logo variant="light" size="md" subtitleColor="#D4A76A" subtitle={t('company.shortSubtitle')} />
           <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/10 group-hover:bg-sky-500/25 border border-white/15 group-hover:border-sky-300/60 text-white shrink-0 transition-all duration-200">
             <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
           </span>
@@ -308,7 +374,7 @@ export const SatelliteLandingPage: React.FC<SatelliteLandingPageProps> = ({
             className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-lg bg-[#0B7A4B] hover:bg-[#0E935B] text-white text-sm font-semibold tracking-wide shadow-lg transition-all duration-200 active:scale-[0.98] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 min-h-[44px]"
           >
             <Globe2 className="w-4 h-4 shrink-0" />
-            <span>Explore GEOVERSED</span>
+            <span>{t('sat.exploreBtn')}</span>
           </button>
         </div>
       </div>

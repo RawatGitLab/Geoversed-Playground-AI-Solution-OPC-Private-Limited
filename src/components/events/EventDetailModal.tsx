@@ -16,6 +16,7 @@ import { getAllEvents, resolveImageUrl, isVideoUrl } from '../../data/events';
 import { YouTubeFacade } from './YouTubeFacade';
 import { EventLightbox } from './EventLightbox';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { getLocalizedEvent, getLocalizedEventCategory } from '../../i18n/contentTranslations';
 import { registerVideo } from '../../utils/videoManager';
 
 interface EventDetailModalProps {
@@ -70,8 +71,10 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
   onClose,
   onSelectEvent,
 }) => {
-  const { t } = useLanguage();
+  const { t, language, locale } = useLanguage();
   const allEvents = getAllEvents();
+  const localizedEvent = getLocalizedEvent(event, language);
+  const localizedCategory = getLocalizedEventCategory(event.category, language);
 
   // Find previous and next events
   const currentIndex = allEvents.findIndex(
@@ -80,6 +83,8 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
   const prevEvent = currentIndex > 0 ? allEvents[currentIndex - 1] : null;
   const nextEvent =
     currentIndex < allEvents.length - 1 ? allEvents[currentIndex + 1] : null;
+  const localizedPrevEvent = prevEvent ? getLocalizedEvent(prevEvent, language) : null;
+  const localizedNextEvent = nextEvent ? getLocalizedEvent(nextEvent, language) : null;
 
   // Lightbox & Sliding Gallery state
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -161,7 +166,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
   const formatDate = (dateString: string) => {
     try {
       const date = new Date(dateString);
-      return date.toLocaleDateString('en-US', {
+      return date.toLocaleDateString(locale, {
         weekday: 'long',
         month: 'long',
         day: 'numeric',
@@ -181,8 +186,8 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
     dot: 'bg-blue-500',
   };
 
-  const photos = event.photos || [];
-  const videos = event.videos || [];
+  const photos = localizedEvent.photos || [];
+  const videos = localizedEvent.videos || [];
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -193,7 +198,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={event.title}
+      aria-label={localizedEvent.title}
       className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/75 md:backdrop-blur-md p-3 sm:p-6 lg:p-10 flex items-start justify-center animate-in fade-in duration-200"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
@@ -207,7 +212,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
         <div className="sticky top-0 z-30 bg-white/95 md:backdrop-blur-md border-b border-slate-100 px-5 sm:px-8 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider font-['Poppins']">
             <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
-            <span>GEOVERSED Event Dossier</span>
+            <span>{t('events.dossier')}</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -216,17 +221,17 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
               type="button"
               onClick={handleShare}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 hover:border-slate-300 text-xs font-medium text-slate-600 hover:text-slate-900 bg-white shadow-2xs transition-colors cursor-pointer"
-              title="Copy event direct link"
+              title={t('events.copyLinkTitle')}
             >
               {copiedShare ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  <span className="text-emerald-600 font-semibold">Link Copied!</span>
+                  <span className="text-emerald-600 font-semibold">{t('events.linkCopied')}</span>
                 </>
               ) : (
                 <>
                   <Share2 className="w-3.5 h-3.5" />
-                  <span>Share</span>
+                  <span>{t('events.share')}</span>
                 </>
               )}
             </button>
@@ -236,7 +241,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
               type="button"
               onClick={onClose}
               className="p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
-              aria-label="Close event modal"
+              aria-label={t('events.closeModalAria')}
             >
               <X className="w-5 h-5" />
             </button>
@@ -266,7 +271,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
           ) : (
             <img
               src={resolveImageUrl(event.cover, 'full')}
-              alt={event.title}
+              alt={localizedEvent.title}
               width="1200"
               height="420"
               loading="lazy"
@@ -286,21 +291,21 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
               {/* Category Badge */}
               <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold md:backdrop-blur-md bg-white text-slate-900 border border-white/40 shadow-xs">
                 <span className={`w-2 h-2 rounded-full ${categoryStyle.dot}`} />
-                {event.category}
+                {localizedCategory}
               </span>
 
               {/* Media Count Badge */}
               <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-950/70 md:backdrop-blur-md text-white text-xs font-medium border border-white/20">
                 <span className="flex items-center gap-1">
                   <ImageIcon className="w-3.5 h-3.5 text-sky-400" />
-                  {photos.length} Photos
+                  {photos.length} {photos.length === 1 ? t('events.photo') : t('events.photos')}
                 </span>
                 {videos.length > 0 && (
                   <>
                     <span className="text-white/40">·</span>
                     <span className="flex items-center gap-1">
                       <Video className="w-3.5 h-3.5 text-red-400" />
-                      {videos.length} {videos.length === 1 ? 'Video' : 'Videos'}
+                      {videos.length} {videos.length === 1 ? t('events.video') : t('events.videos')}
                     </span>
                   </>
                 )}
@@ -308,7 +313,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
             </div>
 
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight font-['Poppins'] leading-tight drop-shadow-md">
-              {event.title}
+              {localizedEvent.title}
             </h1>
 
             {/* Metas */}
@@ -320,7 +325,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
               <span className="text-white/40 hidden sm:inline">•</span>
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="w-4 h-4 text-rose-400" />
-                {event.location}
+                {localizedEvent.location}
               </span>
             </div>
           </div>
@@ -331,20 +336,20 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
           {/* Executive Summary */}
           <div className="bg-slate-50/80 rounded-2xl p-5 sm:p-6 border border-slate-200/80">
             <h2 className="text-xs uppercase tracking-wider font-bold text-blue-600 mb-2 font-['Poppins']">
-              Executive Summary
+              {t('events.execSummary')}
             </h2>
             <p className="text-base sm:text-lg text-slate-700 font-medium leading-relaxed">
-              {event.summary}
+              {localizedEvent.summary}
             </p>
           </div>
 
           {/* Detailed Proceedings */}
           <div>
             <h3 className="text-sm uppercase tracking-wider font-bold text-slate-900 mb-3 font-['Poppins']">
-              Detailed Proceedings &amp; Field Scope
+              {t('events.proceedings')}
             </h3>
             <div className="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line space-y-4">
-              {event.description}
+              {localizedEvent.description}
             </div>
           </div>
 
@@ -360,7 +365,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                     {t('events.videosSection')}
                   </h3>
                   <p className="text-xs text-slate-500">
-                    Click any thumbnail to load and play the video session
+                    {t('events.videoHint')}
                   </p>
                 </div>
               </div>
@@ -392,23 +397,23 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                       {t('events.photosSection')}
                     </h3>
                     <p className="text-xs text-slate-500">
-                      {photos.length} captured moments • Click any photo below to scroll to and slide into view
+                      {photos.length} {t('events.capturedMoments')}
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full font-mono">
-                    Slide {activePhotoIndex + 1} of {photos.length}
+                    {activePhotoIndex + 1} / {photos.length}
                   </span>
                   <button
                     type="button"
                     onClick={() => setLightboxOpen(true)}
                     className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 hover:bg-blue-50 text-xs font-semibold text-slate-700 hover:text-blue-600 border border-slate-200/80 transition-colors cursor-pointer"
-                    title="Open Fullscreen Lightbox"
+                    title={t('events.fullscreen')}
                   >
                     <Maximize2 className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Fullscreen</span>
+                    <span className="hidden sm:inline">{t('events.fullscreen')}</span>
                   </button>
                 </div>
               </div>
@@ -419,7 +424,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                 id="photo-sliding-gallery"
                 tabIndex={0}
                 role="region"
-                aria-label="Photo Sliding Gallery"
+                aria-label={t('events.photosSection')}
                 onTouchStart={handleSliderTouchStart}
                 onTouchEnd={handleSliderTouchEnd}
                 className="scroll-mt-20 relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[480px] rounded-3xl overflow-hidden bg-slate-950 shadow-2xl border border-slate-200/80 group focus:outline-none focus:ring-2 focus:ring-blue-500 select-none"
@@ -428,7 +433,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                 <img
                   key={activePhotoIndex}
                   src={resolveImageUrl(photos[activePhotoIndex], 'full')}
-                  alt={`${event.title} - Slide ${activePhotoIndex + 1}`}
+                  alt={`${localizedEvent.title} - ${t('events.photo')} ${activePhotoIndex + 1}`}
                   width="1200"
                   height="675"
                   loading="lazy"
@@ -444,7 +449,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                 {/* Top overlay information */}
                 <div className="absolute top-4 inset-x-4 flex items-center justify-between pointer-events-none">
                   <span className="px-3 py-1 rounded-full bg-black/60 md:backdrop-blur-md text-white text-xs font-medium border border-white/15">
-                    Photo {activePhotoIndex + 1} / {photos.length}
+                    {t('events.photo')} {activePhotoIndex + 1} / {photos.length}
                   </span>
 
                   <button
@@ -454,8 +459,8 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                       setLightboxOpen(true);
                     }}
                     className="pointer-events-auto p-2 rounded-full bg-black/60 hover:bg-black/80 text-white md:backdrop-blur-md border border-white/20 transition-all hover:scale-105 cursor-pointer shadow-lg"
-                    title="Expand to Fullscreen Lightbox"
-                    aria-label="Expand image to fullscreen"
+                    title={t('events.fullscreen')}
+                    aria-label={t('events.fullscreen')}
                   >
                     <Maximize2 className="w-4 h-4" />
                   </button>
@@ -469,7 +474,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                       e.stopPropagation();
                       handlePrevSlide();
                     }}
-                    aria-label="Previous photo in sliding gallery"
+                    aria-label={t('events.prevPhoto')}
                     className="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 p-2.5 sm:p-3 rounded-full bg-black/60 hover:bg-black/80 text-white md:backdrop-blur-md border border-white/20 transition-all hover:scale-110 active:scale-95 shadow-xl cursor-pointer"
                   >
                     <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -484,7 +489,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                       e.stopPropagation();
                       handleNextSlide();
                     }}
-                    aria-label="Next photo in sliding gallery"
+                    aria-label={t('events.nextPhoto')}
                     className="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 p-2.5 sm:p-3 rounded-full bg-black/60 hover:bg-black/80 text-white md:backdrop-blur-md border border-white/20 transition-all hover:scale-110 active:scale-95 shadow-xl cursor-pointer"
                   >
                     <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -494,10 +499,10 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                 {/* Bottom slide title / tap hint */}
                 <div className="absolute bottom-4 inset-x-4 flex items-center justify-between text-white text-xs">
                   <span className="truncate max-w-[70%] font-medium drop-shadow-md text-slate-200">
-                    {event.title}
+                    {localizedEvent.title}
                   </span>
                   <span className="text-[11px] text-white/70 hidden sm:inline drop-shadow">
-                    Click to zoom fullscreen • Swipe on mobile
+                    {t('events.clickToZoom')}
                   </span>
                 </div>
               </div>
@@ -515,7 +520,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                           ? 'w-6 bg-blue-600'
                           : 'w-2 bg-slate-200 hover:bg-slate-300'
                       }`}
-                      aria-label={`Go to slide ${dotIdx + 1}`}
+                      aria-label={`${t('events.jumpToPhoto')} ${dotIdx + 1}`}
                     />
                   ))}
                 </div>
@@ -525,7 +530,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
               <div className="pt-2">
                 <div className="flex items-center justify-between mb-3">
                   <h4 className="text-xs uppercase tracking-wider font-bold text-slate-500 font-['Poppins']">
-                    All Photos ({photos.length}) — Click thumbnail to scroll to sliding gallery
+                    {t('events.allPhotosHint')} ({photos.length})
                   </h4>
                 </div>
 
@@ -545,7 +550,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                             handleSelectPhotoThumbnail(idx);
                           }
                         }}
-                        aria-label={`Select photo ${idx + 1}`}
+                        aria-label={`${t('events.jumpToPhoto')} ${idx + 1}`}
                         className={`group relative aspect-[4/3] rounded-2xl overflow-hidden bg-slate-100 cursor-pointer transition-all duration-300 hover:-translate-y-1 ${
                           isActive
                             ? 'ring-3 ring-blue-600 shadow-lg scale-[1.02]'
@@ -554,7 +559,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                       >
                         <img
                           src={thumbUrl}
-                          alt={`${event.title} - Photo ${idx + 1}`}
+                          alt={`${localizedEvent.title} - ${t('events.photo')} ${idx + 1}`}
                           width="400"
                           height="300"
                           loading="lazy"
@@ -568,15 +573,15 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                         >
                           <div className="flex items-center justify-between w-full">
                             <span className="text-[11px] text-white font-medium drop-shadow">
-                              Photo {idx + 1}
+                              {t('events.photo')} {idx + 1}
                             </span>
                             {isActive ? (
                               <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-600 text-white shadow-xs">
-                                Active
+                                {t('events.active')}
                               </span>
                             ) : (
                               <span className="text-[10px] text-white/80 group-hover:text-sky-300 font-medium">
-                                Slide ↑
+                                {t('events.slideUp')} ↑
                               </span>
                             )}
                           </div>
@@ -592,7 +597,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
           {/* Previous / Next Event Switcher */}
           <div className="pt-6 border-t border-slate-200">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {prevEvent ? (
+              {prevEvent && localizedPrevEvent ? (
                 <button
                   type="button"
                   onClick={() => onSelectEvent(prevEvent)}
@@ -606,7 +611,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                       {t('events.previous')}
                     </span>
                     <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-blue-600 line-clamp-1 font-['Poppins'] transition-colors">
-                      {prevEvent.title}
+                      {localizedPrevEvent.title}
                     </span>
                   </div>
                 </button>
@@ -614,7 +619,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                 <div className="hidden sm:block" />
               )}
 
-              {nextEvent ? (
+              {nextEvent && localizedNextEvent ? (
                 <button
                   type="button"
                   onClick={() => onSelectEvent(nextEvent)}
@@ -625,7 +630,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
                       {t('events.next')}
                     </span>
                     <span className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-blue-600 line-clamp-1 font-['Poppins'] transition-colors">
-                      {nextEvent.title}
+                      {localizedNextEvent.title}
                     </span>
                   </div>
                   <div className="w-8 h-8 rounded-lg bg-white group-hover:bg-blue-600 text-slate-600 group-hover:text-white flex items-center justify-center shrink-0 transition-colors shadow-2xs">
@@ -645,7 +650,7 @@ export const EventDetailModal: React.FC<EventDetailModalProps> = ({
         isOpen={lightboxOpen}
         photos={photos}
         initialIndex={activePhotoIndex}
-        eventTitle={event.title}
+        eventTitle={localizedEvent.title}
         onClose={() => setLightboxOpen(false)}
       />
     </div>

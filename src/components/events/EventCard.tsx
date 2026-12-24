@@ -3,6 +3,8 @@ import { Calendar, MapPin, Image as ImageIcon, Video, ArrowUpRight } from 'lucid
 import { EventItem, EventCategory } from '../../types';
 import { resolveImageUrl, isVideoUrl } from '../../data/events';
 import { registerVideo } from '../../utils/videoManager';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { getLocalizedEvent, getLocalizedEventCategory } from '../../i18n/contentTranslations';
 
 interface EventCardProps {
   event: EventItem;
@@ -50,7 +52,10 @@ const CATEGORY_COLORS: Record<EventCategory, { bg: string; text: string; border:
 };
 
 export const EventCard: React.FC<EventCardProps> = ({ event, onSelectEvent }) => {
+  const { t, language, locale } = useLanguage();
   const [isImgLoaded, setIsImgLoaded] = useState(false);
+  const localizedEvent = getLocalizedEvent(event, language);
+  const localizedCategory = getLocalizedEventCategory(event.category, language);
 
   const colors = CATEGORY_COLORS[event.category] || {
     bg: 'bg-blue-500/10',
@@ -59,11 +64,11 @@ export const EventCard: React.FC<EventCardProps> = ({ event, onSelectEvent }) =>
     dot: 'bg-blue-500',
   };
 
-  // Format date nicely (e.g. Nov 18, 2024)
+  // Format date nicely in the active locale
   const formatDate = (dateString: string) => {
     try {
       const date = new Date(dateString);
-      return date.toLocaleDateString('en-US', {
+      return date.toLocaleDateString(locale, {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
@@ -96,7 +101,7 @@ export const EventCard: React.FC<EventCardProps> = ({ event, onSelectEvent }) =>
       href={`#events/${event.id}`}
       onClick={handleClick}
       className="group relative flex flex-col bg-white rounded-2xl border border-slate-200/80 hover:border-blue-400/50 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-[transform,box-shadow,border-color] duration-300 overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-      aria-label={`View details for ${event.title}`}
+      aria-label={`${t('events.viewDetails')}: ${localizedEvent.title}`}
     >
       {/* Cover Image Container */}
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
@@ -123,7 +128,7 @@ export const EventCard: React.FC<EventCardProps> = ({ event, onSelectEvent }) =>
         ) : (
           <img
             src={thumbnailUrl}
-            alt={event.title}
+            alt={localizedEvent.title}
             width="400"
             height="250"
             loading="lazy"
@@ -145,7 +150,7 @@ export const EventCard: React.FC<EventCardProps> = ({ event, onSelectEvent }) =>
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border shadow-xs ${colors.bg} ${colors.text} ${colors.border} bg-white/95`}
           >
             <span className={`w-1.5 h-1.5 rounded-full ${colors.dot}`} />
-            {event.category}
+            {localizedCategory}
           </span>
 
           {/* Media Count Pill */}
@@ -196,28 +201,28 @@ export const EventCard: React.FC<EventCardProps> = ({ event, onSelectEvent }) =>
               <span className="text-slate-500">•</span>
               <span className="inline-flex items-center gap-1 truncate max-w-[190px] text-slate-300">
                 <MapPin className="w-3.5 h-3.5 text-sky-400/80" />
-                {event.location}
+                {localizedEvent.location}
               </span>
             </div>
 
             {/* Event Title */}
             <h3 className="text-base sm:text-lg font-bold text-white group-hover:text-sky-200 transition-colors line-clamp-2 leading-snug font-['Poppins'] mb-2">
-              {event.title}
+              {localizedEvent.title}
             </h3>
 
             {/* Event Summary */}
             <p className="text-xs sm:text-sm text-slate-200 line-clamp-2 leading-relaxed">
-              {event.summary}
+              {localizedEvent.summary}
             </p>
           </div>
 
           {/* Bottom Micro Footer */}
           <div className="relative z-10 pt-3.5 mt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-sky-300 group-hover:text-white">
             <span className="font-['Poppins'] tracking-wide">
-              {photoCount} Photos · {videoCount} {videoCount === 1 ? 'Video' : 'Videos'}
+              {photoCount} {photoCount === 1 ? t('events.photo') : t('events.photos')} · {videoCount} {videoCount === 1 ? t('events.video') : t('events.videos')}
             </span>
             <span className="inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform ml-auto">
-              View Gallery &amp; Details →
+              {t('events.viewGalleryDetails')} →
             </span>
           </div>
         </div>

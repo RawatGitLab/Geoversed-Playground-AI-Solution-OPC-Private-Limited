@@ -14,7 +14,9 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { ServiceItem, QuoteFormData } from '../types';
-import { CORE_SERVICES, COMPANY_INFO } from '../data/servicesData';
+import { CORE_SERVICES } from '../data/servicesData';
+import { useLanguage } from '../i18n/LanguageContext';
+import { getLocalizedService, getLocalizedServices } from '../i18n/contentTranslations';
 
 const PRIMARY_MAILBOX = 'geoversedmailbox@gmail.com';
 const CC_MAILBOX = 'varunrawatmailbox2507@gmail.com';
@@ -31,6 +33,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
   onClose,
   preselectedService,
 }) => {
+  const { language, locale, t } = useLanguage();
   const hiddenFormRef = useRef<HTMLFormElement>(null);
   const [formData, setFormData] = useState<QuoteFormData>({
     fullName: '',
@@ -44,7 +47,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [dispatchStatus, setDispatchStatus] = useState<{
+  const [, setDispatchStatus] = useState<{
     formsubmit: 'success' | 'pending' | 'failed';
     netlify: 'success' | 'pending' | 'skipped' | 'failed';
     message?: string;
@@ -66,7 +69,11 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
 
   if (!isOpen) return null;
 
+  const localizedServices = getLocalizedServices(CORE_SERVICES, language);
   const selectedServiceObj = CORE_SERVICES.find((s) => s.id === formData.serviceId);
+  const localizedSelectedService = selectedServiceObj
+    ? getLocalizedService(selectedServiceObj, language)
+    : undefined;
   const serviceName = selectedServiceObj
     ? `${selectedServiceObj.id} | ${selectedServiceObj.title}`
     : `Service ${formData.serviceId}`;
@@ -87,7 +94,7 @@ CLIENT NAME: ${formData.fullName}
 ORGANIZATION / DEPT: ${formData.organization || 'Independent / Research'}
 CLIENT EMAIL: ${formData.email}
 PHONE NUMBER: ${formData.phone || 'Not provided'}
-TIMESTAMP: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} (IST)
+TIMESTAMP: ${new Date().toLocaleString(locale, { timeZone: 'Asia/Kolkata' })} (IST)
 
 PROJECT SCOPE & LOCATION DETAILS:
 ${formData.projectScope || 'No additional scope parameters specified.'}
@@ -251,19 +258,19 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
           <button
             onClick={onClose}
             className="absolute top-5 right-5 p-1 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-            aria-label="Close dialog"
+            aria-label={t('quote.closeAria')}
           >
             <X className="w-5 h-5" />
           </button>
           <div className="flex items-center gap-2 text-sky-400 text-xs font-semibold uppercase tracking-wider mb-1">
             <Calculator className="w-4 h-4" />
-            Project Estimation &amp; Proposal
+            {t('quote.eyebrow')}
           </div>
           <h3 className="text-xl font-bold font-['Poppins']">
-            Request a Technical Quote
+            {t('quote.title')}
           </h3>
           <p className="text-slate-300 text-xs mt-1">
-            Share your project parameters to receive a custom proposal from our geoscience engineers.
+            {t('quote.subtitle')}
           </p>
         </div>
 
@@ -286,26 +293,28 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
                   </span>
                 </div>
                 <h4 className="text-lg sm:text-xl font-bold text-[#0F2042] font-['Poppins']">
-                  Quote Request Dispatched
+                  {t('quote.successTitle')}
                 </h4>
                 <p className="text-slate-600 text-xs sm:text-sm max-w-sm mx-auto mt-1">
-                  Thank you, <strong>{formData.fullName}</strong>. Your parameters for{' '}
-                  <span className="text-blue-700 font-semibold">{selectedServiceObj?.title || 'Selected Service'}</span>{' '}
-                  have been transmitted to our technical inbox.
+                  {t('quote.successThankYou')} <strong>{formData.fullName}</strong>. {t('quote.successMiddle')}{' '}
+                  <span className="text-blue-700 font-semibold">
+                    {localizedSelectedService?.title || `${t('serviceModal.servicePrefix')} ${formData.serviceId}`}
+                  </span>{' '}
+                  {t('quote.successEnd')}
                 </p>
               </div>
 
               {/* Instant 1-Click Send Fallbacks (100% Guaranteed) */}
               <div className="bg-sky-50/70 border border-sky-200/80 rounded-xl p-3.5 text-left">
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center justify-between gap-2 mb-2">
                   <span className="text-xs font-bold text-sky-900 flex items-center gap-1.5 font-['Poppins']">
-                    <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                    Instant Direct Transmission (100% Guaranteed)
+                    <Sparkles className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                    {t('quote.instantTitle')}
                   </span>
-                  <span className="text-[10px] text-sky-600 font-medium">Zero Delay</span>
+                  <span className="text-[10px] text-sky-600 font-medium shrink-0">{t('quote.zeroDelay')}</span>
                 </div>
                 <p className="text-[11px] text-sky-800 leading-relaxed mb-3">
-                  To ensure immediate receipt without waiting for third-party email filters, send this pre-filled quote inquiry directly through your personal Gmail or WhatsApp:
+                  {t('quote.instantDesc')}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <a
@@ -315,7 +324,7 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
                     className="inline-flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold px-3 py-2.5 rounded-lg transition-colors shadow-2xs cursor-pointer font-['Poppins']"
                   >
                     <Mail className="w-4 h-4" />
-                    <span>Send via Gmail Web</span>
+                    <span>{t('quote.sendGmailWeb')}</span>
                   </a>
                   <a
                     href={whatsappUrl}
@@ -324,7 +333,7 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
                     className="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2.5 rounded-lg transition-colors shadow-2xs cursor-pointer font-['Poppins']"
                   >
                     <MessageCircle className="w-4 h-4" />
-                    <span>Send via WhatsApp</span>
+                    <span>{t('quote.sendWhatsapp')}</span>
                   </a>
                 </div>
               </div>
@@ -334,17 +343,17 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
                 <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <div className="text-[11px] text-amber-900 leading-relaxed space-y-1.5 w-full">
                   <strong className="font-semibold block text-amber-950">
-                    Why might you not see incoming emails yet?
+                    {t('quote.whyNotTitle')}
                   </strong>
                   <ul className="list-disc pl-4 space-y-1 text-amber-900">
                     <li>
-                      <strong>Check Spam / Junk / Promotions Folder:</strong> Search your Gmail for <code>FormSubmit</code> or <code>GEOVERSED</code>.
+                      <strong>{t('quote.whyNot1Title')}</strong> {t('quote.whyNot1Body')}
                     </li>
                     <li>
-                      <strong>One-Time Form Activation:</strong> On the very first submission to a mailbox, FormSubmit sends an email with the subject <em>"Confirm your email to start receiving form submissions"</em>. You must click <strong>"Activate Form"</strong> once.
+                      <strong>{t('quote.whyNot2Title')}</strong> {t('quote.whyNot2Body')}
                     </li>
                     <li>
-                      <strong>Netlify Dashboard:</strong> If deployed on Netlify, all submissions are permanently recorded in your site dashboard under <strong>Forms &gt; technical-quote-request</strong>.
+                      <strong>{t('quote.whyNot3Title')}</strong> {t('quote.whyNot3Body')}
                     </li>
                   </ul>
                   <div className="pt-1">
@@ -355,7 +364,7 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
                       className="inline-flex items-center gap-1.5 text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg transition-colors shadow-2xs cursor-pointer break-all text-left"
                     >
                       <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                      <span>Trigger FormSubmit Activation to {CC_MAILBOX}</span>
+                      <span>{t('quote.triggerActivation')} {CC_MAILBOX}</span>
                     </a>
                   </div>
                 </div>
@@ -364,35 +373,35 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
               {/* Summary card */}
               <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 text-left text-xs space-y-2">
                 <div className="flex flex-wrap justify-between items-center gap-1 text-slate-500 pb-2 border-b border-slate-200">
-                  <span className="font-semibold uppercase tracking-wider text-[10px]">Inquiry Parameters</span>
+                  <span className="font-semibold uppercase tracking-wider text-[10px]">{t('quote.inquiryParams')}</span>
                   <span className="text-emerald-700 font-medium flex items-center gap-1 text-[11px] break-all">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                    Routing to {PRIMARY_MAILBOX}
+                    {t('quote.routingTo')} {PRIMARY_MAILBOX}
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-700">
                   <div>
-                    <span className="text-slate-400 block text-[10px]">Client / Contact</span>
+                    <span className="text-slate-400 block text-[10px]">{t('quote.clientContact')}</span>
                     <span className="font-medium text-slate-800 truncate block">
                       {formData.fullName} ({formData.email})
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px]">Organization</span>
+                    <span className="text-slate-400 block text-[10px]">{t('quote.org')}</span>
                     <span className="font-medium text-slate-800 truncate block">
-                      {formData.organization || 'Independent / Research'}
+                      {formData.organization || t('quote.independent')}
                     </span>
                   </div>
                 </div>
                 {formData.phone && (
                   <div>
-                    <span className="text-slate-400 block text-[10px]">Phone</span>
+                    <span className="text-slate-400 block text-[10px]">{t('quote.phone')}</span>
                     <span className="font-medium text-slate-800">{formData.phone}</span>
                   </div>
                 )}
                 {formData.projectScope && (
                   <div className="pt-1">
-                    <span className="text-slate-400 block text-[10px]">Project Scope</span>
+                    <span className="text-slate-400 block text-[10px]">{t('quote.scope')}</span>
                     <p className="text-slate-700 line-clamp-2 italic bg-white p-2 rounded border border-slate-100 mt-0.5">
                       "{formData.projectScope}"
                     </p>
@@ -407,7 +416,7 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
                   className="inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-3.5 py-2 rounded-full transition-colors border border-slate-300/80 cursor-pointer"
                 >
                   <ExternalLink className="w-3.5 h-3.5 text-blue-600" />
-                  <span>Open in Mail App</span>
+                  <span>{t('quote.openMailApp')}</span>
                 </a>
                 <button
                   type="button"
@@ -417,12 +426,12 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
                   {copied ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-emerald-600" />
-                      <span className="text-emerald-700">Copied!</span>
+                      <span className="text-emerald-700">{t('quote.copied')}</span>
                     </>
                   ) : (
                     <>
                       <Copy className="w-3.5 h-3.5 text-slate-500" />
-                      <span>Copy Details</span>
+                      <span>{t('quote.copyDetails')}</span>
                     </>
                   )}
                 </button>
@@ -431,7 +440,7 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
                   onClick={onClose}
                   className="bg-[#0F2042] hover:bg-[#162c5c] text-white text-xs font-semibold px-5 py-2 rounded-full transition-all cursor-pointer shadow-xs"
                 >
-                  Done
+                  {t('quote.done')}
                 </button>
               </div>
             </div>
@@ -439,7 +448,7 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                  Selected Service
+                  {t('quote.selectedService')}
                 </label>
                 <select
                   value={formData.serviceId}
@@ -449,7 +458,7 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
                   className="w-full text-sm border border-slate-200 rounded-lg p-2.5 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 text-[#0F2042] font-medium transition-colors"
                   required
                 >
-                  {CORE_SERVICES.map((s) => (
+                  {localizedServices.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.id} | {s.title}
                     </option>
@@ -460,7 +469,7 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                    Your Name *
+                    {t('quote.yourName')}
                   </label>
                   <input
                     type="text"
@@ -469,13 +478,13 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
                     onChange={(e) =>
                       setFormData({ ...formData, fullName: e.target.value })
                     }
-                    placeholder="Dr. / Er. / Mr. / Ms."
+                    placeholder={t('quote.namePlaceholder')}
                     className="w-full text-sm border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                    Organization / Dept
+                    {t('quote.org')}
                   </label>
                   <input
                     type="text"
@@ -483,7 +492,7 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
                     onChange={(e) =>
                       setFormData({ ...formData, organization: e.target.value })
                     }
-                    placeholder="University, Gov or Firm"
+                    placeholder={t('quote.orgPlaceholder')}
                     className="w-full text-sm border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
                   />
                 </div>
@@ -492,7 +501,7 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                    Email Address *
+                    {t('quote.email')}
                   </label>
                   <input
                     type="email"
@@ -501,13 +510,13 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
                     onChange={(e) =>
                       setFormData({ ...formData, email: e.target.value })
                     }
-                    placeholder="name@organization.com"
+                    placeholder={t('quote.emailPlaceholder')}
                     className="w-full text-sm border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                    Phone Number
+                    {t('quote.phone')}
                   </label>
                   <input
                     type="tel"
@@ -515,7 +524,7 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
                     onChange={(e) =>
                       setFormData({ ...formData, phone: e.target.value })
                     }
-                    placeholder="e.g. +91 9876543210"
+                    placeholder={t('quote.phonePlaceholder')}
                     className="w-full text-sm border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
                   />
                 </div>
@@ -523,7 +532,7 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                  Project Scope & Location Details
+                  {t('quote.scope')}
                 </label>
                 <textarea
                   rows={3}
@@ -531,7 +540,7 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
                   onChange={(e) =>
                     setFormData({ ...formData, projectScope: e.target.value })
                   }
-                  placeholder="Outline study area (e.g. Almora district, watershed boundary, municipal limits, timeline, or key deliverables)..."
+                  placeholder={t('quote.scopePlaceholder')}
                   className="w-full text-sm border border-slate-200 rounded-lg p-2.5 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
                 />
               </div>
@@ -539,16 +548,16 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
               <div className="pt-2">
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
                   <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 w-full sm:w-auto">
-                    <span className="font-medium text-slate-700">Direct Options:</span>
+                    <span className="font-medium text-slate-700">{t('quote.directOptions')}</span>
                     <a
                       href={gmailComposeUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-red-600 hover:text-red-700 font-semibold hover:underline"
-                      title="Open in Gmail Web with all details pre-filled"
+                      title={t('quote.sendGmailWeb')}
                     >
                       <Mail className="w-3 h-3" />
-                      <span>Gmail Web</span>
+                      <span>{t('quote.gmailWeb')}</span>
                     </a>
                     <span className="text-slate-300">•</span>
                     <a
@@ -556,10 +565,10 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-emerald-600 hover:text-emerald-700 font-semibold hover:underline"
-                      title="Send directly to WhatsApp"
+                      title={t('quote.sendWhatsapp')}
                     >
                       <MessageCircle className="w-3 h-3" />
-                      <span>WhatsApp</span>
+                      <span>{t('quote.whatsapp')}</span>
                     </a>
                   </div>
                   <div className="flex items-center justify-end gap-3 w-full sm:w-auto">
@@ -568,7 +577,7 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
                       onClick={onClose}
                       className="px-4 py-2 text-sm text-slate-600 hover:text-slate-800 transition-colors cursor-pointer"
                     >
-                      Cancel
+                      {t('quote.cancel')}
                     </button>
                     <button
                       type="submit"
@@ -578,11 +587,11 @@ Website: https://geoversed-playground-ai-solution-opc.netlify.app/`;
                       {loading ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>Dispatching...</span>
+                          <span>{t('quote.dispatching')}</span>
                         </>
                       ) : (
                         <>
-                          <span>Submit Online</span>
+                          <span>{t('quote.submitOnline')}</span>
                           <Send className="w-3.5 h-3.5" />
                         </>
                       )}

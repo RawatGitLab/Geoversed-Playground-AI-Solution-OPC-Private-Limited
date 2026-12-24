@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { X, ShieldCheck, Printer, ArrowUp, Mail, Phone, MapPin, Building, Lock } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
+import { PRIVACY_POLICY_TRANSLATIONS } from '../i18n/legalTranslations';
 
 interface PrivacyPolicyModalProps {
   isOpen: boolean;
@@ -10,7 +12,9 @@ export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({
   isOpen,
   onClose,
 }) => {
+  const { language, t } = useLanguage();
   const contentRef = useRef<HTMLDivElement>(null);
+  const localizedDoc = language === 'en' ? null : PRIVACY_POLICY_TRANSLATIONS[language];
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -68,10 +72,10 @@ export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({
             <div>
               <div className="flex items-center gap-2 text-[#B3864B] text-[11px] font-semibold uppercase tracking-wider">
                 <Lock className="w-3 h-3" />
-                Statutory Data Protection & Compliance
+                {t('privacy.eyebrow')}
               </div>
               <h2 id="privacy-policy-title" className="text-xl sm:text-2xl font-bold font-['Poppins']">
-                Privacy Policy
+                {t('privacy.title')}
               </h2>
             </div>
           </div>
@@ -81,16 +85,16 @@ export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({
               onClick={handlePrint}
               type="button"
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white text-xs font-medium transition-colors cursor-pointer"
-              title="Print document"
+              title={t('legal.printDocument')}
             >
               <Printer className="w-3.5 h-3.5 text-[#B3864B]" />
-              <span>Print</span>
+              <span>{t('legal.print')}</span>
             </button>
             <button
               onClick={onClose}
               type="button"
               className="p-2 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-              aria-label="Close dialog"
+              aria-label={t('legal.closeAria')}
             >
               <X className="w-5 h-5" />
             </button>
@@ -100,24 +104,76 @@ export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({
         {/* Sub-header meta bar */}
         <div className="bg-slate-50 border-b border-slate-200 px-6 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600 shrink-0">
           <div>
-            <span className="font-semibold text-slate-800">GEOVERSED PLAYGROUND AI SOLUTION (OPC) PRIVATE LIMITED</span>
+            <span className="font-semibold text-slate-800">{t('company.name')}</span>
             <span className="mx-2 text-slate-300">|</span>
-            <span>Last Updated: <strong className="text-slate-700">September 26, 2026</strong></span>
+            <strong className="text-slate-700">{localizedDoc ? localizedDoc.lastUpdated : t('legal.lastUpdated')}</strong>
           </div>
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium text-[11px]">
-              DPDP Act 2023 Compliant
+              {t('privacy.badge')}
             </span>
           </div>
         </div>
 
         {/* Modal Scrollable Body */}
         <div ref={contentRef} className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-8 text-slate-700 text-sm leading-relaxed scroll-smooth">
-          
+          {localizedDoc ? (
+            <>
+              <div className="bg-slate-50/80 rounded-xl p-4 border border-slate-200 text-xs">
+                <div className="font-semibold text-slate-800 uppercase tracking-wider text-[11px] mb-2 font-['Poppins']">
+                  {t('legal.toc')}
+                </div>
+                <div className="flex flex-wrap gap-2 text-slate-600">
+                  {localizedDoc.sections.map((sec) => (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      onClick={() => scrollToSection(`priv-${sec.id}`)}
+                      className="px-2.5 py-1 rounded bg-white hover:bg-slate-100 hover:text-[#0F2042] text-slate-700 border border-slate-200 transition-colors cursor-pointer text-[11px]"
+                    >
+                      {sec.heading}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 text-sm leading-relaxed">
+                {localizedDoc.intro}
+              </div>
+
+              {localizedDoc.sections.map((sec) => (
+                <section key={sec.id} id={`priv-${sec.id}`} className="space-y-3 pt-2">
+                  <h3 className="text-lg font-bold text-[#0F2042] font-['Poppins'] pb-1 border-b border-slate-200">
+                    {sec.heading}
+                  </h3>
+                  {sec.paragraphs.map((p, pIdx) => (
+                    <p key={pIdx} className="text-slate-700 text-sm leading-relaxed">
+                      {p}
+                    </p>
+                  ))}
+                  {sec.bullets && sec.bullets.length > 0 && (
+                    <ul className="list-disc pl-5 space-y-1.5 text-slate-700 text-sm">
+                      {sec.bullets.map((b, bIdx) => (
+                        <li key={bIdx}>{b}</li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              ))}
+
+              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-600">
+                {localizedDoc.footerNote}
+              </div>
+              <div className="pt-2 text-center text-xs text-slate-400">
+                &copy; 2026 {t('company.name')}. {t('footer.rights')}
+              </div>
+            </>
+          ) : (
+          <>
           {/* Quick Nav Anchors */}
           <div className="bg-slate-50/80 rounded-xl p-4 border border-slate-200 text-xs">
             <div className="font-semibold text-slate-800 uppercase tracking-wider text-[11px] mb-2 font-['Poppins']">
-              Table of Contents
+              {t('legal.toc')}
             </div>
             <div className="flex flex-wrap gap-2 text-slate-600">
               {[
@@ -587,6 +643,8 @@ export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({
             </div>
           </section>
 
+          </>
+          )}
         </div>
 
         {/* Modal Footer Controls */}
@@ -597,7 +655,7 @@ export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({
             className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
           >
             <ArrowUp className="w-3.5 h-3.5" />
-            <span>Top of Document</span>
+            <span>{t('legal.topOfDoc')}</span>
           </button>
           <div className="flex items-center gap-3">
             <button
@@ -605,7 +663,7 @@ export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({
               onClick={onClose}
               className="bg-[#0F2042] hover:bg-[#162c5c] text-white text-xs font-semibold px-6 py-2.5 rounded-full transition-all cursor-pointer shadow-sm"
             >
-              Close Policy
+              {t('legal.closePolicy')}
             </button>
           </div>
         </div>

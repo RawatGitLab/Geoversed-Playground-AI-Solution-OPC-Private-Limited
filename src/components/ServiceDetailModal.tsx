@@ -52,6 +52,8 @@ import {
   Award,
 } from 'lucide-react';
 import { ServiceItem } from '../types';
+import { useLanguage } from '../i18n/LanguageContext';
+import { getLocalizedService, getLocalizedServiceDetail } from '../i18n/contentTranslations';
 import service1Banner from '../assets/images/service_1_banner_1789822361499.webp';
 import service2Banner from '../assets/images/service_2_banner_1789920757626.webp';
 import service3Banner from '../assets/images/service_3_banner_1789921059747.webp';
@@ -65,6 +67,21 @@ import service10Banner from '../assets/images/service_10_banner_1790053408029.we
 import service11Banner from '../assets/images/service_11_banner_1790053697808.webp';
 import service12Banner from '../assets/images/service_12_banner_1790054191491.webp';
 
+const SERVICE_BANNERS: Record<string, string> = {
+  '01': service1Banner,
+  '02': service2Banner,
+  '03': service3Banner,
+  '04': service4Banner,
+  '05': service5Banner,
+  '06': service6Banner,
+  '07': service7Banner,
+  '08': service8Banner,
+  '09': service9Banner,
+  '10': service10Banner,
+  '11': service11Banner,
+  '12': service12Banner,
+};
+
 interface ServiceDetailModalProps {
   service: ServiceItem | null;
   onClose: () => void;
@@ -76,7 +93,12 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
   onClose,
   onRequestQuote,
 }) => {
+  const { language, t } = useLanguage();
   if (!service) return null;
+
+  const localizedService = getLocalizedService(service, language);
+  const localizedDetail = getLocalizedServiceDetail(service.id, language);
+  const bannerSrc = SERVICE_BANNERS[service.id];
 
   // Technical specifications for services 02 through 12 (updated 1-12 sequence)
   const serviceDetailsMap: Record<string, { deliverables: string[]; methodology: string; keyFocus: string }> = {
@@ -174,88 +196,97 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
             id="service-detail-modal-close-btn"
             onClick={onClose}
             className="absolute top-4 right-4 sm:top-5 sm:right-5 p-1.5 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-            aria-label="Close modal"
+            aria-label={t('serviceModal.closeAria')}
           >
             <X className="w-5 h-5" />
           </button>
           <div className="inline-flex items-center gap-2 bg-[#B3864B] text-white font-bold text-xs tracking-wider px-2.5 py-1 rounded-[4px] mb-2.5 sm:mb-3">
-            SERVICE {service.id}
+            {t('serviceModal.servicePrefix')} {service.id}
           </div>
           <h3 className="text-lg sm:text-2xl font-bold font-['Poppins'] pr-8 leading-snug">
-            {service.title}
+            {localizedService.title}
           </h3>
           <p className="text-slate-300 text-xs sm:text-sm mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span>{service.category}</span>
-            {isService01 && (
+            <span>{localizedService.category}</span>
+            {language !== 'en' && localizedDetail?.subtitle ? (
               <>
                 <span className="text-slate-500">•</span>
-                <span className="text-[#B3864B] font-medium">Custom GIS Platforms &amp; Web-GIS Portals</span>
+                <span className="text-[#B3864B] font-medium">{localizedDetail.subtitle}</span>
               </>
-            )}
-            {isService02 && (
+            ) : (
               <>
-                <span className="text-slate-500">•</span>
-                <span className="text-[#B3864B] font-medium">Mapping | Spatial Analysis | Research • Learning</span>
-              </>
-            )}
-            {isService03 && (
-              <>
-                <span className="text-slate-500">•</span>
-                <span className="text-[#B3864B] font-medium">g-Governance Dashboard • Real-time Monitoring &amp; Decision Support</span>
-              </>
-            )}
-            {isService04 && (
-              <>
-                <span className="text-slate-500">•</span>
-                <span className="text-[#B3864B] font-medium">GIS Mapping • Spatial Analysis • Sustainable Planning • Community Development</span>
-              </>
-            )}
-            {isService05 && (
-              <>
-                <span className="text-slate-500">•</span>
-                <span className="text-[#B3864B] font-medium">Reviving Himalayan Springs • Mapping Watersheds • Conserving Naulas &amp; Dharas</span>
-              </>
-            )}
-            {isService06 && (
-              <>
-                <span className="text-slate-500">•</span>
-                <span className="text-[#B3864B] font-medium">Ecological Mapping • Impact Prediction • Mitigation Planning • Compliance</span>
-              </>
-            )}
-            {isService07 && (
-              <>
-                <span className="text-slate-500">•</span>
-                <span className="text-[#B3864B] font-medium">Field Research &amp; Climate Monitoring • GIS Mapping &amp; Satellite Analysis</span>
-              </>
-            )}
-            {isService08 && (
-              <>
-                <span className="text-slate-500">•</span>
-                <span className="text-[#B3864B] font-medium">Himalayan Hill Towns • Sustainable Planning &amp; Carrying Capacity Analysis</span>
-              </>
-            )}
-            {isService09 && (
-              <>
-                <span className="text-slate-500">•</span>
-                <span className="text-[#B3864B] font-medium">Resource Atlas for Uttarakhand • Thematic Natural &amp; Human Resource Mapping</span>
-              </>
-            )}
-            {isService10 && (
-              <>
-                <span className="text-slate-500">•</span>
-                <span className="text-[#B3864B] font-medium">Real-Time Geospatial Intelligence • Neural Networks &amp; Computer Vision</span>
-              </>
-            )}
-            {isService11 && (
-              <>
-                <span className="text-slate-500">•</span>
-                <span className="text-[#B3864B] font-medium">Preparedness &amp; Training • Hazard Mapping • Carrying Capacity &amp; Sustainability</span>
-              </>
-            )}
-            {isService12 && (
-              <>
-                <span className="text-slate-500">•</span>
-                <span className="text-[#B3864B] font-medium">NEP 2020 Syllabus • Practical Modules • Online Guidance • Plagiarism Check • Publication Support</span>
+                {isService01 && (
+                  <>
+                    <span className="text-slate-500">•</span>
+                    <span className="text-[#B3864B] font-medium">Custom GIS Platforms &amp; Web-GIS Portals</span>
+                  </>
+                )}
+                {isService02 && (
+                  <>
+                    <span className="text-slate-500">•</span>
+                    <span className="text-[#B3864B] font-medium">Mapping | Spatial Analysis | Research • Learning</span>
+                  </>
+                )}
+                {isService03 && (
+                  <>
+                    <span className="text-slate-500">•</span>
+                    <span className="text-[#B3864B] font-medium">g-Governance Dashboard • Real-time Monitoring &amp; Decision Support</span>
+                  </>
+                )}
+                {isService04 && (
+                  <>
+                    <span className="text-slate-500">•</span>
+                    <span className="text-[#B3864B] font-medium">GIS Mapping • Spatial Analysis • Sustainable Planning • Community Development</span>
+                  </>
+                )}
+                {isService05 && (
+                  <>
+                    <span className="text-slate-500">•</span>
+                    <span className="text-[#B3864B] font-medium">Reviving Himalayan Springs • Mapping Watersheds • Conserving Naulas &amp; Dharas</span>
+                  </>
+                )}
+                {isService06 && (
+                  <>
+                    <span className="text-slate-500">•</span>
+                    <span className="text-[#B3864B] font-medium">Ecological Mapping • Impact Prediction • Mitigation Planning • Compliance</span>
+                  </>
+                )}
+                {isService07 && (
+                  <>
+                    <span className="text-slate-500">•</span>
+                    <span className="text-[#B3864B] font-medium">Field Research &amp; Climate Monitoring • GIS Mapping &amp; Satellite Analysis</span>
+                  </>
+                )}
+                {isService08 && (
+                  <>
+                    <span className="text-slate-500">•</span>
+                    <span className="text-[#B3864B] font-medium">Himalayan Hill Towns • Sustainable Planning &amp; Carrying Capacity Analysis</span>
+                  </>
+                )}
+                {isService09 && (
+                  <>
+                    <span className="text-slate-500">•</span>
+                    <span className="text-[#B3864B] font-medium">Resource Atlas for Uttarakhand • Thematic Natural &amp; Human Resource Mapping</span>
+                  </>
+                )}
+                {isService10 && (
+                  <>
+                    <span className="text-slate-500">•</span>
+                    <span className="text-[#B3864B] font-medium">Real-Time Geospatial Intelligence • Neural Networks &amp; Computer Vision</span>
+                  </>
+                )}
+                {isService11 && (
+                  <>
+                    <span className="text-slate-500">•</span>
+                    <span className="text-[#B3864B] font-medium">Preparedness &amp; Training • Hazard Mapping • Carrying Capacity &amp; Sustainability</span>
+                  </>
+                )}
+                {isService12 && (
+                  <>
+                    <span className="text-slate-500">•</span>
+                    <span className="text-[#B3864B] font-medium">NEP 2020 Syllabus • Practical Modules • Online Guidance • Plagiarism Check • Publication Support</span>
+                  </>
+                )}
               </>
             )}
           </p>
@@ -263,8 +294,80 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
 
         {/* Scrollable Modal Body */}
         <div className="p-4 sm:p-6 overflow-y-auto space-y-5 sm:space-y-6 text-sm text-slate-700">
-          {/* SERVICE 01 DETAILED SPECIALIZED VIEW */}
-          {isService01 ? (
+          {language !== 'en' && localizedDetail ? (
+            <div className="space-y-6">
+              {bannerSrc && (
+                <div className="rounded-xl overflow-hidden border border-slate-200/90 shadow-sm bg-[#041326]">
+                  <img
+                    src={bannerSrc}
+                    loading="lazy"
+                    decoding="async"
+                    alt={localizedService.title}
+                    className="w-full h-auto block"
+                    referrerPolicy="no-referrer"
+                  />
+                </div>
+              )}
+
+              <div className="bg-[#F8F9FA] rounded-xl p-5 border border-slate-200/80">
+                <h4 className="font-bold text-xs uppercase tracking-wider text-[#0F2042] mb-2 font-['Poppins'] flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#B3864B]" />
+                  {t('serviceModal.overview')}
+                </h4>
+                <p className="text-slate-700 text-sm leading-relaxed">
+                  {localizedService.description}
+                </p>
+              </div>
+
+              <div className="bg-amber-50/60 rounded-xl p-5 border border-amber-200/70">
+                <h4 className="font-bold text-xs uppercase tracking-wider text-[#0F2042] mb-2 font-['Poppins'] flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-[#B3864B]" />
+                  {t('serviceModal.regionalFocus')}
+                </h4>
+                <p className="text-slate-700 text-sm leading-relaxed">
+                  {localizedDetail.keyFocus}
+                </p>
+              </div>
+
+              <div className="bg-white rounded-xl p-5 border border-slate-200/80">
+                <h4 className="font-bold text-xs uppercase tracking-wider text-blue-700 mb-2 font-['Poppins'] flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-blue-600" />
+                  {t('serviceModal.methodology')}
+                </h4>
+                <p className="text-slate-700 text-sm leading-relaxed">
+                  {localizedDetail.methodology}
+                </p>
+              </div>
+
+              <div>
+                <h4 className="font-bold text-xs uppercase tracking-wider text-blue-700 mb-3 font-['Poppins'] flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-blue-600" />
+                  {t('serviceModal.standardDeliverables')}
+                </h4>
+                <ul className="space-y-2.5">
+                  {localizedDetail.deliverables.map((item, idx) => (
+                    <li
+                      key={idx}
+                      className="flex items-start gap-2.5 bg-slate-50 border border-slate-200/70 rounded-xl p-3 text-sm text-slate-800"
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="bg-[#0F2042] text-white rounded-xl p-5 border border-[#162c5c]">
+                <h4 className="font-bold text-xs uppercase tracking-wider text-[#B3864B] mb-2 font-['Poppins'] flex items-center gap-2">
+                  <Award className="w-4 h-4 text-[#B3864B]" />
+                  {t('serviceModal.whyGeoversed')}
+                </h4>
+                <p className="text-slate-200 text-sm leading-relaxed">
+                  {localizedDetail.whyHighlight}
+                </p>
+              </div>
+            </div>
+          ) : isService01 ? (
             <div className="space-y-6">
               {/* Service 01 Banner */}
               <div
@@ -3027,7 +3130,7 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
             onClick={onClose}
             className="text-xs font-medium text-slate-500 hover:text-slate-800 px-4 py-2 cursor-pointer"
           >
-            Close
+            {t('serviceModal.close')}
           </button>
           <button
             id="service-detail-modal-quote-btn"
@@ -3037,7 +3140,7 @@ export const ServiceDetailModal: React.FC<ServiceDetailModalProps> = ({
             }}
             className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-full transition-all duration-300 shadow-md shadow-blue-500/20 cursor-pointer font-['Poppins']"
           >
-            <span>Request Quote For This Service</span>
+            <span>{t('serviceModal.requestQuoteBtn')}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
