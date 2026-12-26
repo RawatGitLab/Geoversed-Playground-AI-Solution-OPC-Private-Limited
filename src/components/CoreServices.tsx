@@ -10,12 +10,12 @@ import service2Banner from '../assets/images/service_2_banner_1789920757626.webp
 import service3Banner from '../assets/images/service_3_banner_1789921059747.webp';
 import service4Banner from '../assets/images/service_4_banner_1789921283127.webp';
 import service5Banner from '../assets/images/service_5_banner_1789921414372.webp';
-import service6Banner from '../assets/images/service_6_banner_1789921648768.webp';
-import service7Banner from '../assets/images/service_7_banner_1789921828579.webp';
-import service8Banner from '../assets/images/service_8_banner_1790052418156.webp';
+import service6Banner from '../assets/images/service_6_clean_1798175215339.jpg';
+import service7Banner from '../assets/images/service_7_clean_1798175217129.jpg';
+import service8Banner from '../assets/images/service_8_clean_1798175220077.jpg';
 import service9Banner from '../assets/images/service_9_banner_1790053167291.webp';
-import service10Banner from '../assets/images/service_10_banner_1790053408029.webp';
-import service11Banner from '../assets/images/service_11_banner_1790053697808.webp';
+import service10Banner from '../assets/images/service_10_clean_1798175217994.jpg';
+import service11Banner from '../assets/images/service_11_clean_1798175219758.jpg';
 import service12Banner from '../assets/images/service_12_banner_1790054191491.webp';
 
 interface CoreServicesProps {

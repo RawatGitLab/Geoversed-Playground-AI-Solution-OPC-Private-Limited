@@ -262,7 +262,11 @@ export function ScrollGlobe({
               "relative min-h-screen flex flex-col px-5 sm:px-8 md:px-12 lg:px-16 z-20 scroll-mt-16",
               index === 0
                 ? "justify-start pt-20 sm:pt-20 lg:pt-20 pb-12 sm:pb-16"
-                : "justify-center py-20 sm:py-24 lg:py-28",
+                : section.id === "services"
+                  ? "justify-center pt-20 sm:pt-24 lg:pt-28 pb-10 sm:pb-12"
+                  : section.id === "events"
+                    ? "justify-center pt-12 sm:pt-14 pb-20 sm:pb-24 lg:pb-28"
+                    : "justify-center py-20 sm:py-24 lg:py-28",
               "w-full max-w-full",
               section.align === "center" && "items-center text-center",
               section.align === "right" && "items-end text-right",

@@ -90,6 +90,21 @@ export type ExtraTranslationKey =
   | 'events.nextPhoto'
   | 'events.openOriginal'
   | 'events.jumpToPhoto'
+  // LinkedIn updates section
+  | 'linkedin.heading'
+  | 'linkedin.prev'
+  | 'linkedin.next'
+  | 'linkedin.follow'
+  | 'linkedin.cardDesc'
+  | 'linkedin.more'
+  | 'linkedin.less'
+  | 'linkedin.edited'
+  | 'linkedin.pages'
+  | 'linkedin.comments'
+  | 'linkedin.like'
+  | 'linkedin.comment'
+  | 'linkedin.share'
+  | 'linkedin.viewPost'
   // Projects extras
   | 'projects.filterAll'
   | 'projects.filterInfra'
@@ -387,6 +402,20 @@ export const EXTRA_TRANSLATIONS: Record<'en' | 'hi' | 'te' | 'mr' | 'bn', Record
     'events.nextPhoto': 'Next photo',
     'events.openOriginal': 'Open original high-res image',
     'events.jumpToPhoto': 'Jump to photo',
+    'linkedin.heading': 'Connect with us on LinkedIn to stay updated',
+    'linkedin.prev': 'Previous LinkedIn posts',
+    'linkedin.next': 'Next LinkedIn posts',
+    'linkedin.follow': 'Follow on LinkedIn',
+    'linkedin.cardDesc': 'Follow our official LinkedIn page for company updates, fieldwork highlights, geospatial research, and training announcements.',
+    'linkedin.more': '...more',
+    'linkedin.less': 'less',
+    'linkedin.edited': 'Edited',
+    'linkedin.pages': 'pages',
+    'linkedin.comments': 'Comments',
+    'linkedin.like': 'Like',
+    'linkedin.comment': 'Comment',
+    'linkedin.share': 'Share',
+    'linkedin.viewPost': 'View on LinkedIn',
     'projects.filterAll': 'All',
     'projects.filterInfra': 'Infrastructure',
     'projects.filterHydro': 'Hydrology',
@@ -672,6 +701,20 @@ export const EXTRA_TRANSLATIONS: Record<'en' | 'hi' | 'te' | 'mr' | 'bn', Record
     'events.nextPhoto': 'अगली फ़ोटो',
     'events.openOriginal': 'मूल उच्च-रिज़ॉल्यूशन छवि खोलें',
     'events.jumpToPhoto': 'फ़ोटो पर जाएँ',
+    'linkedin.heading': 'अपडेट रहने के लिए लिंक्डइन पर हमसे जुड़ें',
+    'linkedin.prev': 'पिछली लिंक्डइन पोस्ट',
+    'linkedin.next': 'अगली लिंक्डइन पोस्ट',
+    'linkedin.follow': 'लिंक्डइन पर फ़ॉलो करें',
+    'linkedin.cardDesc': 'कंपनी के अपडेट, फ़ील्डवर्क झलकियों, भू-स्थानिक अनुसंधान और प्रशिक्षण घोषणाओं के लिए हमारे आधिकारिक लिंक्डइन पेज को फ़ॉलो करें।',
+    'linkedin.more': '...और पढ़ें',
+    'linkedin.less': 'कम दिखाएँ',
+    'linkedin.edited': 'संपादित',
+    'linkedin.pages': 'पृष्ठ',
+    'linkedin.comments': 'टिप्पणियाँ',
+    'linkedin.like': 'पसंद',
+    'linkedin.comment': 'टिप्पणी',
+    'linkedin.share': 'साझा करें',
+    'linkedin.viewPost': 'लिंक्डइन पर देखें',
     'projects.filterAll': 'सभी',
     'projects.filterInfra': 'बुनियादी ढाँचा',
     'projects.filterHydro': 'जल विज्ञान',
@@ -957,6 +1000,20 @@ export const EXTRA_TRANSLATIONS: Record<'en' | 'hi' | 'te' | 'mr' | 'bn', Record
     'events.nextPhoto': 'తదుపరి ఫోటో',
     'events.openOriginal': 'అసలు అధిక రిజల్యూషన్ చిత్రాన్ని తెరవండి',
     'events.jumpToPhoto': 'ఫోటోకు వెళ్లండి',
+    'linkedin.heading': 'తాజా అప్‌డేట్ల కోసం లింక్డ్‌ఇన్‌లో మాతో కనెక్ట్ అవ్వండి',
+    'linkedin.prev': 'మునుపటి లింక్డ్‌ఇన్ పోస్టులు',
+    'linkedin.next': 'తదుపరి లింక్డ్‌ఇన్ పోస్టులు',
+    'linkedin.follow': 'లింక్డ్‌ఇన్‌లో ఫాలో అవ్వండి',
+    'linkedin.cardDesc': 'కంపెనీ అప్‌డేట్లు, ఫీల్డ్‌వర్క్ విశేషాలు, భూ-స్థానిక పరిశోధనలు మరియు శిక్షణ ప్రకటనల కోసం మా అధికారిక లింక్డ్‌ఇన్ పేజీని ఫాలో అవ్వండి.',
+    'linkedin.more': '...మరిన్ని',
+    'linkedin.less': 'తక్కువ చూపించు',
+    'linkedin.edited': 'సవరించబడింది',
+    'linkedin.pages': 'పేజీలు',
+    'linkedin.comments': 'వ్యాఖ్యలు',
+    'linkedin.like': 'లైక్',
+    'linkedin.comment': 'వ్యాఖ్య',
+    'linkedin.share': 'షేర్',
+    'linkedin.viewPost': 'లింక్డ్‌ఇన్‌లో చూడండి',
     'projects.filterAll': 'అన్నీ',
     'projects.filterInfra': 'మౌలిక సదుపాయాలు',
     'projects.filterHydro': 'జల విజ్ఞానం',
@@ -1242,6 +1299,20 @@ export const EXTRA_TRANSLATIONS: Record<'en' | 'hi' | 'te' | 'mr' | 'bn', Record
     'events.nextPhoto': 'पुढील फोटो',
     'events.openOriginal': 'मूळ उच्च-रिझोल्यूशन छायाचित्र उघडा',
     'events.jumpToPhoto': 'फोटोवर जा',
+    'linkedin.heading': 'अद्ययावत राहण्यासाठी लिंक्डइनवर आमच्याशी जोडा',
+    'linkedin.prev': 'मागील लिंक्डइन पोस्ट',
+    'linkedin.next': 'पुढील लिंक्डइन पोस्ट',
+    'linkedin.follow': 'लिंक्डइनवर फॉलो करा',
+    'linkedin.cardDesc': 'कंपनीचे अपडेट्स, फील्डवर्कची माहिती, भू-स्थानिक संशोधन आणि प्रशिक्षण घोषणांसाठी आमच्या अधिकृत लिंक्डइन पेजला फॉलो करा.',
+    'linkedin.more': '...अधिक वाचा',
+    'linkedin.less': 'कमी दाखवा',
+    'linkedin.edited': 'संपादित',
+    'linkedin.pages': 'पृष्ठे',
+    'linkedin.comments': 'प्रतिक्रिया',
+    'linkedin.like': 'लाईक',
+    'linkedin.comment': 'प्रतिक्रिया',
+    'linkedin.share': 'शेअर',
+    'linkedin.viewPost': 'लिंक्डइनवर पहा',
     'projects.filterAll': 'सर्व',
     'projects.filterInfra': 'पायाभूत सुविधा',
     'projects.filterHydro': 'जलविज्ञान',
@@ -1527,6 +1598,20 @@ export const EXTRA_TRANSLATIONS: Record<'en' | 'hi' | 'te' | 'mr' | 'bn', Record
     'events.nextPhoto': 'পরবর্তী ছবি',
     'events.openOriginal': 'মূল উচ্চ-রেজোলিউশনের ছবি খুলুন',
     'events.jumpToPhoto': 'ছবিতে যান',
+    'linkedin.heading': 'আপডেট থাকতে লিঙ্কডইনে আমাদের সাথে যুক্ত হন',
+    'linkedin.prev': 'আগের লিঙ্কডইন পোস্ট',
+    'linkedin.next': 'পরবর্তী লিঙ্কডইন পোস্ট',
+    'linkedin.follow': 'লিঙ্কডইনে ফলো করুন',
+    'linkedin.cardDesc': 'কোম্পানির আপডেট, ফিল্ডওয়ার্কের হাইলাইটস, ভূ-স্থানিক গবেষণা এবং প্রশিক্ষণের ঘোষণার জন্য আমাদের অফিসিয়াল লিঙ্কডইন পেজটি ফলো করুন।',
+    'linkedin.more': '...আরও দেখুন',
+    'linkedin.less': 'কম দেখান',
+    'linkedin.edited': 'সম্পাদিত',
+    'linkedin.pages': 'পৃষ্ঠা',
+    'linkedin.comments': 'মন্তব্য',
+    'linkedin.like': 'লাইক',
+    'linkedin.comment': 'মন্তব্য',
+    'linkedin.share': 'শেয়ার',
+    'linkedin.viewPost': 'লিঙ্কডইনে দেখুন',
     'projects.filterAll': 'সকল',
     'projects.filterInfra': 'অবকাঠামো',
     'projects.filterHydro': 'জলবিজ্ঞান',
