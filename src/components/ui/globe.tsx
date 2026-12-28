@@ -12,6 +12,9 @@ const DEFAULT_MARKERS: Marker[] = [
   { location: [7.8731, 80.7718], size: 0.045, color: [0.22, 0.55, 0.95], id: "srilanka" },
   { location: [1.3521, 103.8198], size: 0.045, color: [0.22, 0.55, 0.95], id: "singapore" },
   { location: [44.3148, -85.6024], size: 0.045, color: [0.22, 0.55, 0.95], id: "michigan" },
+  // Earth's North & South geographic poles
+  { location: [90, 0], size: 0.08, color: [0.86, 0.16, 0.16], id: "north-pole" },
+  { location: [-90, 0], size: 0.08, color: [0.12, 0.23, 0.45], id: "south-pole" },
 ];
 
 type SatelliteShape = "optical" | "radar" | "dish";
@@ -311,6 +314,78 @@ function positionSatelliteElement(
   el.style.opacity = opacity.toFixed(3);
 }
 
+const GLOBE_RADIUS = 39.8;
+const GLOBE_THETA = 0.32;
+const PRIME_MERIDIAN_SAMPLES = 48;
+const PM_LABEL_LAT = (-11 * Math.PI) / 180; // Open South Atlantic band between Equator & Tropic of Capricorn
+
+interface PrimeMeridianElements {
+  frontPath: SVGPathElement | null;
+  backPath: SVGPathElement | null;
+  originDot: SVGCircleElement | null;
+  label: SVGTextElement | null;
+}
+
+function projectGlobePoint(latRad: number, sRad: number) {
+  const cosLat = Math.cos(latRad);
+  const sinLat = Math.sin(latRad);
+  const sinS = Math.sin(sRad);
+  const cosS = Math.cos(sRad);
+  const cosT = Math.cos(GLOBE_THETA);
+  const sinT = Math.sin(GLOBE_THETA);
+
+  const x = cosLat * sinS;
+  const y = cosT * sinLat - sinT * cosLat * cosS;
+  const z = sinT * sinLat + cosT * cosLat * cosS;
+
+  return {
+    svgX: 50 + GLOBE_RADIUS * x,
+    svgY: 50 - GLOBE_RADIUS * y,
+    z,
+  };
+}
+
+function buildMeridianSegment(startLat: number, endLat: number, sRad: number) {
+  let d = "";
+  for (let i = 0; i <= PRIME_MERIDIAN_SAMPLES; i++) {
+    const t = i / PRIME_MERIDIAN_SAMPLES;
+    const lat = startLat + (endLat - startLat) * t;
+    const { svgX, svgY } = projectGlobePoint(lat, sRad);
+    d += `${i === 0 ? "M" : "L"}${svgX.toFixed(2)} ${svgY.toFixed(2)}`;
+  }
+  return d;
+}
+
+function updatePrimeMeridian(els: PrimeMeridianElements, phi: number) {
+  // Matches COBE's shader & marker projection exactly: lon = 0° sits at s = phi + PI/2
+  const s = phi + Math.PI / 2;
+  const latHorizon = Math.atan2(-Math.cos(s), Math.tan(GLOBE_THETA));
+  const halfPi = Math.PI / 2;
+
+  if (els.frontPath) {
+    els.frontPath.setAttribute("d", buildMeridianSegment(latHorizon, halfPi, s));
+  }
+  if (els.backPath) {
+    els.backPath.setAttribute("d", buildMeridianSegment(-halfPi, latHorizon, s));
+  }
+
+  if (els.originDot) {
+    const pt = projectGlobePoint(0, s);
+    els.originDot.setAttribute("cx", pt.svgX.toFixed(2));
+    els.originDot.setAttribute("cy", pt.svgY.toFixed(2));
+    const opacity = pt.z > 0 ? Math.min(1, pt.z / 0.18) * 0.92 : 0;
+    els.originDot.setAttribute("opacity", opacity.toFixed(3));
+  }
+
+  if (els.label) {
+    const pt = projectGlobePoint(PM_LABEL_LAT, s);
+    els.label.setAttribute("x", pt.svgX.toFixed(2));
+    els.label.setAttribute("y", pt.svgY.toFixed(2));
+    const opacity = pt.z > 0.16 ? Math.min(1, (pt.z - 0.16) / 0.28) * 0.9 : 0;
+    els.label.setAttribute("opacity", opacity.toFixed(3));
+  }
+}
+
 export interface GlobeProps {
   className?: string;
   config?: Partial<COBEOptions>;
@@ -320,6 +395,12 @@ export default function Globe({ className, config }: GlobeProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const satelliteRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const primeMeridianRefs = useRef<PrimeMeridianElements>({
+    frontPath: null,
+    backPath: null,
+    originDot: null,
+    label: null,
+  });
   const [webglUnavailable, setWebglUnavailable] = useState(false);
 
   useEffect(() => {
@@ -348,6 +429,7 @@ export default function Globe({ className, config }: GlobeProps) {
     };
 
     updateAllSatellites(size);
+    updatePrimeMeridian(primeMeridianRefs.current, phi);
 
     const canvas = canvasRef.current;
     if (canvas) {
@@ -358,7 +440,7 @@ export default function Globe({ className, config }: GlobeProps) {
           width: size * dpr,
           height: size * dpr,
           phi,
-          theta: 0.32,
+          theta: GLOBE_THETA,
           dark: 0,
           diffuse: 1.15,
           mapSamples: 14000,
@@ -395,6 +477,7 @@ export default function Globe({ className, config }: GlobeProps) {
       }
 
       updateAllSatellites(size);
+      updatePrimeMeridian(primeMeridianRefs.current, phi);
 
       if (globe) {
         if (resized) {
@@ -462,6 +545,235 @@ export default function Globe({ className, config }: GlobeProps) {
           <SatelliteModel uid={orbit.id} shape={orbit.shape} />
         </div>
       ))}
+
+      {/* North Pole Pin (in front of the upper tilted polar cap, aligned to theta=0.32) */}
+      <svg
+        viewBox="0 0 100 100"
+        className="absolute inset-0 w-full h-full pointer-events-none"
+        style={{ zIndex: 20 }}
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="poleRodNorth" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#475569" />
+            <stop offset="45%" stopColor="#CBD5E1" />
+            <stop offset="100%" stopColor="#334155" />
+          </linearGradient>
+          {/* Exact 3D front-arc paths (R=39.8, theta=0.32) for upright latitude labels */}
+          <path id="tropicCancerFrontPath" d="M 13.86 33.32 A 36.52 11.49 0 1 0 86.14 33.32" />
+          <path id="equatorFrontPath" d="M 10.2 50 A 39.8 12.52 0 0 0 89.8 50" />
+          <path id="tropicCapricornFrontPath" d="M 13.86 66.68 A 36.52 11.49 0 0 0 86.14 66.68" />
+        </defs>
+        {/* Base flange on surface at (50, 12.1) */}
+        <ellipse cx="50" cy="12.1" rx="2.6" ry="0.9" fill="#334155" fillOpacity="0.45" />
+        <line x1="50" y1="12.1" x2="50" y2="4.4" stroke="url(#poleRodNorth)" strokeWidth="0.9" strokeLinecap="round" />
+        {/* North finial */}
+        <circle cx="50" cy="3.6" r="2.2" fill="#DC2626" stroke="#FFFFFF" strokeWidth="0.55" />
+        <text
+          x="50"
+          y="4.45"
+          textAnchor="middle"
+          fontSize="2.55"
+          fontWeight="800"
+          fill="#FFFFFF"
+          fontFamily="ui-sans-serif, system-ui, sans-serif"
+        >
+          N
+        </text>
+        {/* Front Tropic of Cancer arc (+23.44°N, R=39.8, theta=0.32) */}
+        <path
+          d="M 13.86 33.32 A 36.52 11.49 0 1 0 86.14 33.32"
+          fill="none"
+          stroke="#B3864B"
+          strokeWidth="0.46"
+          strokeOpacity="0.68"
+          strokeDasharray="1.5 1.1"
+          strokeLinecap="round"
+        />
+        <text
+          dy="-0.85"
+          fontSize="1.9"
+          fontWeight="600"
+          fill="#7C5A2B"
+          fillOpacity="0.88"
+          stroke="#FFFFFF"
+          strokeWidth="0.42"
+          strokeOpacity="0.82"
+          paintOrder="stroke"
+          letterSpacing="0.06"
+          fontFamily="ui-sans-serif, system-ui, sans-serif"
+        >
+          <textPath href="#tropicCancerFrontPath" startOffset="50%" textAnchor="middle">
+            Tropic of Cancer
+          </textPath>
+        </text>
+        {/* Front Equator arc (curves downward across the front hemisphere, R=40, theta=0.32) */}
+        <path
+          d="M 10.2 50 A 39.8 12.52 0 0 0 89.8 50"
+          fill="none"
+          stroke="#B3864B"
+          strokeWidth="0.55"
+          strokeOpacity="0.72"
+          strokeDasharray="2.2 1.2"
+          strokeLinecap="round"
+        />
+        <text
+          dy="-0.85"
+          fontSize="1.9"
+          fontWeight="600"
+          fill="#7C5A2B"
+          fillOpacity="0.88"
+          stroke="#FFFFFF"
+          strokeWidth="0.42"
+          strokeOpacity="0.82"
+          paintOrder="stroke"
+          letterSpacing="0.06"
+          fontFamily="ui-sans-serif, system-ui, sans-serif"
+        >
+          <textPath href="#equatorFrontPath" startOffset="50%" textAnchor="middle">
+            Equator
+          </textPath>
+        </text>
+        {/* Front Tropic of Capricorn arc (-23.44°S, R=39.8, theta=0.32) */}
+        <path
+          d="M 13.86 66.68 A 36.52 11.49 0 0 0 86.14 66.68"
+          fill="none"
+          stroke="#B3864B"
+          strokeWidth="0.46"
+          strokeOpacity="0.68"
+          strokeDasharray="1.5 1.1"
+          strokeLinecap="round"
+        />
+        <text
+          dy="-0.85"
+          fontSize="1.9"
+          fontWeight="600"
+          fill="#7C5A2B"
+          fillOpacity="0.88"
+          stroke="#FFFFFF"
+          strokeWidth="0.42"
+          strokeOpacity="0.82"
+          paintOrder="stroke"
+          letterSpacing="0.06"
+          fontFamily="ui-sans-serif, system-ui, sans-serif"
+        >
+          <textPath href="#tropicCapricornFrontPath" startOffset="50%" textAnchor="middle">
+            Tropic of Capricorn
+          </textPath>
+        </text>
+        {/* Revolving Prime Meridian front arc (0° longitude, locked to COBE's phi) */}
+        <path
+          ref={(el) => {
+            primeMeridianRefs.current.frontPath = el;
+          }}
+          fill="none"
+          stroke="#B3864B"
+          strokeWidth="0.52"
+          strokeOpacity="0.72"
+          strokeDasharray="2 1.2"
+          strokeLinecap="round"
+        />
+        <circle
+          ref={(el) => {
+            primeMeridianRefs.current.originDot = el;
+          }}
+          r="0.75"
+          fill="#B3864B"
+          stroke="#FFFFFF"
+          strokeWidth="0.35"
+          opacity="0"
+        />
+        <text
+          ref={(el) => {
+            primeMeridianRefs.current.label = el;
+          }}
+          textAnchor="middle"
+          fontSize="1.9"
+          fontWeight="600"
+          fill="#7C5A2B"
+          stroke="#FFFFFF"
+          strokeWidth="0.42"
+          strokeOpacity="0.85"
+          paintOrder="stroke"
+          letterSpacing="0.05"
+          fontFamily="ui-sans-serif, system-ui, sans-serif"
+          opacity="0"
+        >
+          Prime Meridian
+        </text>
+      </svg>
+
+      {/* South Pole Pin (behind the lower limb, emerging cleanly underneath) */}
+      <svg
+        viewBox="0 0 100 100"
+        className="absolute inset-0 w-full h-full pointer-events-none"
+        style={{ zIndex: 0 }}
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="poleRodSouth" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#334155" />
+            <stop offset="45%" stopColor="#94A3B8" />
+            <stop offset="100%" stopColor="#1E293B" />
+          </linearGradient>
+        </defs>
+        <line x1="50" y1="86.5" x2="50" y2="95.4" stroke="url(#poleRodSouth)" strokeWidth="0.9" strokeLinecap="round" />
+        {/* South finial */}
+        <circle cx="50" cy="96.4" r="2.2" fill="#1E3A8A" stroke="#FFFFFF" strokeWidth="0.55" />
+        <text
+          x="50"
+          y="97.25"
+          textAnchor="middle"
+          fontSize="2.55"
+          fontWeight="800"
+          fill="#FFFFFF"
+          fontFamily="ui-sans-serif, system-ui, sans-serif"
+        >
+          S
+        </text>
+        {/* Back Tropic of Cancer arc (hidden behind northern hemisphere) */}
+        <path
+          d="M 13.86 33.32 A 36.52 11.49 0 0 1 86.14 33.32"
+          fill="none"
+          stroke="#B3864B"
+          strokeWidth="0.38"
+          strokeOpacity="0.26"
+          strokeDasharray="1.4 1.6"
+          strokeLinecap="round"
+        />
+        {/* Back Equator arc (curves upward behind the globe for 3D depth) */}
+        <path
+          d="M 10.2 50 A 39.8 12.52 0 0 1 89.8 50"
+          fill="none"
+          stroke="#B3864B"
+          strokeWidth="0.45"
+          strokeOpacity="0.32"
+          strokeDasharray="1.8 1.6"
+          strokeLinecap="round"
+        />
+        {/* Back Tropic of Capricorn arc (hidden behind southern hemisphere) */}
+        <path
+          d="M 13.86 66.68 A 36.52 11.49 0 1 1 86.14 66.68"
+          fill="none"
+          stroke="#B3864B"
+          strokeWidth="0.38"
+          strokeOpacity="0.26"
+          strokeDasharray="1.4 1.6"
+          strokeLinecap="round"
+        />
+        {/* Revolving Prime Meridian back arc (hidden behind the globe for 3D depth) */}
+        <path
+          ref={(el) => {
+            primeMeridianRefs.current.backPath = el;
+          }}
+          fill="none"
+          stroke="#B3864B"
+          strokeWidth="0.42"
+          strokeOpacity="0.28"
+          strokeDasharray="1.6 1.6"
+          strokeLinecap="round"
+        />
+      </svg>
 
       {/* Earth Sphere */}
       {webglUnavailable ? (
