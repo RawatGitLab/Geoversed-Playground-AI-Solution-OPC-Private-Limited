@@ -31,9 +31,14 @@ export interface LinkedInPost {
 }
 
 /**
- * Official embedded posts from GEOVERSED's LinkedIn company page (newest first).
+ * Official embedded posts from GEOVERSED's LinkedIn company page (displayed last to first).
  */
 export const LINKEDIN_POSTS: LinkedInPost[] = [
+  {
+    id: 'urn-li-ugcPost-7535768656786571264',
+    url: 'https://www.linkedin.com/feed/update/urn:li:ugcPost:7535768656786571264/',
+    embedUrl: 'https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7535768656786571264?collapsed=1',
+  },
   {
     id: 'urn-li-share-7541204706703065089',
     url: 'https://www.linkedin.com/feed/update/urn:li:share:7541204706703065089/',
@@ -53,5 +58,10 @@ export const LINKEDIN_POSTS: LinkedInPost[] = [
     id: 'urn-li-ugcPost-7536454674019934208',
     url: 'https://www.linkedin.com/feed/update/urn:li:ugcPost:7536454674019934208/',
     embedUrl: 'https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7536454674019934208?collapsed=1',
+  },
+  {
+    id: 'urn-li-share-7534621512176279552',
+    url: 'https://www.linkedin.com/feed/update/urn:li:share:7534621512176279552/',
+    embedUrl: 'https://www.linkedin.com/embed/feed/update/urn:li:share:7534621512176279552?collapsed=1',
   },
 ];

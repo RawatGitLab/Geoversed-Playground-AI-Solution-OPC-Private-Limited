@@ -47,7 +47,6 @@ const LinkedInPostCard: React.FC<{ post: LinkedInPost }> = ({ post }) => {
     post.url
   )}`;
 
-  // If the user supplies an official LinkedIn iframe embed URL, render it directly
   if (post.embedUrl) {
     return (
       <article className="snap-start shrink-0 w-[86vw] sm:w-[370px] lg:w-[calc((100%-2.5rem)/3)] min-w-[300px] h-[560px] rounded-xl border border-border/80 bg-white overflow-hidden shadow-xs flex flex-col">
