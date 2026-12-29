@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Almora Pilot Map — See It Live | Geoversed</title>
+  <meta name="description" content="Interactive dark forest-emerald Web-GIS pilot map for District Almora, Uttarakhand powered by real shapefile layers from MongoDB." />
+
+  <!-- Google Fonts: Sora, Public Sans, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Public+Sans:wght@400;500;600;700&family=Sora:wght@500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet 1.9.4 -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --navy: #071a12;
+      --navy2: #0a2418;
+      --panel: #0d2b1d;
+      --panel2: #123824;
+      --line: #1e4d33;
+      --cyan: #4ade80;
+      --cyan2: #86efac;
+      --ink: #ecfdf5;
+      --mut: #a7c4b5;
+      --amber: #fbbf24;
+      --green: #34d399;
+      --rose: #fb7185;
+      --violet: #a78bfa;
+      --orange: #fb923c;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--navy);
+      color: var(--ink);
+      font-family: "Public Sans", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .brand-name, .group-head, .stat-num, .card .big, .mobile-toggle {
+      font-family: "Sora", sans-serif;
+    }
+
+    code, pre, .count, .group-count {
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    a { color: var(--cyan2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Header */
+    header {
+      background: linear-gradient(180deg, #0d2f1f, #071a12);
+      border-bottom: 1px solid var(--line);
+      padding: 1.1rem 1.25rem 0.9rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 0.55rem;
+      font-size: 0.82rem;
+    }
+
+    .brand-dot {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 0.82rem;
+      color: var(--cyan2);
+    }
+
+    .brand-sub { color: var(--mut); font-size: 0.82rem; }
+
+    header h1 {
+      margin: 0 0 0.45rem;
+      font-size: clamp(1.5rem, 4vw, 2.3rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    header h1 em, section.below h2 em { font-style: normal; color: var(--cyan); }
+
+    .lede {
+      margin: 0 0 0.9rem;
+      max-width: 62rem;
+      color: var(--mut);
+      font-size: 0.96rem;
+    }
+
+    .stats { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 0.7rem;
+      padding: 0.45rem 0.8rem;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.45rem;
+      font-size: 0.78rem;
+      color: var(--mut);
+    }
+
+    .stat-num { font-weight: 700; font-size: 0.92rem; color: var(--ink); }
+
+    /* Mobile Toggle */
+    #panelBtn {
+      display: none;
+      width: 100%;
+      background: var(--panel2);
+      color: var(--cyan2);
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      padding: 0.8rem 1rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    /* Main Split-Screen App */
+    .app {
+      display: grid;
+      grid-template-columns: 21rem 1fr;
+      min-height: 78vh;
+      border-bottom: 1px solid var(--line);
+    }
+
+    aside#panel {
+      background: var(--navy2);
+      border-right: 1px solid var(--line);
+      padding: 1rem;
+      overflow-y: auto;
+      max-height: 100vh;
+    }
+
+    /* Search */
+    .searchbox { position: relative; margin-bottom: 1rem; }
+
+    .searchbox input {
+      width: 100%;
+      min-height: 2.75rem;
+      padding: 0.65rem 0.9rem;
+      border-radius: 0.7rem;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .searchbox input::placeholder { color: #6d9480; }
+
+    .searchbox input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.18);
+    }
+
+    #results {
+      display: none;
+      position: absolute;
+      top: calc(100% + 0.35rem);
+      left: 0;
+      right: 0;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 0.75rem;
+      max-height: 19rem;
+      overflow-y: auto;
+      z-index: 1200;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    #results.open { display: block; }
+
+    .res-item {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.65rem 0.85rem;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid rgba(30, 77, 51, 0.55);
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.84rem;
+    }
+
+    .res-item:last-child { border-bottom: 0; }
+    .res-item:hover, .res-item:focus-visible { background: #17452c; outline: none; }
+    .res-meta { color: var(--mut); font-size: 0.72rem; display: block; margin-top: 0.1rem; }
+    .res-empty { padding: 0.8rem 0.9rem; color: var(--mut); font-size: 0.8rem; }
+
+    .searchhint { margin: 0.4rem 0 0; font-size: 0.74rem; color: var(--mut); }
+
+    #dataStatus {
+      display: none;
+      margin: 0 0 0.75rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 0.65rem;
+      border: 1px solid var(--line);
+      background: rgba(74, 222, 128, 0.08);
+      color: var(--cyan2);
+      font-size: 0.74rem;
+      line-height: 1.4;
+    }
+    #dataStatus.show { display: block; }
+
+    /* Accordion Layer Groups */
+    .group {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 0.85rem;
+      margin-bottom: 0.65rem;
+      overflow: hidden;
+    }
+
+    .group-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.7rem 0.85rem;
+      background: transparent;
+      border: 0;
+      color: var(--ink);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .group-head:hover { background: rgba(74, 222, 128, 0.05); }
+
+    .swatch {
+      width: 0.7rem;
+      height: 0.7rem;
+      border-radius: 0.22rem;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .group-title { flex: 1; min-width: 0; }
+    .group-count { font-size: 0.72rem; color: var(--mut); margin-left: auto; }
+    .chev { display: inline-block; color: var(--mut); font-size: 1rem; line-height: 1; transition: transform 0.2s ease; }
+    .group.open .chev { transform: rotate(90deg); }
+
+    .group-body {
+      display: none;
+      border-top: 1px solid rgba(30, 77, 51, 0.65);
+      padding: 0.25rem 0;
+    }
+    .group.open .group-body { display: block; }
+
+    .layer-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.42rem 0.75rem;
+      font-size: 0.82rem;
+      transition: background 0.12s ease;
+    }
+    .layer-row:hover { background: rgba(74, 222, 128, 0.07); }
+
+    .layer-row label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .layer-row input[type="checkbox"] {
+      accent-color: var(--cyan);
+      width: 0.98rem;
+      height: 0.98rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .layer-dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; flex-shrink: 0; }
+    .layer-dot.poly { border-radius: 2px; width: 0.65rem; height: 0.5rem; }
+    .layer-dot.ln { border-radius: 1px; width: 0.75rem; height: 0.18rem; }
+
+    .layer-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+    .count { font-size: 0.7rem; color: var(--mut); flex-shrink: 0; }
+
+    .spin {
+      display: none;
+      width: 0.85rem;
+      height: 0.85rem;
+      border: 2px solid var(--line);
+      border-top-color: var(--cyan);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+    .layer-row.loading .spin { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .zoom-btn {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 0.55rem;
+      border: 1px solid var(--line);
+      background: var(--navy2);
+      color: var(--cyan2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .zoom-btn:hover { background: #17452c; border-color: var(--cyan); }
+
+    .panel-label {
+      margin: 1rem 0 0.45rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--mut);
+    }
+
+    .basemap { display: flex; gap: 0.4rem; }
+    .basemap button {
+      flex: 1;
+      padding: 0.58rem 0.5rem;
+      border-radius: 0.65rem;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .basemap button[data-bm="osm"] { flex: 1.35; }
+    .basemap button:hover { border-color: var(--cyan); }
+    .basemap button[aria-pressed="true"] {
+      background: var(--cyan);
+      color: #052e16;
+      border-color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .legend {
+      margin-top: 1rem;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 0.85rem;
+      padding: 0.8rem 0.9rem;
+    }
+    .legend h3 { margin: 0 0 0.55rem; font-size: 0.85rem; font-weight: 700; color: var(--ink); }
+    .leg-item { display: flex; align-items: center; gap: 0.55rem; font-size: 0.78rem; color: var(--mut); padding: 0.2rem 0; }
+    .leg-chip { width: 0.85rem; height: 0.6rem; border-radius: 2px; border: 1px solid rgba(255, 255, 255, 0.22); flex-shrink: 0; }
+    .leg-chip.pt { width: 0.65rem; height: 0.65rem; border-radius: 50%; margin: 0 0.1rem; }
+    .leg-chip.ln { height: 0.2rem; border: 0; border-radius: 2px; }
+
+    /* Map Wrap */
+    #mapwrap { position: relative; min-height: 78vh; background: var(--navy2); }
+    #map { position: absolute; inset: 0; background: var(--navy2); font-family: "Public Sans", system-ui, sans-serif; }
+
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+      background: #0f3121;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .leaflet-popup-content-wrapper { border-radius: 0.8rem; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); }
+    .leaflet-popup-content { margin: 0.8rem 1rem; font-size: 0.84rem; line-height: 1.45; }
+    .leaflet-popup-content h4 { margin: 0 0 0.35rem; font-size: 0.96rem; color: var(--cyan2); }
+    .leaflet-popup-close-button { color: var(--mut) !important; }
+    .popup-row { margin-top: 0.16rem; }
+    .popup-key { color: var(--mut); font-weight: 600; }
+
+    .leaflet-bar {
+      border: 1px solid var(--line) !important;
+      border-radius: 0.65rem !important;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35) !important;
+    }
+    .leaflet-bar a {
+      background: #0f3121 !important;
+      color: var(--cyan2) !important;
+      border-bottom: 1px solid var(--line) !important;
+      font-weight: 700;
+    }
+    .leaflet-bar a:last-child { border-bottom: 0 !important; }
+    .leaflet-bar a:hover { background: #17452c !important; color: var(--ink) !important; }
+
+    .leaflet-control-attribution {
+      background: rgba(7, 26, 18, 0.78) !important;
+      color: #8fb3a0 !important;
+      font-size: 0.68rem !important;
+      border-top-left-radius: 0.5rem;
+    }
+    .leaflet-control-attribution a { color: #a7c4b5 !important; }
+
+    .leaflet-control-scale-line {
+      background: rgba(7, 26, 18, 0.78);
+      border-color: var(--cyan);
+      color: var(--ink);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+    }
+
+    /* Below-Map Content */
+    section.below { max-width: 72rem; margin: 0 auto; padding: 2.2rem 1.25rem; }
+    section.below h2 { margin: 0 0 1.1rem; font-size: clamp(1.3rem, 3vw, 1.8rem); font-weight: 800; letter-spacing: -0.02em; }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.9rem; margin-bottom: 2.5rem; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 0.9rem; padding: 1.1rem 1.15rem; }
+    .card .big { font-size: 1.65rem; font-weight: 800; color: var(--cyan); line-height: 1.15; margin-bottom: 0.3rem; }
+    .card h3 { margin: 0 0 0.35rem; font-size: 0.95rem; font-weight: 700; color: var(--ink); }
+    .card p { margin: 0; font-size: 0.84rem; color: var(--mut); }
+
+    .embed-box { margin-bottom: 2.5rem; }
+    .embed-box pre {
+      margin: 0.7rem 0 0.85rem;
+      padding: 1rem;
+      border-radius: 0.8rem;
+      border: 1px solid var(--line);
+      background: #04120b;
+      color: var(--cyan2);
+      font-size: 0.8rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .embed-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+    .copy-btn {
+      background: var(--cyan);
+      color: #052e16;
+      border: 0;
+      border-radius: 0.65rem;
+      padding: 0.65rem 1.1rem;
+      font-family: "Sora", sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .copy-btn:hover { filter: brightness(1.06); }
+    #copyStatus { font-size: 0.8rem; color: var(--cyan2); }
+
+    .note { background: var(--navy2); border: 1px solid var(--line); border-radius: 0.9rem; padding: 1.15rem 1.3rem; }
+    .note ul { margin: 0.5rem 0 0; padding-left: 1.2rem; color: var(--mut); font-size: 0.85rem; }
+    .note li { margin-bottom: 0.4rem; }
+    .note li:last-child { margin-bottom: 0; }
+    .note strong { color: var(--ink); }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 1.4rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.6rem 1.5rem;
+      color: var(--mut);
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 820px) {
+      #panelBtn { display: block; }
+      .app { grid-template-columns: 1fr; min-height: auto; }
+      #mapwrap { order: -1; min-height: 60vh; }
+      aside#panel { max-height: none; border-right: 0; border-top: 1px solid var(--line); }
+      aside#panel.closed { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-name">GEOVERSED</span>
+      <span class="brand-sub">Playground AI Solution</span>
+    </div>
+    <h1>Almora Pilot Map — <em>See It Live</em></h1>
+    <p class="lede">
+      Interactive district-scale GIS pilot for Almora, Uttarakhand — streaming sanitized administrative boundaries, education, health, river networks, and road layers directly from the <strong>Shapefile.Almora</strong> spatial store.
+    </p>
+    <div class="stats" aria-label="District summary figures">
+      <div class="stat"><span class="stat-num">11</span> blocks</div>
+      <div class="stat"><span class="stat-num">9</span> tehsils</div>
+      <div class="stat"><span class="stat-num">2,167</span> villages</div>
+      <div class="stat"><span class="stat-num">2,221</span> education points</div>
+      <div class="stat"><span class="stat-num">363</span> health facilities</div>
+      <div class="stat"><span class="stat-num">14,935</span> river &amp; stream segments</div>
+      <div class="stat"><span class="stat-num">294</span> road segments</div>
+    </div>
+  </header>
+
+  <button id="panelBtn" type="button" class="mobile-toggle" aria-expanded="true" aria-controls="panel">
+    Layers, search &amp; legend ▾
+  </button>
+
+  <main class="app">
+    <aside id="panel" aria-label="Map layers, search and legend">
+      <div class="searchbox">
+        <input id="searchInput" type="search" placeholder="Search villages, schools, hospitals, blocks..." autocomplete="off" aria-label="Search Almora places" />
+        <div id="results" role="listbox" aria-label="Search results"></div>
+        <p class="searchhint" id="searchHint">4,044 searchable places — click a match to fly to zoom 13.</p>
+      </div>
+
+      <div id="dataStatus" role="status" aria-live="polite"></div>
+
+      <div id="groups"></div>
+
+      <div class="panel-label">Basemap</div>
+      <div class="basemap" role="group" aria-label="Basemap switcher">
+        <button type="button" data-bm="sat" aria-pressed="true">Satellite</button>
+        <button type="button" data-bm="osm" aria-pressed="false">OpenStreetMap</button>
+        <button type="button" data-bm="topo" aria-pressed="false">Terrain</button>
+      </div>
+
+      <div class="legend" aria-live="polite">
+        <h3>Active Legend</h3>
+        <div id="legendBody"></div>
+      </div>
+    </aside>
+
+    <div id="mapwrap">
+      <div id="map" role="application" aria-label="Interactive Almora Pilot Map"></div>
+    </div>
+  </main>
+
+  <section class="below">
+    <h2>What you're <em>looking at</em></h2>
+    <div class="cards">
+      <article class="card">
+        <div class="big">2,167</div>
+        <h3>Census Villages</h3>
+        <p>Population-scaled village points across 11 development blocks and 9 tehsils in District Almora (Census 2011 attributes).</p>
+      </article>
+      <article class="card">
+        <div class="big">2,221</div>
+        <h3>Education Facilities</h3>
+        <p>Primary, junior high, high school, girls' high, intermediate, girls' intermediate, and higher education institutions.</p>
+      </article>
+      <article class="card">
+        <div class="big">363</div>
+        <h3>Health Facilities</h3>
+        <p>District, base, civil, and women's hospitals alongside CHCs, PHCs, APHCs, ANM sub-centres, allopathic, and homeopathic centres.</p>
+      </article>
+      <article class="card">
+        <div class="big">14,935</div>
+        <h3>River &amp; Stream Segments</h3>
+        <p>941 perennial and 13,994 non-perennial stream channels supporting watershed and springshed analysis.</p>
+      </article>
+      <article class="card">
+        <div class="big">294</div>
+        <h3>Road Network</h3>
+        <p>Mapped district, block, and rural road network segments across Almora for connectivity planning.</p>
+      </article>
+    </div>
+
+    <div class="embed-box">
+      <h2>Add it to the <em>website</em></h2>
+      <p class="lede" style="margin-bottom:0.4rem;">Drop this iframe into any government portal, project brief, or departmental dashboard.</p>
+      <pre id="embedCode"></pre>
+      <div class="embed-actions">
+        <button id="copyBtn" type="button" class="copy-btn">Copy embed code</button>
+        <span id="copyStatus" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div class="note">
+      <h2 style="margin-bottom:0.3rem;">Data notes — <em>read before quoting</em></h2>
+      <ul>
+        <li><strong>Source collection:</strong> Powered by the sanitized <code>Shapefile.Almora</code> GeoJSON layers served securely via server-side <code>/api/almora/*</code> routes (with automatic snapshot fallback).</li>
+        <li><strong>Privacy safeguard:</strong> Personal contact numbers, emails, castes, officer details, home addresses, and individual records are strictly stripped before leaving the server.</li>
+        <li><strong>Indicative boundaries:</strong> Administrative polygons are simplified for fast Canvas web rendering and should not be cited as surveyed legal/revenue boundaries.</li>
+        <li><strong>Basemap attribution:</strong> Satellite and Terrain tiles are provided by Esri; OpenStreetMap tiles load lazily under the OSMF tile usage policy (<code>keepBuffer: 0</code>, idle-only updates).</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <span>Geoversed Playground AI Solution (OPC) Pvt. Ltd. · Almora, Uttarakhand</span>
+    <span>Your ideation. Your technology. Real results.</span>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const requestedGroup = params.get("group");
+      const requestedBm = params.get("bm");
+      const requestedQuery = params.get("q");
+
+      function esc(val) {
+        return String(val ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      const GROUPS = [
+        {
+          id: "admin",
+          title: "Administration",
+          color: "#4ade80",
+          count: "2,189",
+          open: true,
+          layers: [
+            { id: "district", label: "District Boundary", color: "#a3e635", type: "poly", count: "2", on: true },
+            { id: "blocks", label: "Blocks", color: "#4ade80", type: "poly", count: "11", on: false },
+            { id: "tehsils", label: "Tehsils", color: "#818cf8", type: "poly", count: "9", on: false },
+            { id: "villages", label: "Villages (Pop. scaled)", color: "#fbbf24", type: "pt", count: "2,167", on: false }
+          ]
+        },
+        {
+          id: "education",
+          title: "Education",
+          color: "#34d399",
+          count: "2,221",
+          open: false,
+          layers: [
+            { id: "edu_primary", label: "Primary Schools", color: "#34d399", type: "pt", count: "1,781" },
+            { id: "edu_junior", label: "Junior High Schools", color: "#10b981", type: "pt", count: "220" },
+            { id: "edu_high", label: "High Schools", color: "#059669", type: "pt", count: "67" },
+            { id: "edu_girls_high", label: "Girls High Schools", color: "#6ee7b7", type: "pt", count: "22" },
+            { id: "edu_inter", label: "Inter Colleges", color: "#2dd4bf", type: "pt", count: "106" },
+            { id: "edu_girls_inter", label: "Girls Inter Colleges", color: "#5eead4", type: "pt", count: "11" },
+            { id: "edu_higher", label: "Higher Education", color: "#0d9488", type: "pt", count: "14" }
+          ]
+        },
+        {
+          id: "health",
+          title: "Health",
+          color: "#fb7185",
+          count: "363",
+          open: false,
+          layers: [
+            { id: "health_hospitals", label: "Hospitals", color: "#f43f5e", type: "pt", count: "75" },
+            { id: "health_chc", label: "CHCs", color: "#fb7185", type: "pt", count: "5" },
+            { id: "health_phc", label: "PHCs", color: "#fda4af", type: "pt", count: "7" },
+            { id: "health_aphc", label: "APHCs", color: "#e11d48", type: "pt", count: "19" },
+            { id: "health_anm", label: "ANM Centres", color: "#fb923c", type: "pt", count: "205" },
+            { id: "health_allo", label: "Allopathic", color: "#f87171", type: "pt", count: "40" },
+            { id: "health_homeo", label: "Homeopathic", color: "#a78bfa", type: "pt", count: "12" }
+          ]
+        },
+        {
+          id: "rivers",
+          title: "Rivers & Streams",
+          color: "#38bdf8",
+          count: "14,935",
+          open: false,
+          layers: [
+            { id: "river_perennial", label: "Perennial Streams", color: "#38bdf8", type: "ln", count: "941", on: false },
+            { id: "river_nonperennial", label: "Non-perennial Streams", color: "#7dd3fc", type: "ln", count: "13,994" }
+          ]
+        },
+        {
+          id: "roads",
+          title: "Roads",
+          color: "#fbbf24",
+          count: "294",
+          open: false,
+          layers: [
+            { id: "roads", label: "Road Network", color: "#fbbf24", type: "ln", count: "294" }
+          ]
+        }
+      ];
+
+      const ALL_LAYERS = {};
+      GROUPS.forEach((g) => g.layers.forEach((l) => (ALL_LAYERS[l.id] = l)));
+
+      if (requestedGroup && GROUPS.some((g) => g.id === requestedGroup)) {
+        GROUPS.forEach((g) => {
+          g.open = g.id === requestedGroup || g.id === "admin";
+        });
+      }
+
+      const map = L.map("map", {
+        center: [29.68, 79.56],
+        zoom: 10,
+        renderer: L.canvas(),
+        zoomControl: true
+      });
+      L.control.scale({ imperial: false, metric: true }).addTo(map);
+
+      // Basemaps
+      const basemaps = {
+        sat: L.tileLayer(
+          "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+          { maxZoom: 18, attribution: "Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics" }
+        ),
+        osm: L.tileLayer(
+          "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+          {
+            maxZoom: 19,
+            keepBuffer: 0,
+            updateWhenIdle: true,
+            updateWhenZooming: false,
+            detectRetina: false,
+            attribution: "&copy; OpenStreetMap contributors"
+          }
+        ),
+        topo: L.tileLayer(
+          "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+          { maxZoom: 18, attribution: "Tiles &copy; Esri — Esri, USGS, NOAA" }
+        )
+      };
+
+      let activeBm = requestedBm && basemaps[requestedBm] ? requestedBm : "sat";
+      basemaps[activeBm].addTo(map);
+      document.querySelectorAll(".basemap button").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.getAttribute("data-bm") === activeBm));
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-bm");
+          if (id === activeBm || !basemaps[id]) return;
+          map.removeLayer(basemaps[activeBm]);
+          basemaps[id].addTo(map);
+          activeBm = id;
+          document.querySelectorAll(".basemap button").forEach((b) =>
+            b.setAttribute("aria-pressed", String(b.getAttribute("data-bm") === id))
+          );
+        });
+      });
+
+      // Anchored Almora HQ beacon
+      L.circleMarker([29.595064, 79.634922], {
+        radius: 6.5,
+        fillColor: "#4ade80",
+        color: "#071a12",
+        weight: 2.2,
+        fillOpacity: 1
+      })
+        .bindPopup("<h4>Almora Headquarters</h4><div>GEOVERSED Playground AI Solution (OPC) Pvt. Ltd.<br/>Khatyari, Manoj Vihar · 29.5951°N, 79.6349°E</div>")
+        .addTo(map);
+
+      const layerCache = {};
+      const activeIds = new Set();
+      const dataStatus = document.getElementById("dataStatus");
+      const layerRowRefs = {};
+      const groupCountRefs = {};
+
+      function showStatus(msg) {
+        dataStatus.textContent = msg;
+        dataStatus.classList.add("show");
+      }
+      function clearStatus() {
+        dataStatus.classList.remove("show");
+      }
+
+      function renderLegend() {
+        const body = document.getElementById("legendBody");
+        if (activeIds.size === 0) {
+          body.innerHTML = '<p style="margin:0;font-size:0.78rem;color:#a7c4b5;">Toggle layers above to update the legend.</p>';
+          return;
+        }
+        const items = [];
+        activeIds.forEach((id) => {
+          const l = ALL_LAYERS[id];
+          if (!l) return;
+          const chipClass = l.type === "pt" ? "leg-chip pt" : l.type === "ln" ? "leg-chip ln" : "leg-chip";
+          items.push(`<div class="leg-item"><span class="${chipClass}" style="background:${esc(l.color)}"></span><span>${esc(l.label)}</span></div>`);
+        });
+        body.innerHTML = items.join("");
+      }
+
+      function styleFeature(def) {
+        if (def.type === "ln") {
+          return {
+            color: def.color,
+            weight: def.id === "roads" ? 1.8 : def.id === "river_perennial" ? 1.6 : 0.75,
+            opacity: def.id === "river_nonperennial" ? 0.6 : 0.88
+          };
+        }
+        return {
+          color: def.color,
+          weight: def.id === "district" ? 2.4 : 1.35,
+          fillColor: def.color,
+          fillOpacity: def.id === "district" ? 0.04 : 0.14
+        };
+      }
+
+      function buildPopupHtml(def, props) {
+        if (!props) return `<h4>${esc(def.label)}</h4>`;
+        const title = props.Name || props.NAME || props.name || props.Road_Name || def.label;
+        const skip = new Set(["Name", "NAME", "name", "Road_Name"]);
+        const rows = Object.entries(props)
+          .filter(([k, v]) => !skip.has(k) && v !== null && v !== undefined && v !== "")
+          .slice(0, 7)
+          .map(([k, v]) => `<div class="popup-row"><span class="popup-key">${esc(k.replace(/_/g, " "))}:</span> ${esc(v)}</div>`)
+          .join("");
+        return `<h4>${esc(title)}</h4>${rows}`;
+      }
+
+      async function fetchLayerJson(id) {
+        try {
+          const r = await fetch(`/api/almora/layer/${encodeURIComponent(id)}`);
+          if (r.ok) return await r.json();
+        } catch {}
+        const fallback = await fetch(`assets/data/${encodeURIComponent(id)}.json`);
+        if (!fallback.ok) throw new Error("Layer unavailable");
+        return fallback.json();
+      }
+
+      async function loadLayer(id, rowEl) {
+        const def = ALL_LAYERS[id];
+        if (!def) return null;
+        if (layerCache[id]) return layerCache[id];
+        if (rowEl) rowEl.classList.add("loading");
+        try {
+          const data = await fetchLayerJson(id);
+          const count = Array.isArray(data.features) ? data.features.length : 0;
+          const gl = L.geoJSON(data, {
+            style: () => styleFeature(def),
+            pointToLayer: (f, latlng) => {
+              let radius = 4.2;
+              if (id === "villages") {
+                const pop = Number((f.properties && f.properties.TOT_P) || 0);
+                radius = pop > 0 ? Math.max(2.6, Math.min(8.5, 2 + Math.sqrt(pop) / 24)) : 3;
+              }
+              return L.circleMarker(latlng, {
+                radius,
+                fillColor: def.color,
+                color: "#071a12",
+                weight: 0.9,
+                fillOpacity: 0.88
+              });
+            },
+            onEachFeature: (f, layer) => {
+              layer.bindPopup(buildPopupHtml(def, f.properties));
+            }
+          });
+          gl._featureCount = count;
+          layerCache[id] = gl;
+          return gl;
+        } catch {
+          return null;
+        } finally {
+          if (rowEl) rowEl.classList.remove("loading");
+        }
+      }
+
+      // Render Accordion Groups
+      const groupsEl = document.getElementById("groups");
+      GROUPS.forEach((g) => {
+        const groupDiv = document.createElement("div");
+        groupDiv.className = "group" + (g.open ? " open" : "");
+        groupDiv.setAttribute("data-group", g.id);
+
+        const headBtn = document.createElement("button");
+        headBtn.type = "button";
+        headBtn.className = "group-head";
+        headBtn.setAttribute("aria-expanded", String(Boolean(g.open)));
+        headBtn.innerHTML = `
+          <span class="swatch" style="background:${esc(g.color)}"></span>
+          <span class="group-title">${esc(g.title)}</span>
+          <span class="group-count">${esc(g.count)}</span>
+          <span class="chev" aria-hidden="true">›</span>
+        `;
+        groupCountRefs[g.id] = headBtn.querySelector(".group-count");
+        headBtn.addEventListener("click", () => {
+          const isOpen = groupDiv.classList.toggle("open");
+          headBtn.setAttribute("aria-expanded", String(isOpen));
+        });
+
+        const bodyDiv = document.createElement("div");
+        bodyDiv.className = "group-body";
+
+        g.layers.forEach((l) => {
+          const row = document.createElement("div");
+          row.className = "layer-row";
+          const dotClass = l.type === "poly" ? "layer-dot poly" : l.type === "ln" ? "layer-dot ln" : "layer-dot";
+          const chkId = `chk_${l.id}`;
+          row.innerHTML = `
+            <label for="${esc(chkId)}">
+              <input type="checkbox" id="${esc(chkId)}" ${l.on ? "checked" : ""} />
+              <span class="${dotClass}" style="background:${esc(l.color)}"></span>
+              <span class="layer-name" title="${esc(l.label)}">${esc(l.label)}</span>
+            </label>
+            <span class="count">${esc(l.count)}</span>
+            <span class="spin" aria-hidden="true"></span>
+            <button type="button" class="zoom-btn" title="Zoom to ${esc(l.label)}" aria-label="Zoom to ${esc(l.label)}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                <line x1="11" y1="8" x2="11" y2="14"></line>
+                <line x1="8" y1="11" x2="14" y2="11"></line>
+              </svg>
+            </button>
+          `;
+
+          const chk = row.querySelector("input");
+          const zoomBtn = row.querySelector(".zoom-btn");
+          const countEl = row.querySelector(".count");
+          layerRowRefs[l.id] = { row, chk, countEl };
+
+          if (l.on) activeIds.add(l.id);
+
+          chk.addEventListener("change", async () => {
+            if (chk.checked) {
+              activeIds.add(l.id);
+              renderLegend();
+              const gl = await loadLayer(l.id, row);
+              if (gl) {
+                gl.addTo(map);
+                clearStatus();
+              } else {
+                showStatus(`Could not load "${l.label}". Please retry.`);
+              }
+            } else {
+              activeIds.delete(l.id);
+              if (layerCache[l.id]) map.removeLayer(layerCache[l.id]);
+              renderLegend();
+            }
+          });
+
+          zoomBtn.addEventListener("click", async () => {
+            if (!chk.checked) {
+              chk.checked = true;
+              activeIds.add(l.id);
+              renderLegend();
+            }
+            const gl = await loadLayer(l.id, row);
+            if (gl && gl._featureCount > 0) {
+              gl.addTo(map);
+              const bounds = gl.getBounds();
+              if (bounds && bounds.isValid()) map.fitBounds(bounds, { padding: [24, 24] });
+              clearStatus();
+            }
+          });
+
+          bodyDiv.appendChild(row);
+        });
+
+        groupDiv.appendChild(headBtn);
+        groupDiv.appendChild(bodyDiv);
+        groupsEl.appendChild(groupDiv);
+      });
+
+      renderLegend();
+
+      // Hydrate counts from /api/almora/summary (or manifest.json) and load active/requested layers
+      (async () => {
+        try {
+          const sr = await fetch("/api/almora/summary");
+          if (sr.ok) {
+            const summary = await sr.json();
+            if (summary && summary.counts) {
+              GROUPS.forEach((g) => {
+                let sum = 0;
+                g.layers.forEach((l) => {
+                  if (typeof summary.counts[l.id] === "number") {
+                    sum += summary.counts[l.id];
+                    if (layerRowRefs[l.id]) {
+                      layerRowRefs[l.id].countEl.textContent = summary.counts[l.id].toLocaleString("en-IN");
+                    }
+                  }
+                });
+                if (groupCountRefs[g.id]) groupCountRefs[g.id].textContent = sum.toLocaleString("en-IN");
+              });
+              if (typeof summary.counts.search === "number") {
+                const hint = document.getElementById("searchHint");
+                if (hint) hint.textContent = `${summary.counts.search.toLocaleString("en-IN")} searchable places — click a match to fly to zoom 13.`;
+              }
+            }
+          }
+        } catch {}
+
+        // If opened for a specific group, auto-check its layers (except huge 13,994 non-perennial streams unless rivers group clicked)
+        if (requestedGroup) {
+          const target = GROUPS.find((g) => g.id === requestedGroup);
+          if (target) {
+            target.layers.forEach((l) => {
+              if (!l.on) {
+                l.on = true;
+                activeIds.add(l.id);
+                if (layerRowRefs[l.id]) layerRowRefs[l.id].chk.checked = true;
+              }
+            });
+            renderLegend();
+          }
+        }
+
+        const toLoad = [];
+        GROUPS.forEach((g) => g.layers.forEach((l) => { if (l.on) toLoad.push(l); }));
+        const results = await Promise.all(toLoad.map((l) => loadLayer(l.id, layerRowRefs[l.id]?.row)));
+        let districtLayer = null;
+        results.forEach((gl, idx) => {
+          if (gl && gl._featureCount > 0) {
+            gl.addTo(map);
+            if (toLoad[idx].id === "district") districtLayer = gl;
+          }
+        });
+        if (districtLayer) {
+          const b = districtLayer.getBounds();
+          if (b && b.isValid()) map.fitBounds(b, { padding: [18, 18] });
+        }
+      })();
+
+      // Search (via /api/almora/search with local search.json fallback)
+      const searchInput = document.getElementById("searchInput");
+      const resultsEl = document.getElementById("results");
+      let localSearchCache = null;
+      let highlightMarker = null;
+
+      async function runSearch(q) {
+        try {
+          const r = await fetch(`/api/almora/search?q=${encodeURIComponent(q)}`);
+          if (r.ok) return await r.json();
+        } catch {}
+        if (!localSearchCache) {
+          try {
+            const sr = await fetch("assets/data/search.json");
+            localSearchCache = sr.ok ? await sr.json() : [];
+          } catch {
+            localSearchCache = [];
+          }
+        }
+        const ql = q.toLowerCase();
+        return localSearchCache
+          .filter((item) => String(item.n || "").toLowerCase().includes(ql))
+          .sort((a, b) => {
+            const pa = String(a.n).toLowerCase().startsWith(ql) ? 0 : 1;
+            const pb = String(b.n).toLowerCase().startsWith(ql) ? 0 : 1;
+            if (pa !== pb) return pa - pb;
+            return (Number(b.p) || 0) - (Number(a.p) || 0);
+          })
+          .slice(0, 12);
+      }
+
+      async function handleSearchInput() {
+        const q = searchInput.value.trim();
+        if (q.length < 2) {
+          resultsEl.classList.remove("open");
+          resultsEl.innerHTML = "";
+          return;
+        }
+        const hits = await runSearch(q);
+        if (!hits || hits.length === 0) {
+          resultsEl.innerHTML = '<div class="res-empty">No matching places found.</div>';
+          resultsEl.classList.add("open");
+          return;
+        }
+        resultsEl.innerHTML = hits
+          .map((h, i) => `
+            <button type="button" class="res-item" data-idx="${i}">
+              <span><strong>${esc(h.n)}</strong><span class="res-meta">${esc(h.t)}${h.p ? " · Pop. " + Number(h.p).toLocaleString("en-IN") : ""}</span></span>
+            </button>
+          `)
+          .join("");
+        resultsEl.classList.add("open");
+
+        resultsEl.querySelectorAll(".res-item").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const h = hits[Number(btn.getAttribute("data-idx"))];
+            const lat = Number(h.y);
+            const lng = Number(h.x);
+            if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+            if (highlightMarker) map.removeLayer(highlightMarker);
+            highlightMarker = L.circleMarker([lat, lng], {
+              radius: 9,
+              fillColor: "#4ade80",
+              color: "#ecfdf5",
+              weight: 2.5,
+              fillOpacity: 0.95
+            })
+              .bindPopup(`<h4>${esc(h.n)}</h4><div>${esc(h.t)}${h.p ? " · Pop. " + Number(h.p).toLocaleString("en-IN") : ""}</div>`)
+              .addTo(map);
+            map.flyTo([lat, lng], 13, { duration: 0.8 });
+            highlightMarker.openPopup();
+            resultsEl.classList.remove("open");
+            if (window.matchMedia("(max-width: 820px)").matches) {
+              panel.classList.add("closed");
+              panelBtn.setAttribute("aria-expanded", "false");
+            }
+          });
+        });
+      }
+
+      let debounceTimer = null;
+      searchInput.addEventListener("input", () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(handleSearchInput, 140);
+      });
+
+      if (requestedQuery && requestedQuery.trim().length >= 2) {
+        searchInput.value = requestedQuery.trim();
+        setTimeout(handleSearchInput, 260);
+      }
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".searchbox")) resultsEl.classList.remove("open");
+      });
+
+      // Mobile Toggle Panel
+      const panelBtn = document.getElementById("panelBtn");
+      const panel = document.getElementById("panel");
+      panelBtn.addEventListener("click", () => {
+        const closed = panel.classList.toggle("closed");
+        panelBtn.setAttribute("aria-expanded", String(!closed));
+        setTimeout(() => map.invalidateSize(), 120);
+      });
+
+      // Embed Code Block + Copy Button
+      const mapUrl = `${window.location.origin}/almora-pilot-map.html`;
+      const snippet = `<iframe src="${mapUrl}" title="Almora Pilot Map — See It Live | Geoversed" width="100%" height="720" style="border:1px solid #1e4d33;border-radius:12px;" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+      document.getElementById("embedCode").textContent = snippet;
+
+      const copyBtn = document.getElementById("copyBtn");
+      const copyStatus = document.getElementById("copyStatus");
+      copyBtn.addEventListener("click", async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(snippet);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = snippet;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          copyStatus.textContent = "Embed code copied to clipboard.";
+        } catch {
+          copyStatus.textContent = "Select the code block above and press Ctrl+C / Cmd+C.";
+        }
+        setTimeout(() => (copyStatus.textContent = ""), 3500);
+      });
+    })();
+  </script>
+</body>
+</html>

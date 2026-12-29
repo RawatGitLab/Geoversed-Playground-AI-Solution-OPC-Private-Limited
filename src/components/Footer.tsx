@@ -65,7 +65,7 @@ export const Footer: React.FC<FooterProps> = ({
       className="w-full bg-background/95 backdrop-blur-md border-t border-border text-foreground pb-20 md:pb-16"
     >
       <div className="max-w-[1280px] mx-auto px-5 sm:px-8 md:pl-24 pt-14 sm:pt-16 pb-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 items-start">
           {/* Brand & Legal Registration */}
           <div className="space-y-3">
             <a
@@ -86,13 +86,36 @@ export const Footer: React.FC<FooterProps> = ({
             </p>
           </div>
 
-          {/* Quick Links — single clean column */}
+          {/* Quick Links — Column 1 */}
           <div>
             <h4 className="text-sm font-semibold text-foreground mb-4">
               {t("footer.quickLinks")}
             </h4>
             <ul className="flex flex-col space-y-2 text-sm">
-              {NAV_LINKS.map((link) => (
+              {NAV_LINKS.slice(0, 6).map((link) => (
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    onClick={(e) => handleNavClick(e, link.href)}
+                    className="text-muted-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-sm"
+                  >
+                    {getNavLabel(link.label)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Quick Links — Column 2 */}
+          <div>
+            <h4
+              aria-hidden="true"
+              className="hidden md:block text-sm font-semibold mb-4 select-none"
+            >
+              &nbsp;
+            </h4>
+            <ul className="flex flex-col space-y-2 text-sm">
+              {NAV_LINKS.slice(6).map((link) => (
                 <li key={link.label}>
                   <a
                     href={link.href}

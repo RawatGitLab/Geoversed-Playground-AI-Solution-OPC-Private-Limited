@@ -19,9 +19,11 @@ import {
   Search,
   Send,
   Video,
+  X,
 } from "lucide-react";
 import { ScrollGlobe, type ScrollGlobeSection, type ScrollGlobePosition } from "@/components/ui/landing-page";
 import { VisitingCard } from "@/components/VisitingCard";
+import { ButtonIcon3D } from "@/components/ButtonIcon3D";
 import {
   COMPANY_INFO,
   CORE_SERVICES,
@@ -66,9 +68,10 @@ import type { ContactSubjectOption } from "@/App";
 
 import visionBannerImg from "@/assets/images/about_vision_banner_1797139420771.jpg";
 import missionBannerImg from "@/assets/images/about_mission_banner_1797139421546.jpg";
+import objectivesBannerImg from "@/assets/images/about_objectives_banner_1797139422482.jpg";
 import directorPhotoImg from "@/assets/My Photo/my.jpeg";
 import uttarakhandGeoportalImg from "@/assets/Projects/Uttarakhand-Geoportal.png";
-import almoraGisImg from "@/assets/Projects/Almora.png";
+import almoraPilotTerrainImg from "@/assets/images/almora_pilot_terrain_1798548743037.jpg";
 
 import service1Banner from "@/assets/images/service_1_banner_1789822361499.webp";
 import service2Banner from "@/assets/images/service_2_banner_1789920757626.webp";
@@ -337,6 +340,76 @@ export const ScrollWebsiteLayout: React.FC<ScrollWebsiteLayoutProps> = ({
   const [projectFilter, setProjectFilter] = useState("All");
   const [charterTab, setCharterTab] = useState<"profile" | "objects" | "missions" | "governance">("profile");
   const [directorImgFailed, setDirectorImgFailed] = useState(false);
+  const [showAlmoraPilotModal, setShowAlmoraPilotModal] = useState(false);
+  const [almoraPilotGroup, setAlmoraPilotGroup] = useState<string | null>(null);
+  const [almoraPilotBm, setAlmoraPilotBm] = useState<"sat" | "osm" | "topo">("sat");
+  const [almoraPilotQuery, setAlmoraPilotQuery] = useState("");
+  const [almoraMiniSearch, setAlmoraMiniSearch] = useState("");
+  const [almoraSummary, setAlmoraSummary] = useState<{
+    source?: string;
+    groups: Record<string, number>;
+    searchCount: number;
+  }>({
+    groups: {
+      admin: 2189,
+      education: 2221,
+      health: 363,
+      rivers: 14935,
+      roads: 294,
+    },
+    searchCount: 4044,
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/almora/summary")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (cancelled || !data || !data.groups) return;
+        setAlmoraSummary({
+          source: data.source,
+          groups: data.groups,
+          searchCount: Number(data.counts?.search || 4044),
+        });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const buildAlmoraPilotUrl = (opts?: { group?: string | null; bm?: string; q?: string }) => {
+    const sp = new URLSearchParams();
+    const g = opts && "group" in opts ? opts.group : almoraPilotGroup;
+    const bm = opts?.bm || almoraPilotBm;
+    const q = opts && "q" in opts ? opts.q : almoraPilotQuery;
+    if (g) sp.set("group", g);
+    if (bm && bm !== "sat") sp.set("bm", bm);
+    if (q && q.trim().length >= 2) sp.set("q", q.trim());
+    const qs = sp.toString();
+    return qs ? `/almora-pilot-map.html?${qs}` : "/almora-pilot-map.html";
+  };
+
+  const openAlmoraPilot = (groupId?: string, opts?: { bm?: "sat" | "osm" | "topo"; q?: string }) => {
+    setAlmoraPilotGroup(groupId || null);
+    if (opts?.bm) setAlmoraPilotBm(opts.bm);
+    setAlmoraPilotQuery(opts?.q || "");
+    setShowAlmoraPilotModal(true);
+  };
+
+  useEffect(() => {
+    if (!showAlmoraPilotModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowAlmoraPilotModal(false);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [showAlmoraPilotModal]);
 
   // Events filter state
   const allEvents = useMemo(() => getAllEvents(), []);
@@ -577,7 +650,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
             className="text-4xl sm:text-5xl md:text-6xl font-bold leading-[1.08] tracking-tight text-balance text-foreground mb-5"
           >
             Digital GIS and AI Solutions for{" "}
-            <span className="text-primary">Himalayan Governance</span>
+            <span className="text-primary">Smarter Governance</span>
           </h1>
 
           <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-[60ch] mb-8">
@@ -590,8 +663,9 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
                 id="hero-request-proposal-btn"
                 type="button"
                 onClick={() => onOpenQuote(undefined, "Web GIS Portal")}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 font-semibold text-sm sm:text-base shadow-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 font-semibold text-sm sm:text-base shadow-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2"
               >
+                <ButtonIcon3D variant="proposal" />
                 <span>Request a Proposal</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -604,8 +678,9 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
               id="hero-view-projects-btn"
               type="button"
               onClick={onReturnToSatellite}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg border border-border bg-white/95 hover:bg-accent text-foreground font-semibold text-sm sm:text-base transition-all duration-200 hover:-translate-y-0.5 cursor-pointer text-center sm:whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-lg border border-border bg-white/95 hover:bg-accent text-foreground font-semibold text-sm sm:text-base transition-all duration-200 hover:-translate-y-0.5 cursor-pointer text-center sm:whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             >
+              <ButtonIcon3D variant="hq" />
               <span>Office Headquarter</span>
             </button>
           </div>
@@ -635,8 +710,8 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Reveal>
-              <article className="group h-full flex flex-col rounded-2xl border border-border bg-white overflow-hidden shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-primary/40">
-                <div className="aspect-[16/10] w-full overflow-hidden bg-slate-100 border-b border-border/80">
+              <article className="group h-full flex flex-col rounded-2xl border border-[#1e4d33] bg-[#071a12] overflow-hidden shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-[#4ade80]/70">
+                <div className="aspect-[16/10] w-full overflow-hidden bg-[#0a2418] border-b border-[#1e4d33]">
                   <img
                     src={uttarakhandGeoportalImg}
                     alt="Uttarakhand GIS Portal interactive choropleth map covering 13 districts"
@@ -647,24 +722,24 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
                     className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
                   />
                 </div>
-                <div className="p-6 flex-1 flex flex-col justify-between gap-5">
+                <div className="p-6 flex-1 flex flex-col justify-between gap-5 bg-[#071a12]">
                   <div>
-                    <p className="text-xs font-medium text-primary mb-1.5">
+                    <p className="text-xs font-medium text-[#4ade80] mb-1.5">
                       Statewide Platform · 13 Districts
                     </p>
-                    <h3 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight mb-2">
+                    <h3 className="text-xl sm:text-2xl font-bold text-[#ecfdf5] tracking-tight mb-2">
                       Uttarakhand GIS Portal
                     </h3>
-                    <p className="text-sm text-slate-700 leading-relaxed max-w-[60ch]">
+                    <p className="text-sm text-[#a7c4b5] leading-relaxed max-w-[60ch]">
                       Consolidates 13 independently hosted district GIS portals and 2011 Census datasets into one comparative planning dashboard.
                     </p>
                   </div>
-                  <div className="pt-4 border-t border-border/70 flex flex-wrap items-center justify-between gap-3">
+                  <div className="pt-4 border-t border-[#1e4d33] flex flex-wrap items-center justify-between gap-3">
                     <a
                       href="https://uttarakhand-geo-portal.onrender.com/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#4ade80] text-[#052e16] hover:bg-[#86efac] text-sm font-bold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ade80]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#071a12]"
                     >
                       <span>Open Live Portal</span>
                       <ExternalLink className="w-4 h-4" aria-hidden="true" />
@@ -672,7 +747,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
                     <button
                       type="button"
                       onClick={() => onOpenQuote(undefined, "Web GIS Portal")}
-                      className="text-sm font-medium text-foreground hover:text-primary transition-colors cursor-pointer"
+                      className="text-sm font-medium text-[#86efac] hover:text-[#ecfdf5] transition-colors cursor-pointer"
                     >
                       Request a similar portal
                     </button>
@@ -682,47 +757,172 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
             </Reveal>
 
             <Reveal delayMs={80}>
-              <article className="group h-full flex flex-col rounded-2xl border border-border bg-white overflow-hidden shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-primary/40">
-                <div className="aspect-[16/10] w-full overflow-hidden bg-slate-100 border-b border-border/80">
-                  <img
-                    src={almoraGisImg}
-                    alt="District Almora GIS Portal showing 50+ spatial layers for hill administration"
-                    width={1918}
-                    height={904}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
+              <article className="group h-full flex flex-col rounded-2xl border border-[#1e4d33] bg-[#071a12] overflow-hidden shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-[#4ade80]/70">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0a2418] border-b border-[#1e4d33]">
+                  {/* Dark forest-emerald split-screen GIS preview */}
+                  <div className="absolute inset-0 flex flex-col">
+                    {/* Mini Header */}
+                    <div className="px-3.5 py-2 bg-gradient-to-b from-[#0d2f1f] to-[#071a12] border-b border-[#1e4d33] flex items-center justify-between gap-2 shrink-0">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="w-2 h-2 rounded-full bg-[#4ade80] shadow-[0_0_8px_#4ade80] shrink-0" aria-hidden="true" />
+                        <span className="text-[10px] font-extrabold tracking-[0.14em] uppercase text-[#86efac] truncate">
+                          GEOVERSED
+                        </span>
+                        <span className="hidden sm:inline text-[10px] text-[#a7c4b5] truncate">
+                          Almora Pilot Map
+                        </span>
+                      </div>
+                      <span className="px-2 py-0.5 rounded bg-[#0d2b1d] border border-[#1e4d33] text-[9px] font-mono text-[#4ade80] shrink-0">
+                        Leaflet 1.9.4 · Canvas
+                      </span>
+                    </div>
+
+                    {/* Mini Split Body */}
+                    <div className="flex-1 flex min-h-0">
+                      {/* Functional Mini Sidebar backed by Shapefile.Almora */}
+                      <div className="w-[38%] sm:w-[36%] bg-[#0a2418] border-r border-[#1e4d33] p-2 flex flex-col justify-between gap-1.5 shrink-0 overflow-hidden">
+                        <div className="space-y-1 min-h-0 overflow-y-auto pr-0.5">
+                          <form
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              openAlmoraPilot("admin", { q: almoraMiniSearch });
+                            }}
+                            className="flex gap-1"
+                          >
+                            <input
+                              type="search"
+                              value={almoraMiniSearch}
+                              onChange={(e) => setAlmoraMiniSearch(e.target.value)}
+                              placeholder={`Search ${almoraSummary.searchCount.toLocaleString("en-IN")}...`}
+                              aria-label="Search Almora Pilot Map places"
+                              className="w-full min-w-0 px-2 py-1 rounded bg-[#0d2b1d] border border-[#1e4d33] focus:border-[#4ade80] text-[9px] text-[#ecfdf5] placeholder:text-[#a7c4b5] outline-none"
+                            />
+                            <button
+                              type="submit"
+                              title="Search on live map"
+                              aria-label="Search on live map"
+                              className="px-1.5 rounded bg-[#0d2b1d] border border-[#1e4d33] hover:border-[#4ade80] text-[#4ade80] text-[9px] font-bold cursor-pointer shrink-0"
+                            >
+                              Go
+                            </button>
+                          </form>
+                          {[
+                            { id: "admin", color: "#4ade80", label: "Administration" },
+                            { id: "education", color: "#34d399", label: "Education" },
+                            { id: "health", color: "#fb7185", label: "Health" },
+                            { id: "rivers", color: "#38bdf8", label: "Rivers & Streams" },
+                            { id: "roads", color: "#fbbf24", label: "Roads" },
+                          ].map((g) => (
+                            <button
+                              key={g.id}
+                              type="button"
+                              onClick={() => openAlmoraPilot(g.id)}
+                              className="w-full px-1.5 py-[3px] rounded bg-[#0d2b1d] border border-[#1e4d33] hover:bg-[#17452c] hover:border-[#4ade80]/80 flex items-center justify-between gap-1 transition-colors cursor-pointer text-left"
+                              title={`Open ${g.label} layer on the live map`}
+                            >
+                              <span className="flex items-center gap-1 min-w-0">
+                                <span
+                                  className="w-1.5 h-1.5 rounded-[2px] shrink-0"
+                                  style={{ backgroundColor: g.color }}
+                                  aria-hidden="true"
+                                />
+                                <span className="text-[8.5px] font-semibold text-[#ecfdf5] truncate">
+                                  {g.label}
+                                </span>
+                              </span>
+                              <span className="text-[7.5px] font-mono text-[#a7c4b5] shrink-0 tabular-nums">
+                                {(almoraSummary.groups[g.id] ?? 0).toLocaleString("en-IN")}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                        <div className="flex gap-1 pt-0.5 shrink-0">
+                          {([
+                            { id: "sat", label: "Sat", flex: "flex-1" },
+                            { id: "osm", label: "OSM", flex: "flex-[1.35]" },
+                            { id: "topo", label: "Topo", flex: "flex-1" },
+                          ] as const).map((bm) => {
+                            const active = almoraPilotBm === bm.id;
+                            return (
+                              <button
+                                key={bm.id}
+                                type="button"
+                                aria-pressed={active}
+                                onClick={() => {
+                                  setAlmoraPilotBm(bm.id);
+                                  openAlmoraPilot(undefined, { bm: bm.id });
+                                }}
+                                className={`${bm.flex} text-center py-0.5 rounded text-[8px] cursor-pointer transition-colors ${
+                                  active
+                                    ? "bg-[#4ade80] text-[#052e16] font-bold hover:bg-[#86efac]"
+                                    : "bg-[#0d2b1d] border border-[#1e4d33] text-[#ecfdf5] font-semibold hover:border-[#4ade80]"
+                                }`}
+                              >
+                                {bm.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Mini Terrain Map */}
+                      <div className="relative flex-1 overflow-hidden">
+                        <img
+                          src={almoraPilotTerrainImg}
+                          alt="Dark emerald satellite terrain preview of District Almora Himalayas"
+                          width={1280}
+                          height={720}
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                        />
+                        <div className="absolute inset-0 bg-[#071a12]/25 pointer-events-none" aria-hidden="true" />
+                        {/* Pulsing HQ Beacon */}
+                        <div className="absolute top-[52%] left-[54%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center pointer-events-none">
+                          <span className="relative flex h-4 w-4">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#4ade80] opacity-75" />
+                            <span className="relative inline-flex rounded-full h-4 w-4 bg-[#4ade80] border-2 border-[#071a12] shadow-[0_0_12px_#4ade80]" />
+                          </span>
+                          <span className="mt-1 px-2 py-0.5 rounded bg-[#0f3121]/95 border border-[#1e4d33] text-[9px] font-semibold text-[#86efac] whitespace-nowrap shadow-md">
+                            Almora HQ · 29.59°N
+                          </span>
+                        </div>
+                        {/* Mini Zoom Bar */}
+                        <div className="absolute top-2.5 left-2.5 flex flex-col rounded overflow-hidden border border-[#1e4d33] bg-[#0f3121] text-[#86efac] text-[10px] font-bold leading-none pointer-events-none">
+                          <span className="px-1.5 py-1 border-b border-[#1e4d33]">+</span>
+                          <span className="px-1.5 py-1">−</span>
+                        </div>
+                        {/* Mini Metric Scale */}
+                        <div className="absolute bottom-2 left-2.5 px-1.5 py-0.5 bg-[#071a12]/80 border-b-2 border-[#4ade80] text-[8px] font-mono text-[#ecfdf5] pointer-events-none">
+                          10 km
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
+
                 <div className="p-6 flex-1 flex flex-col justify-between gap-5">
                   <div>
-                    <p className="text-xs font-medium text-primary mb-1.5">
-                      District Portal · 50+ Spatial Layers
+                    <p className="text-xs font-medium text-[#4ade80] mb-1.5">
+                      Shapefile.Almora · 21 Sanitized Layers
                     </p>
-                    <h3 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight mb-2">
-                      District Almora GIS Portal
+                    <h3 className="text-xl sm:text-2xl font-bold text-[#ecfdf5] tracking-tight mb-2">
+                      Almora Pilot Map — <span className="text-[#4ade80]">See It Live</span>
                     </h3>
-                    <p className="text-sm text-slate-700 leading-relaxed max-w-[60ch]">
-                      Centralizes administrative, health, education, police, river, and municipal GIS layers across 7 modules for Almora planners.
+                    <p className="text-sm text-[#a7c4b5] leading-relaxed max-w-[60ch]">
+                      Connected to the Almora shapefile database covering 11 blocks, 9 tehsils, 2,167 villages, 2,221 education points, 363 health facilities, 14,935 river segments, and 294 roads.
                     </p>
                   </div>
-                  <div className="pt-4 border-t border-border/70 flex flex-wrap items-center justify-between gap-3">
+                  <div className="pt-4 border-t border-[#1e4d33] flex flex-wrap items-center justify-between gap-3">
                     <a
-                      href="https://district-almora.onrender.com/"
+                      href={buildAlmoraPilotUrl({ group: null, q: "" })}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#4ade80] text-[#052e16] hover:bg-[#86efac] text-sm font-bold transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4ade80]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#071a12]"
                     >
-                      <span>Open Live Portal</span>
+                      <span>Open Live Map</span>
                       <ExternalLink className="w-4 h-4" aria-hidden="true" />
                     </a>
-                    <button
-                      type="button"
-                      onClick={() => onOpenQuote(undefined, "Web GIS Portal")}
-                      className="text-sm font-medium text-foreground hover:text-primary transition-colors cursor-pointer"
-                    >
-                      Request a similar portal
-                    </button>
                   </div>
                 </div>
               </article>
@@ -740,14 +940,14 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
       widthClass: "max-w-[1280px] mx-auto",
       content: (
         <div className="space-y-10 text-left">
-          <Reveal className="max-w-3xl mx-auto text-center">
+          <Reveal className="w-full">
             <p className="text-xs font-medium text-primary mb-2">
               {t("about.badge")}
             </p>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground text-balance mb-4">
+            <h2 className="w-full text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground text-balance mb-3">
               {t("about.title")}
             </h2>
-            <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-[65ch] mx-auto">
+            <p className="w-full text-sm sm:text-base text-slate-700 leading-relaxed text-balance">
               {t("about.description")}
             </p>
           </Reveal>
@@ -819,40 +1019,54 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
             <Reveal delayMs={120} className="h-full">
               <article
                 id="objective"
-                className="h-full flex flex-col justify-between rounded-2xl border border-border bg-white p-6 sm:p-7 scroll-mt-24 shadow-xs"
+                className="h-full flex flex-col rounded-2xl border border-border bg-white overflow-hidden scroll-mt-24 shadow-xs"
               >
-                <div className="space-y-3">
-                  <p className="text-xs font-semibold text-primary">
-                    03 · Corporate Registration
-                  </p>
-                  <h3 className="text-xl font-bold text-foreground tracking-tight leading-snug">
-                    MCA-registered OPC, RoC Uttarakhand
-                  </h3>
-                  <p className="text-sm text-slate-700 leading-relaxed">
-                    Incorporated under the Companies Act, 2013 (Ministry of Corporate Affairs, Govt. of India) with statutory forms INC-33 and INC-34. View all 15 Memorandum of Association clauses and governance filings in our Corporate Charter.
-                  </p>
+                <div className="aspect-[16/9] w-full bg-slate-100 overflow-hidden border-b border-border/70">
+                  <img
+                    src={objectivesBannerImg}
+                    alt="Corporate Registration and Statutory Charter — GEOVERSED Playground AI Solution (OPC) Pvt. Ltd."
+                    width={800}
+                    height={450}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
                 </div>
-                <div className="pt-6 mt-6 border-t border-border/70 flex flex-col gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCharterTab("objects");
-                      scrollTo("corporate-charter");
-                    }}
-                    className="inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 text-sm font-medium transition-colors cursor-pointer"
-                  >
-                    <span>View Full Charter &amp; 15 Clauses</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                  <a
-                    href="/reports/Certificate_of_incorporation.pdf"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline px-1"
-                  >
-                    <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Open Incorporation Certificate (PDF)</span>
-                  </a>
+                <div className="p-6 flex-1 flex flex-col justify-between">
+                  <div>
+                    <p className="text-xs font-semibold text-primary mb-2">
+                      03 · Corporate Registration
+                    </p>
+                    <h3 className="text-xl font-bold text-foreground tracking-tight leading-snug mb-2.5">
+                      MCA-registered OPC, RoC Uttarakhand
+                    </h3>
+                    <p className="text-sm text-slate-700 leading-relaxed">
+                      Incorporated under the Companies Act, 2013 (Ministry of Corporate Affairs, Govt. of India) with statutory forms INC-33 and INC-34. View all 15 Memorandum of Association clauses and governance filings in our Corporate Charter.
+                    </p>
+                  </div>
+                  <div className="pt-5 mt-5 border-t border-border/70 flex flex-col gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCharterTab("objects");
+                        scrollTo("corporate-charter");
+                      }}
+                      className="inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 text-sm font-medium transition-colors cursor-pointer"
+                    >
+                      <span>View Full Charter &amp; 15 Clauses</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                    <a
+                      href="/reports/Certificate_of_incorporation.pdf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline px-1"
+                    >
+                      <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Open Incorporation Certificate (PDF)</span>
+                    </a>
+                  </div>
                 </div>
               </article>
             </Reveal>
@@ -1963,12 +2177,57 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
   ];
 
   return (
-    <ScrollGlobe
-      sections={sections}
-      globeConfig={{ positions: GLOBE_POSITIONS }}
-      header={header}
-      footer={footer}
-      className="bg-transparent"
-    />
+    <>
+      <ScrollGlobe
+        sections={sections}
+        globeConfig={{ positions: GLOBE_POSITIONS }}
+        header={header}
+        footer={footer}
+        className="bg-transparent"
+      />
+
+      {showAlmoraPilotModal && (
+        <div
+          className="fixed inset-0 z-[100] flex flex-col bg-[#071a12]/95 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Almora Pilot Map — See It Live"
+        >
+          <div className="flex items-center justify-between gap-4 px-4 sm:px-6 py-3 bg-gradient-to-b from-[#0d2f1f] to-[#071a12] border-b border-[#1e4d33] shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#4ade80] shadow-[0_0_10px_#4ade80] shrink-0" aria-hidden="true" />
+              <span className="text-sm sm:text-base font-bold text-[#ecfdf5] truncate">
+                Almora Pilot Map — <span className="text-[#4ade80]">See It Live</span>
+              </span>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <a
+                href={buildAlmoraPilotUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0d2b1d] border border-[#1e4d33] text-xs font-semibold text-[#86efac] hover:bg-[#123824] transition-colors"
+              >
+                <span>Open in new tab</span>
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+              <button
+                type="button"
+                onClick={() => setShowAlmoraPilotModal(false)}
+                className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#0d2b1d] border border-[#1e4d33] text-[#ecfdf5] hover:bg-[#17452c] hover:border-[#4ade80] transition-colors cursor-pointer"
+                aria-label="Close Almora Pilot Map"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+          <iframe
+            src={buildAlmoraPilotUrl()}
+            title="Almora Pilot Map — See It Live | Geoversed"
+            className="flex-1 w-full border-0 bg-[#071a12]"
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        </div>
+      )}
+    </>
   );
 };

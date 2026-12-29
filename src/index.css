@@ -762,3 +762,25 @@ main article:hover {
     transition: none;
   }
 }
+
+@keyframes geoversed-icon-3d-spin {
+  0% {
+    transform: rotateX(10deg) rotateY(0deg);
+  }
+  100% {
+    transform: rotateX(10deg) rotateY(360deg);
+  }
+}
+
+.geoversed-icon-3d-spin {
+  animation: geoversed-icon-3d-spin 4.2s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .geoversed-icon-3d-spin {
+    animation: none;
+    transform: rotateX(8deg) rotateY(-12deg);
+  }
+}
+
