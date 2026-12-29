@@ -1,11 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { ArrowRight, Globe2 } from 'lucide-react';
-import { Logo } from './Logo';
-import { DIRECTOR_FEATURED_WORK } from '../data/directorData';
+import { Globe2 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
-import { getLocalizedFeaturedWork } from '../i18n/contentTranslations';
+import { VisitingCard } from './VisitingCard';
 
 interface SatelliteLandingPageProps {
   onEnterWebsite: (targetSection?: string) => void;
@@ -19,14 +17,6 @@ interface RadarSite {
   lng: number;
   isPrimary?: boolean;
 }
-
-const LIVE_PROJECTS = DIRECTOR_FEATURED_WORK.filter((project) =>
-  Boolean(project.demoUrl || project.linkUrl)
-).map((project) => ({
-  id: project.id,
-  title: project.title,
-  url: project.demoUrl || project.linkUrl || '#',
-}));
 
 const GEOVERSED_RADAR_SITES: RadarSite[] = [
   {
@@ -42,36 +32,48 @@ const GEOVERSED_RADAR_SITES: RadarSite[] = [
 export const SatelliteLandingPage: React.FC<SatelliteLandingPageProps> = ({
   onEnterWebsite,
 }) => {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
-  const popupRefs = useRef<{
-    titleEl?: HTMLElement;
-    metaEl?: HTMLElement;
-    viewMoreBtn?: HTMLButtonElement;
-    items: { id: string; titleEl: HTMLElement; badgeEl: HTMLElement; linkEl: HTMLAnchorElement }[];
-  }>({ items: [] });
+  const closeCardTimerRef = useRef<number | null>(null);
+  const isCardVisibleRef = useRef(false);
   const [isExiting, setIsExiting] = useState(false);
   const [isZoomLoopActive, setIsZoomLoopActive] = useState(false);
+  const [isVisitingCardVisible, setIsVisitingCardVisible] = useState(false);
+  const [cardPosition, setCardPosition] = useState<{ left: number; top: number } | null>(null);
 
-  // Keep Leaflet popup text synced with the active language without recreating the map
   useEffect(() => {
-    const localized = getLocalizedFeaturedWork(DIRECTOR_FEATURED_WORK, language);
-    const titleMap = new Map(localized.map((item) => [item.id, item.title]));
-    if (popupRefs.current.titleEl) popupRefs.current.titleEl.textContent = t('sat.state');
-    if (popupRefs.current.metaEl) {
-      popupRefs.current.metaEl.textContent = `${t('sat.projectsCount')} ${LIVE_PROJECTS.length}`;
+    isCardVisibleRef.current = isVisitingCardVisible;
+  }, [isVisitingCardVisible]);
+
+  const clearCardCloseTimer = () => {
+    if (closeCardTimerRef.current !== null) {
+      window.clearTimeout(closeCardTimerRef.current);
+      closeCardTimerRef.current = null;
     }
-    if (popupRefs.current.viewMoreBtn) {
-      popupRefs.current.viewMoreBtn.textContent = `${t('sat.viewMore')} →`;
-    }
-    popupRefs.current.items.forEach((entry) => {
-      const nextTitle = titleMap.get(entry.id) || entry.titleEl.textContent || '';
-      entry.titleEl.textContent = nextTitle;
-      entry.linkEl.title = `${nextTitle} — ${t('sat.live')}`;
-      entry.badgeEl.textContent = `${t('sat.live')} ↗`;
-    });
-  }, [language, t]);
+  };
+
+  const scheduleCardClose = () => {
+    clearCardCloseTimer();
+    closeCardTimerRef.current = window.setTimeout(() => {
+      setIsVisitingCardVisible(false);
+    }, 260);
+  };
+
+  useEffect(() => {
+    if (!isVisitingCardVisible) return;
+    const handleKeyDown = (evt: KeyboardEvent) => {
+      if (evt.key === 'Escape') {
+        setIsVisitingCardVisible(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isVisitingCardVisible]);
+
+  useEffect(() => {
+    return () => clearCardCloseTimer();
+  }, []);
 
   const handleOpenWebsite = (targetSection?: string) => {
     if (isExiting) return;
@@ -142,116 +144,56 @@ export const SatelliteLandingPage: React.FC<SatelliteLandingPageProps> = ({
 
       const marker = L.marker([site.lat, site.lng], { icon }).addTo(map);
 
-      const popupContent = document.createElement('div');
-      popupContent.className = 'geoversed-popup-card';
+      const updateCardPositionFromMarker = () => {
+        const pt = map.latLngToContainerPoint([site.lat, site.lng]);
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const margin = 16;
+        const cardW = Math.min(440, vw - margin * 2);
+        const cardH = Math.round(vw < 640 ? 340 : 242);
 
-      const headerEl = document.createElement('div');
-      headerEl.className = 'geoversed-popup-header';
+        // Position beside the pulsing beacon when there is room, else cleanly centered below/above it
+        let left = pt.x + 28;
+        let top = pt.y - cardH / 2;
 
-      const titleEl = document.createElement('h3');
-      titleEl.className = 'geoversed-popup-title';
-      titleEl.textContent = t('sat.state');
-
-      const metaEl = document.createElement('p');
-      metaEl.className = 'geoversed-popup-meta';
-      metaEl.textContent = `${t('sat.projectsCount')} ${LIVE_PROJECTS.length}`;
-
-      headerEl.appendChild(titleEl);
-      headerEl.appendChild(metaEl);
-
-      const listEl = document.createElement('div');
-      listEl.className = 'geoversed-popup-list';
-
-      const localizedWork = getLocalizedFeaturedWork(DIRECTOR_FEATURED_WORK, language);
-      const workTitleMap = new Map(localizedWork.map((w) => [w.id, w.title]));
-      popupRefs.current.items = [];
-
-      LIVE_PROJECTS.forEach((project) => {
-        const displayTitle = workTitleMap.get(project.id) || project.title;
-        const itemLink = document.createElement('a');
-        itemLink.className = 'geoversed-popup-item';
-        itemLink.href = project.url;
-        itemLink.target = '_blank';
-        itemLink.rel = 'noopener noreferrer';
-        itemLink.title = `${displayTitle} — ${t('sat.live')}`;
-
-        const itemTitle = document.createElement('span');
-        itemTitle.className = 'geoversed-popup-item-title';
-        itemTitle.textContent = displayTitle;
-
-        const itemBadge = document.createElement('span');
-        itemBadge.className = 'geoversed-popup-item-link';
-        itemBadge.textContent = `${t('sat.live')} ↗`;
-
-        itemLink.appendChild(itemTitle);
-        itemLink.appendChild(itemBadge);
-        listEl.appendChild(itemLink);
-        popupRefs.current.items.push({ id: project.id, titleEl: itemTitle, badgeEl: itemBadge, linkEl: itemLink });
-      });
-
-      const viewMoreBtn = document.createElement('button');
-      viewMoreBtn.type = 'button';
-      viewMoreBtn.className = 'geoversed-popup-btn';
-      viewMoreBtn.textContent = `${t('sat.viewMore')} →`;
-
-      popupRefs.current.titleEl = titleEl;
-      popupRefs.current.metaEl = metaEl;
-      popupRefs.current.viewMoreBtn = viewMoreBtn;
-
-      popupContent.appendChild(headerEl);
-      popupContent.appendChild(listEl);
-      popupContent.appendChild(viewMoreBtn);
-
-      let closeTimer: number | null = null;
-
-      const cancelClose = () => {
-        if (closeTimer !== null) {
-          window.clearTimeout(closeTimer);
-          closeTimer = null;
+        if (left + cardW > vw - margin) {
+          left = pt.x - cardW / 2;
+          top = pt.y + 28;
         }
-      };
-
-      const scheduleClose = () => {
-        cancelClose();
-        closeTimer = window.setTimeout(() => {
-          marker.closePopup();
-        }, 320);
-      };
-
-      viewMoreBtn.addEventListener('click', (evt) => {
-        evt.stopPropagation();
-        marker.closePopup();
-        handleOpenWebsite('#projects');
-      });
-
-      popupContent.addEventListener('mouseenter', cancelClose);
-      popupContent.addEventListener('mouseleave', scheduleClose);
-
-      const getPopupOffset = (): [number, number] =>
-        window.innerWidth < 768 ? [0, 260] : [172, 138];
-
-      marker.bindPopup(popupContent, {
-        closeButton: false,
-        autoPan: false,
-        offset: getPopupOffset(),
-        className: 'geoversed-state-popup',
-      });
-
-      const openPopupPositioned = () => {
-        cancelClose();
-        const popup = marker.getPopup();
-        if (popup) {
-          popup.options.offset = getPopupOffset();
-          popup.update();
+        if (top + cardH > vh - margin) {
+          top = Math.max(margin, pt.y - cardH - 28);
         }
-        marker.openPopup();
+
+        left = Math.max(margin, Math.min(left, vw - cardW - margin));
+        top = Math.max(margin, Math.min(top, vh - cardH - margin));
+
+        setCardPosition({ left, top });
       };
 
-      marker.on('mouseover', openPopupPositioned);
+      const showVisitingCard = () => {
+        clearCardCloseTimer();
+        updateCardPositionFromMarker();
+        setIsVisitingCardVisible(true);
+      };
 
-      marker.on('mouseout', scheduleClose);
+      marker.on('mouseover', showVisitingCard);
+      marker.on('mouseout', scheduleCardClose);
+      marker.on('click', (evt) => {
+        L.DomEvent.stopPropagation(evt);
+        clearCardCloseTimer();
+        updateCardPositionFromMarker();
+        setIsVisitingCardVisible((prev) => !prev);
+      });
 
-      marker.on('click', openPopupPositioned);
+      map.on('click', () => {
+        clearCardCloseTimer();
+        setIsVisitingCardVisible(false);
+      });
+      map.on('move', () => {
+        if (mapInstanceRef.current === map && isCardVisibleRef.current) {
+          updateCardPositionFromMarker();
+        }
+      });
     });
 
     const handleResize = () => {
@@ -347,23 +289,6 @@ export const SatelliteLandingPage: React.FC<SatelliteLandingPageProps> = ({
         />
       </div>
 
-      {/* Top-Left Clickable Company Logo */}
-      <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-[1000] max-w-[calc(100vw-2rem)]">
-        <button
-          id="landing-company-logo-btn"
-          type="button"
-          onClick={() => handleOpenWebsite()}
-          title={t('sat.clickLogoTitle')}
-          aria-label={t('sat.clickLogoAria')}
-          className="group flex items-center gap-2.5 sm:gap-3.5 px-3.5 py-2 sm:px-4.5 sm:py-2.5 rounded-2xl bg-[#071024]/82 hover:bg-[#0B1733]/94 backdrop-blur-md border border-white/25 hover:border-sky-400/75 shadow-[0_12px_36px_rgba(0,0,0,0.55)] transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-        >
-          <Logo variant="light" size="md" subtitleColor="#D4A76A" subtitle={t('company.shortSubtitle')} />
-          <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white/10 group-hover:bg-sky-500/25 border border-white/15 group-hover:border-sky-300/60 text-white shrink-0 transition-all duration-200">
-            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-          </span>
-        </button>
-      </div>
-
       {/* Bottom-Right Explore Action Button (matching reference layout) */}
       <div className="absolute bottom-7 right-4 sm:bottom-9 sm:right-7 z-[1000]">
         <div className="p-2 rounded-xl bg-black/35 backdrop-blur-md border border-white/15 shadow-2xl">
@@ -378,6 +303,25 @@ export const SatelliteLandingPage: React.FC<SatelliteLandingPageProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Floating Visiting Card on Radar Marker Hover */}
+      {isVisitingCardVisible && cardPosition && (
+        <div
+          id="geoversed-visiting-card-hover"
+          role="dialog"
+          aria-label="Mr. Varun Rawat — Geoversed Playground Visiting Card"
+          onMouseEnter={clearCardCloseTimer}
+          onMouseLeave={scheduleCardClose}
+          style={{
+            left: `${cardPosition.left}px`,
+            top: `${cardPosition.top}px`,
+            width: 'min(440px, calc(100vw - 2rem))',
+          }}
+          className="fixed z-[1200] transition-opacity duration-200 animate-in fade-in zoom-in-95"
+        >
+          <VisitingCard />
+        </div>
+      )}
 
       {/* Static Map Attribution (stays crisp and unclipped during map zoom) */}
       <div className="absolute bottom-0 right-0 z-[1000] px-1.5 py-0.5 bg-white/75 text-[#333] text-[10px] leading-tight pointer-events-none select-none">
