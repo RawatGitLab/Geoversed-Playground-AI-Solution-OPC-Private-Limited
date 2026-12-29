@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Globe2 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { VisitingCard } from './VisitingCard';
+import { ThreeLocationPin } from './ThreeLocationPin';
 
 interface SatelliteLandingPageProps {
   onEnterWebsite: (targetSection?: string) => void;
@@ -23,8 +25,8 @@ const GEOVERSED_RADAR_SITES: RadarSite[] = [
     name: 'GEOVERSED Headquarters',
     state: 'Uttarakhand',
     region: 'Almora, Uttarakhand',
-    lat: 29.5971,
-    lng: 79.6591,
+    lat: 29.595064,
+    lng: 79.634922,
     isPrimary: true,
   },
 ];
@@ -41,6 +43,7 @@ export const SatelliteLandingPage: React.FC<SatelliteLandingPageProps> = ({
   const [isZoomLoopActive, setIsZoomLoopActive] = useState(false);
   const [isVisitingCardVisible, setIsVisitingCardVisible] = useState(false);
   const [cardPosition, setCardPosition] = useState<{ left: number; top: number } | null>(null);
+  const [buildingMountEl, setBuildingMountEl] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     isCardVisibleRef.current = isVisitingCardVisible;
@@ -125,24 +128,29 @@ export const SatelliteLandingPage: React.FC<SatelliteLandingPageProps> = ({
       }
     ).addTo(map);
 
-    // Render pulsing green radar beacons across project locations
+    // Render glowing 3D location pin anchored onto pulsing ground rings
     GEOVERSED_RADAR_SITES.forEach((site) => {
       const beaconHtml = `
-        <div class="geoversed-radar-beacon" role="img" aria-label="${site.name}">
+        <div class="geoversed-radar-beacon" role="img" aria-label="${site.name}" style="width:44px;height:44px;">
           <span class="geoversed-radar-ring"></span>
           <span class="geoversed-radar-ring geoversed-radar-ring--delayed"></span>
-          <span class="geoversed-radar-core"></span>
+          <div class="geoversed-3d-building-slot" style="position:absolute;left:50%;top:50%;width:62px;height:62px;transform:translate(-50%,-82%);pointer-events:none;"></div>
         </div>
       `;
 
       const icon = L.divIcon({
         className: 'geoversed-radar-marker',
         html: beaconHtml,
-        iconSize: [34, 34],
-        iconAnchor: [17, 17],
+        iconSize: [44, 44],
+        iconAnchor: [22, 22],
       });
 
       const marker = L.marker([site.lat, site.lng], { icon }).addTo(map);
+      const markerEl = marker.getElement();
+      const slotEl = markerEl?.querySelector('.geoversed-3d-building-slot') as HTMLElement | null;
+      if (slotEl) {
+        setBuildingMountEl(slotEl);
+      }
 
       const updateCardPositionFromMarker = () => {
         const pt = map.latLngToContainerPoint([site.lat, site.lng]);
@@ -152,13 +160,13 @@ export const SatelliteLandingPage: React.FC<SatelliteLandingPageProps> = ({
         const cardW = Math.min(440, vw - margin * 2);
         const cardH = Math.round(vw < 640 ? 340 : 242);
 
-        // Position beside the pulsing beacon when there is room, else cleanly centered below/above it
-        let left = pt.x + 28;
-        let top = pt.y - cardH / 2;
+        // Position beside the 3D building marker when there is room, else cleanly centered below/above it
+        let left = pt.x + 36;
+        let top = pt.y - cardH / 2 - 10;
 
         if (left + cardW > vw - margin) {
           left = pt.x - cardW / 2;
-          top = pt.y + 28;
+          top = pt.y + 36;
         }
         if (top + cardH > vh - margin) {
           top = Math.max(margin, pt.y - cardH - 28);
@@ -259,6 +267,7 @@ export const SatelliteLandingPage: React.FC<SatelliteLandingPageProps> = ({
       if (settleTimer !== null) {
         window.clearTimeout(settleTimer);
       }
+      setBuildingMountEl(null);
       map.stop();
       map.off('moveend', handleIntroMoveEnd);
       window.removeEventListener('resize', handleResize);
@@ -327,6 +336,9 @@ export const SatelliteLandingPage: React.FC<SatelliteLandingPageProps> = ({
       <div className="absolute bottom-0 right-0 z-[1000] px-1.5 py-0.5 bg-white/75 text-[#333] text-[10px] leading-tight pointer-events-none select-none">
         Leaflet | Esri World Imagery
       </div>
+
+      {/* Three.js Glowing 3D Location Pin mounted inside the Almora HQ map marker */}
+      {buildingMountEl && createPortal(<ThreeLocationPin />, buildingMountEl)}
     </div>
   );
 };

@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 // Almora, Uttarakhand (GEOVERSED HQ) and key Himalayan / global geospatial hubs
 const DEFAULT_MARKERS: Marker[] = [
-  { location: [29.5971, 79.6591], size: 0.09, color: [0.06, 0.52, 0.92], id: "almora-hq" },
+  { location: [29.595064, 79.634922], size: 0.09, color: [0.06, 0.52, 0.92], id: "almora-hq" },
   { location: [30.3165, 78.0322], size: 0.05, color: [0.15, 0.39, 0.92], id: "dehradun" },
   { location: [29.3919, 79.4542], size: 0.05, color: [0.15, 0.39, 0.92], id: "nainital" },
   { location: [29.8396, 79.7694], size: 0.05, color: [0.15, 0.39, 0.92], id: "bageshwar" },
