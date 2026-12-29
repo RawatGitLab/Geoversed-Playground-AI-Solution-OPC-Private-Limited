@@ -187,12 +187,6 @@ export const Footer: React.FC<FooterProps> = ({
                 >
                   {COMPANY_INFO.phoneDisplay}
                 </a>
-                <a
-                  href={`tel:+91${COMPANY_INFO.phone2}`}
-                  className="hover:text-primary transition-colors text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-sm"
-                >
-                  {COMPANY_INFO.phone2Display}
-                </a>
               </div>
             </div>
           </div>
