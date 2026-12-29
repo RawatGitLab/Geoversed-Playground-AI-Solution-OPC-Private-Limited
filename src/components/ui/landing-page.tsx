@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import Globe from "@/components/ui/globe";
-import { useLanguage } from "@/i18n/LanguageContext";
+import { SpatialBackdrop3D } from "@/components/SpatialBackdrop3D";
 import { cn } from "@/lib/utils";
 
 export interface ScrollGlobePosition {
@@ -55,7 +55,6 @@ export function ScrollGlobe({
   footer,
   onActiveSectionChange,
 }: ScrollGlobeProps) {
-  const { t } = useLanguage();
   const [activeSection, setActiveSection] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [globeTransform, setGlobeTransform] = useState("");
@@ -161,16 +160,72 @@ export function ScrollGlobe({
     setGlobeTransform(initialTransform);
   }, [getPositionForIndex]);
 
+  // Subtle, smooth 3D perspective tilt on cards across all sections (desktop only)
+  useEffect(() => {
+    const root = containerRef.current;
+    if (!root) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+
+    let activeCard: HTMLElement | null = null;
+    const resetCard = (el: HTMLElement | null) => {
+      if (!el) return;
+      el.style.transform = "";
+      el.style.transition = "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)";
+    };
+
+    const handleMove = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      const target = e.target as HTMLElement | null;
+      const card = target?.closest("main article") as HTMLElement | null;
+      if (!card || card.closest("#director")) {
+        if (activeCard) {
+          resetCard(activeCard);
+          activeCard = null;
+        }
+        return;
+      }
+      if (activeCard && activeCard !== card) {
+        resetCard(activeCard);
+      }
+      activeCard = card;
+      const rect = card.getBoundingClientRect();
+      if (rect.width < 40 || rect.height < 40) return;
+      const px = (e.clientX - rect.left) / rect.width - 0.5;
+      const py = (e.clientY - rect.top) / rect.height - 0.5;
+      const rotY = px * 5.2;   // subtle ±2.6° horizontal tilt
+      const rotX = -py * 4.4;  // subtle ±2.2° vertical tilt
+      card.style.transition = "transform 110ms ease-out";
+      card.style.transform = `perspective(1000px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translate3d(0, -3px, 8px)`;
+    };
+
+    const handleLeave = () => {
+      if (activeCard) {
+        resetCard(activeCard);
+        activeCard = null;
+      }
+    };
+
+    root.addEventListener("pointermove", handleMove, { passive: true });
+    root.addEventListener("pointerleave", handleLeave);
+    return () => {
+      root.removeEventListener("pointermove", handleMove);
+      root.removeEventListener("pointerleave", handleLeave);
+      resetCard(activeCard);
+    };
+  }, []);
+
   const currentOpacity = getPositionForIndex(activeSection)?.opacity ?? 0.78;
 
   return (
     <div
       ref={containerRef}
       className={cn(
-        "relative w-full max-w-full overflow-x-clip min-h-screen bg-background text-foreground",
+        "relative w-full max-w-full overflow-x-clip min-h-screen bg-[#f4f7fc] text-foreground",
         className
       )}
     >
+      {/* Full-viewport Three.js 3D Himalayan geospatial backdrop */}
+      <SpatialBackdrop3D scrollProgress={scrollProgress} />
       {/* Top Progress Bar */}
       <div className="fixed top-0 left-0 w-full h-0.5 bg-gradient-to-r from-border/20 via-border/40 to-border/20 z-[60] pointer-events-none">
         <div
@@ -187,54 +242,6 @@ export function ScrollGlobe({
       {/* Optional Sticky/Fixed Header */}
       {header}
 
-      {/* Enhanced Section Navigation with Auto-Hiding Labels */}
-      <nav
-        aria-label={t("nav.sectionNavAria")}
-        className="hidden sm:flex fixed right-3 sm:right-5 lg:right-8 top-1/2 -translate-y-1/2 z-40"
-      >
-        <div className="relative space-y-3 sm:space-y-4 lg:space-y-5">
-          {sections.map((section, index) => (
-            <div key={section.id} className="relative group flex items-center justify-end">
-              {/* Auto-hiding section label + always visible on hover */}
-              <div
-                className={cn(
-                  "nav-label absolute right-6 lg:right-7 top-1/2 -translate-y-1/2 pointer-events-none",
-                  "px-2.5 lg:px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap",
-                  "bg-background/95 backdrop-blur-md border border-border/70 shadow-lg z-50 text-foreground transition-opacity duration-200",
-                  activeSection === index
-                    ? "animate-fadeOut group-hover:!opacity-100 group-hover:[animation:none]"
-                    : "opacity-0 group-hover:opacity-100"
-                )}
-              >
-                {section.badge || `${index + 1}`}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  const target = sectionRefs.current[index];
-                  if (target) {
-                    target.scrollIntoView({ behavior: "smooth", block: "start" });
-                    window.history.replaceState(null, "", `#${section.id}`);
-                  }
-                }}
-                className={cn(
-                  "relative w-2.5 h-2.5 lg:w-3 lg:h-3 rounded-full border-2 transition-all duration-300 hover:scale-125 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
-                  activeSection === index
-                    ? "bg-primary border-primary shadow-md"
-                    : "bg-background/70 border-muted-foreground/40 hover:border-primary/70 hover:bg-primary/15"
-                )}
-                aria-label={`${t("nav.goToSection")} ${section.badge || section.id}`}
-                aria-current={activeSection === index ? "true" : undefined}
-              />
-            </div>
-          ))}
-
-          {/* Connecting hairline rail */}
-          <div className="absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-primary/25 to-transparent -translate-x-1/2 -z-10" />
-        </div>
-      </nav>
-
       {/* Ultra-smooth Fixed Globe with responsive scaling */}
       <div
         className="fixed top-0 left-0 z-10 pointer-events-none will-change-transform transition-[transform,opacity] duration-[1200ms] ease-[cubic-bezier(0.23,1,0.32,1)]"
@@ -250,7 +257,7 @@ export function ScrollGlobe({
       </div>
 
       {/* Dynamic Scroll Sections */}
-      <main className="relative z-20 w-full">
+      <main className="relative z-20 w-full [perspective:1400px]">
         {sections.map((section, index) => (
           <section
             key={section.id}
@@ -259,14 +266,12 @@ export function ScrollGlobe({
               sectionRefs.current[index] = el;
             }}
             className={cn(
-              "relative min-h-screen flex flex-col px-5 sm:px-8 md:px-12 lg:px-16 z-20 scroll-mt-16",
+              "relative flex flex-col px-4 sm:px-8 md:px-12 lg:px-16 z-20 scroll-mt-16",
               index === 0
-                ? "justify-start pt-20 sm:pt-20 lg:pt-20 pb-12 sm:pb-16"
-                : section.id === "services"
-                  ? "justify-center pt-20 sm:pt-24 lg:pt-28 pb-10 sm:pb-12"
-                  : section.id === "events"
-                    ? "justify-center pt-12 sm:pt-14 pb-20 sm:pb-24 lg:pb-28"
-                    : "justify-center py-20 sm:py-24 lg:py-28",
+                ? "justify-start pt-22 sm:pt-24 lg:pt-28 pb-12 sm:pb-16"
+                : section.id === "live-demos"
+                  ? "justify-center py-14 sm:py-18 lg:py-20"
+                  : "justify-center py-16 sm:py-20 lg:py-24",
               "w-full max-w-full",
               section.align === "center" && "items-center text-center",
               section.align === "right" && "items-end text-right",

@@ -343,7 +343,7 @@ export const CorporateCharterSection: React.FC = () => {
                     </div>
 
                     <div className="pt-2 border-t border-white/15">
-                      <span className="text-slate-300 block text-[11px] font-medium">Founder &amp; Director</span>
+                      <span className="text-slate-300 block text-[11px] font-medium">CEO and Director</span>
                       <div className="flex items-center gap-2 mt-1">
                         <div className="w-7 h-7 rounded-full bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-200">
                           <UserCheck className="w-4 h-4" />
@@ -704,7 +704,7 @@ export const CorporateCharterSection: React.FC = () => {
                   <span className="font-semibold text-[#0F2042] sm:text-right">Khatyari, Manoj Vihar, Almora, Uttarakhand 263601</span>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-4 border-b border-slate-200/60 pb-2">
-                  <span className="text-slate-500">Founder &amp; Director:</span>
+                  <span className="text-slate-500">CEO and Director:</span>
                   <span className="font-semibold text-[#0F2042] sm:text-right">Mr. Varun Rawat</span>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-4">

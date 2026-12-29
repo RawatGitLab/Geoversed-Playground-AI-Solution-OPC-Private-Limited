@@ -439,9 +439,8 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
                   </div>
 
                   <div className="pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <span className="text-xs text-slate-300 flex items-center gap-1.5">
-                      <Mail className="w-3.5 h-3.5 text-sky-400" />
-                      Delivers to {PRIMARY_MAILBOX}
+                    <span className="text-xs text-slate-300">
+                      We reply within one working day, Mon–Sat 9 AM–6 PM IST
                     </span>
                     <button
                       type="submit"

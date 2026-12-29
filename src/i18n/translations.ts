@@ -214,7 +214,7 @@ const BASE_TRANSLATIONS: Record<'en' | 'hi' | 'te' | 'mr' | 'bn', Record<BaseTra
     'about.objective.furtherance': 'B. Furtherance (6)',
     'about.statutoryData': 'Official Incorporation Data',
     'about.certificateBtn': 'Certificate',
-    'about.founderTitle': 'Founder & Director',
+    'about.founderTitle': 'CEO and Director',
     'about.founderRole': 'Director & Chief Geospatial Architect',
     'about.registeredOffice': 'Registered Office Address',
 
@@ -359,7 +359,7 @@ const BASE_TRANSLATIONS: Record<'en' | 'hi' | 'te' | 'mr' | 'bn', Record<BaseTra
     'about.objective.furtherance': 'ख. सहायक उद्देश्य (6)',
     'about.statutoryData': 'आधिकारिक निगमन विवरण',
     'about.certificateBtn': 'निगमन प्रमाणपत्र',
-    'about.founderTitle': 'संस्थापक एवं निदेशक',
+    'about.founderTitle': 'सीईओ और निदेशक',
     'about.founderRole': 'निदेशक एवं मुख्य भू-स्थानिक वास्तुकार',
     'about.registeredOffice': 'पंजीकृत कार्यालय का पता',
 
@@ -504,7 +504,7 @@ const BASE_TRANSLATIONS: Record<'en' | 'hi' | 'te' | 'mr' | 'bn', Record<BaseTra
     'about.objective.furtherance': 'B. సహాయక లక్ష్యాలు (6)',
     'about.statutoryData': 'అధికారిక ఇన్కార్పొరేషన్ డేటా',
     'about.certificateBtn': 'సర్టిఫికేట్',
-    'about.founderTitle': 'వ్యవస్థాపకుడు & డైరెక్టర్',
+    'about.founderTitle': 'సీఈఓ మరియు డైరెక్టర్',
     'about.founderRole': 'డైరెక్టర్ & చీఫ్ జియోస్పేషియల్ ఆర్కిటెక్ట్',
     'about.registeredOffice': 'రిజిస్టర్డ్ కార్యాలయ చిరునామా',
 
@@ -649,7 +649,7 @@ const BASE_TRANSLATIONS: Record<'en' | 'hi' | 'te' | 'mr' | 'bn', Record<BaseTra
     'about.objective.furtherance': 'B. पूरक उद्दिष्टे (6)',
     'about.statutoryData': 'अधिकृत नोंदणी तपशील',
     'about.certificateBtn': 'प्रमाणपत्र',
-    'about.founderTitle': 'संस्थापक आणि संचालक',
+    'about.founderTitle': 'सीईओ आणि संचालक',
     'about.founderRole': 'संचालक व मुख्य भू-स्थानिक वास्तुविशारद',
     'about.registeredOffice': 'नोंदणीकृत कार्यालयाचा पत्ता',
 
@@ -794,7 +794,7 @@ const BASE_TRANSLATIONS: Record<'en' | 'hi' | 'te' | 'mr' | 'bn', Record<BaseTra
     'about.objective.furtherance': 'খ. সহায়ক উদ্দেশ্যসমূহ (৬)',
     'about.statutoryData': 'অফিসিয়াল অন্তর্ভুক্তি তথ্য',
     'about.certificateBtn': 'সনদপত্র',
-    'about.founderTitle': 'প্রতিষ্ঠাতা ও পরিচালক',
+    'about.founderTitle': 'সিইও এবং পরিচালক',
     'about.founderRole': 'পরিচালক ও প্রধান ভূ-স্থানিক স্থপতি',
     'about.registeredOffice': 'নিবন্ধিত কার্যালয়ের ঠিকানা',
 

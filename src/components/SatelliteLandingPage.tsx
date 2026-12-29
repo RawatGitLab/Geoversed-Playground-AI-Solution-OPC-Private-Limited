@@ -95,16 +95,18 @@ export const SatelliteLandingPage: React.FC<SatelliteLandingPageProps> = ({
       '(prefers-reduced-motion: reduce)'
     ).matches;
 
-    const targetCenter: [number, number] = isMobileViewport
-      ? [23.5, 80.5]
-      : [25.0, 79.0];
-    const targetZoom = isMobileViewport ? 4 : 5;
+    // Target extent matching reference view (Almora HQ, Lake Mansarovar, Delhi NCR)
+    const targetCenter: [number, number] = [29.6, 79.14];
+    const targetBounds = L.latLngBounds([27.85, 75.62], [31.35, 82.66]);
+    const defaultTargetZoom = isMobileViewport ? 6 : window.innerWidth < 1100 ? 7 : 8;
     const worldCenter: [number, number] = [20, 15];
     const worldZoom = isMobileViewport ? 1 : 2;
 
     const map = L.map(container, {
       center: prefersReducedMotion ? targetCenter : worldCenter,
-      zoom: prefersReducedMotion ? targetZoom : worldZoom,
+      zoom: prefersReducedMotion ? defaultTargetZoom : worldZoom,
+      zoomSnap: 1,
+      zoomDelta: 1,
       minZoom: 1,
       maxZoom: 17,
       zoomControl: false,
@@ -113,18 +115,34 @@ export const SatelliteLandingPage: React.FC<SatelliteLandingPageProps> = ({
       fadeAnimation: false,
     });
 
+    const getIntegerTargetZoom = () => {
+      const size = map.getSize();
+      if (size.x > 0 && size.y > 0) {
+        const boundsZoom = Math.floor(map.getBoundsZoom(targetBounds, false));
+        if (Number.isFinite(boundsZoom)) {
+          return Math.min(8, Math.max(5, boundsZoom));
+        }
+      }
+      return defaultTargetZoom;
+    };
+
+    if (prefersReducedMotion) {
+      map.setView(targetCenter, getIntegerTargetZoom(), { animate: false });
+    }
+
     mapInstanceRef.current = map;
 
-    // Satellite Imagery Tile Layer (Esri World Imagery)
-    const satelliteLayer = L.tileLayer(
+    // Satellite Imagery Tile Layer (Esri World Imagery — integer zoom levels only)
+    L.tileLayer(
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
       {
         attribution: 'Esri World Imagery',
         minZoom: 1,
-        maxZoom: 18,
+        maxNativeZoom: 17,
+        maxZoom: 17,
         keepBuffer: 6,
         updateWhenIdle: false,
-        updateWhenZooming: true,
+        updateWhenZooming: false,
       }
     ).addTo(map);
 
@@ -217,7 +235,6 @@ export const SatelliteLandingPage: React.FC<SatelliteLandingPageProps> = ({
     const handleIntroMoveEnd = () => {
       if (isDisposed || mapInstanceRef.current !== map) return;
       map.invalidateSize({ animate: false });
-      satelliteLayer.redraw();
       settleTimer = window.setTimeout(() => {
         if (isDisposed || mapInstanceRef.current !== map) return;
         map.invalidateSize({ animate: false });
@@ -238,22 +255,24 @@ export const SatelliteLandingPage: React.FC<SatelliteLandingPageProps> = ({
           Number.isFinite(currentCenter.lng) &&
           Number.isFinite(map.getZoom());
 
+        const fittedZoom = getIntegerTargetZoom();
+
         if (!canFly) {
-          map.setView(targetCenter, targetZoom, { animate: false });
+          map.setView(targetCenter, fittedZoom, { animate: false });
           handleIntroMoveEnd();
           return;
         }
 
         try {
           map.once('moveend', handleIntroMoveEnd);
-          map.flyTo(targetCenter, targetZoom, {
+          map.flyTo(targetCenter, fittedZoom, {
             animate: true,
             duration: 2.5,
             easeLinearity: 0.25,
           });
         } catch {
           map.off('moveend', handleIntroMoveEnd);
-          map.setView(targetCenter, targetZoom, { animate: false });
+          map.setView(targetCenter, fittedZoom, { animate: false });
           handleIntroMoveEnd();
         }
       }, 750);

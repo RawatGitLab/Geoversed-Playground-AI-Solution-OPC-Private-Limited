@@ -46,18 +46,26 @@ const ShareModal = lazy(() =>
   import("./components/ShareModal").then((m) => ({ default: m.ShareModal }))
 );
 
+export type ContactSubjectOption =
+  | "Web GIS Portal"
+  | "GIS Training"
+  | "Remote Sensing / LULC"
+  | "AI Solution"
+  | "Other";
+
+function mapServiceToSubject(service?: ServiceItem): ContactSubjectOption {
+  if (!service) return "Web GIS Portal";
+  if (["02", "11", "12"].includes(service.id)) return "GIS Training";
+  if (["05", "06", "07", "09"].includes(service.id)) return "Remote Sensing / LULC";
+  if (service.id === "10") return "AI Solution";
+  if (["01", "03", "04", "08"].includes(service.id)) return "Web GIS Portal";
+  return "Other";
+}
+
 export default function App() {
-  const [hasEnteredWebsite, setHasEnteredWebsite] = useState<boolean>(() => {
-    const initialHash = window.location.hash || "";
-    return (
-      initialHash.startsWith("#events/") ||
-      initialHash.startsWith("#event/") ||
-      initialHash === "#privacy" ||
-      initialHash === "#terms" ||
-      initialHash === "#sitemap" ||
-      initialHash === "#share"
-    );
-  });
+  // Always land directly on the main hero section; Satellite Map stays reachable via navigation link
+  const [hasEnteredWebsite, setHasEnteredWebsite] = useState<boolean>(true);
+  const [contactSubject, setContactSubject] = useState<ContactSubjectOption>("Web GIS Portal");
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [isQuoteOpen, setIsQuoteOpen] = useState(false);
   const [selectedService, setSelectedService] = useState<ServiceItem | null>(null);
@@ -101,9 +109,23 @@ export default function App() {
     return () => window.removeEventListener("hashchange", handleHash);
   }, []);
 
-  const handleOpenQuote = (service?: ServiceItem) => {
+  const scrollToContactWithSubject = (subject: ContactSubjectOption) => {
+    setContactSubject(subject);
+    setDetailService(null);
+    setIsQuoteOpen(false);
+    setHasEnteredWebsite(true);
+    window.setTimeout(() => {
+      const el = document.getElementById("contact");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.history.replaceState(null, "", "#contact");
+      }
+    }, 40);
+  };
+
+  const handleOpenQuote = (service?: ServiceItem, explicitSubject?: ContactSubjectOption) => {
     setSelectedService(service || null);
-    setIsQuoteOpen(true);
+    scrollToContactWithSubject(explicitSubject || mapServiceToSubject(service));
   };
 
   const handleOpenDetails = (service: ServiceItem) => {
@@ -138,9 +160,9 @@ export default function App() {
   const handleReturnToSatellite = () => {
     window.history.replaceState(null, "", window.location.pathname);
     setHasEnteredWebsite(false);
+    window.scrollTo({ top: 0, behavior: "auto" });
   };
 
-  // Preserve the exact existing Satellite Landing Page gateway unchanged
   if (!hasEnteredWebsite) {
     return (
       <MotionConfig reducedMotion="user">
@@ -154,7 +176,7 @@ export default function App() {
       <ScrollWebsiteLayout
         header={
           <Header
-            onOpenQuote={() => handleOpenQuote()}
+            onOpenQuote={() => handleOpenQuote(undefined, "Web GIS Portal")}
             onOpenSitemap={() => setIsSitemapOpen(true)}
             onOpenShare={() => setIsShareOpen(true)}
             onReturnToSatellite={handleReturnToSatellite}
@@ -166,12 +188,15 @@ export default function App() {
             onOpenTerms={() => setIsTermsOpen(true)}
             onOpenSitemap={() => setIsSitemapOpen(true)}
             onOpenShare={() => setIsShareOpen(true)}
+            onReturnToSatellite={handleReturnToSatellite}
           />
         }
         onOpenQuote={handleOpenQuote}
         onOpenServiceDetails={handleOpenDetails}
         onSelectEvent={handleSelectEvent}
         onReturnToSatellite={handleReturnToSatellite}
+        selectedSubject={contactSubject}
+        onSubjectChange={setContactSubject}
       />
 
       {/* Event Detail Modal */}
@@ -186,7 +211,7 @@ export default function App() {
         </Suspense>
       )}
 
-      {/* Quote Request Modal */}
+      {/* Legacy Quote Request Modal (fallback if triggered) */}
       {isQuoteOpen && (
         <Suspense fallback={null}>
           <QuoteModal
@@ -252,9 +277,12 @@ export default function App() {
         </Suspense>
       )}
 
-      {/* Floating WhatsApp Quick Contact Widget */}
+      {/* Desktop WhatsApp button + Mobile sticky bottom action bar */}
       <Suspense fallback={null}>
-        <WhatsAppFloatingButton onOpenShare={() => setIsShareOpen(true)} />
+        <WhatsAppFloatingButton
+          onOpenShare={() => setIsShareOpen(true)}
+          onGetQuote={() => handleOpenQuote(undefined, "Web GIS Portal")}
+        />
       </Suspense>
     </MotionConfig>
   );

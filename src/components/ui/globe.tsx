@@ -443,12 +443,12 @@ export default function Globe({ className, config }: GlobeProps) {
           theta: GLOBE_THETA,
           dark: 0,
           diffuse: 1.15,
-          mapSamples: 14000,
+          mapSamples: 16000,
           mapBrightness: 5.5,
           baseColor: [0.95, 0.97, 1],
           markerColor: [0.15, 0.39, 0.92],
           glowColor: [0.85, 0.92, 1],
-          opacity: 0.92,
+          opacity: 1,
           markers: config?.markers ?? DEFAULT_MARKERS,
           arcs: config?.arcs ?? [],
           ...config,
@@ -550,7 +550,7 @@ export default function Globe({ className, config }: GlobeProps) {
       <svg
         viewBox="0 0 100 100"
         className="absolute inset-0 w-full h-full pointer-events-none"
-        style={{ zIndex: 20 }}
+        style={{ zIndex: 20, transform: "rotate(23.44deg)", transformOrigin: "50% 50%" }}
         aria-hidden="true"
       >
         <defs>
@@ -707,7 +707,7 @@ export default function Globe({ className, config }: GlobeProps) {
       <svg
         viewBox="0 0 100 100"
         className="absolute inset-0 w-full h-full pointer-events-none"
-        style={{ zIndex: 0 }}
+        style={{ zIndex: 0, transform: "rotate(23.44deg)", transformOrigin: "50% 50%" }}
         aria-hidden="true"
       >
         <defs>
@@ -775,9 +775,12 @@ export default function Globe({ className, config }: GlobeProps) {
         />
       </svg>
 
-      {/* Earth Sphere */}
+      {/* Earth Sphere (23.44° axial tilt) */}
       {webglUnavailable ? (
-        <div className="relative z-10 flex items-center justify-center w-full h-full">
+        <div
+          className="relative z-10 flex items-center justify-center w-full h-full"
+          style={{ transform: "rotate(23.44deg)", transformOrigin: "50% 50%" }}
+        >
           <svg viewBox="0 0 200 200" className="w-full h-full text-slate-400/25">
             <defs>
               <radialGradient id="globeFallbackGrad" cx="40%" cy="35%" r="65%">
@@ -800,6 +803,7 @@ export default function Globe({ className, config }: GlobeProps) {
         <canvas
           ref={canvasRef}
           className="relative z-10 w-full h-full opacity-0 transition-opacity duration-700 [contain:layout_paint_size]"
+          style={{ transform: "rotate(23.44deg)", transformOrigin: "50% 50%" }}
         />
       )}
     </div>

@@ -1,143 +1,79 @@
-import React, { useState } from 'react';
-import { MessageCircle, X, Share2 } from 'lucide-react';
+import React from 'react';
+import { MessageCircle, Phone, FileText } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 
 interface WhatsAppFloatingButtonProps {
   onOpenShare?: () => void;
+  onGetQuote?: () => void;
 }
 
-export const WhatsAppFloatingButton: React.FC<WhatsAppFloatingButtonProps> = ({ onOpenShare }) => {
+export const WhatsAppFloatingButton: React.FC<WhatsAppFloatingButtonProps> = ({
+  onGetQuote,
+}) => {
   const { t } = useLanguage();
-  const [isOpen, setIsOpen] = useState(false);
   const phoneNumber = '918273753398';
-  const displayPhone = '+91 8273753398';
-  const siteUrl = 'https://geoversed-playground-ai-solution-opc.netlify.app/?v=logo';
-
   const defaultMessage = t('wa.defaultMsg');
   const whatsappChatUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(defaultMessage)}`;
 
-  const whatsappShareUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(siteUrl)}`;
+  const handleQuoteClick = () => {
+    if (onGetQuote) {
+      onGetQuote();
+      return;
+    }
+    const el = document.getElementById('contact');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.history.replaceState(null, '', '#contact');
+    }
+  };
 
   return (
-    <div
-      id="whatsapp-floating-widget"
-      className="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40 flex flex-col items-start gap-2 select-none"
-    >
-      {/* Quick Popup Card */}
-      {isOpen && (
-        <div
-          className="bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-4 w-[280px] sm:w-80 max-w-[calc(100vw-32px)] animate-in slide-in-from-bottom-3 duration-200"
-          role="dialog"
-          aria-label={t('wa.title')}
+    <>
+      {/* Desktop: Single clean WhatsApp button only, positioned clear of footer text */}
+      <a
+        id="whatsapp-floating-widget"
+        href={whatsappChatUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with GEOVERSED on WhatsApp (+91 82737 53398)"
+        title="WhatsApp: +91 82737 53398"
+        className="hidden md:flex fixed bottom-6 left-6 z-40 items-center justify-center w-12 h-12 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16A34A] focus-visible:ring-offset-2"
+      >
+        <MessageCircle className="w-6 h-6 fill-current" aria-hidden="true" />
+      </a>
+
+      {/* Mobile: Sticky bottom action bar (Call · WhatsApp · Get Quote) with 48px touch targets */}
+      <nav
+        aria-label="Quick contact actions"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-background/98 backdrop-blur-md border-t border-border shadow-[0_-4px_20px_rgba(15,23,42,0.08)] grid grid-cols-3 divide-x divide-border/70 pb-[env(safe-area-inset-bottom)]"
+      >
+        <a
+          href="tel:+918273753398"
+          aria-label="Call +91 82737 53398"
+          className="flex items-center justify-center gap-1.5 min-h-[48px] text-xs font-semibold text-foreground hover:bg-muted active:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50"
         >
-          {/* Header */}
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-xs">
-                <MessageCircle className="w-4 h-4 fill-current" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-slate-900 font-['Poppins']">
-                  {t('wa.title')}
-                </h4>
-                <p className="text-[10px] text-emerald-600 font-medium flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  {t('wa.online')}
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setIsOpen(false)}
-              className="p-1 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
-              aria-label={t('wa.closeAria')}
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Body */}
-          <div className="py-3 space-y-2.5">
-            <div className="bg-[#E7FFDB] rounded-xl p-3 text-xs text-[#075E54] border border-[#25D366]/20">
-              <p className="font-semibold text-[11px] mb-0.5">{t('wa.teamName')}</p>
-              <p className="text-[11px] leading-relaxed text-slate-700">
-                {t('wa.greeting')}
-              </p>
-              <div className="mt-1 text-[10px] text-slate-500 font-medium">
-                {t('wa.direct')} {displayPhone}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-2 pt-1">
-              <a
-                href={whatsappChatUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-semibold py-2.5 px-4 rounded-xl shadow-xs transition-colors cursor-pointer font-['Poppins']"
-              >
-                <MessageCircle className="w-4 h-4 fill-current" />
-                <span>{t('wa.chatDirect')}</span>
-              </a>
-
-              <a
-                href={whatsappShareUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold py-2 px-3 rounded-xl transition-colors cursor-pointer font-['Poppins']"
-                title={t('wa.sharePreview')}
-              >
-                <Share2 className="w-3.5 h-3.5 text-blue-600" />
-                <span>{t('wa.sharePreview')}</span>
-              </a>
-            </div>
-          </div>
-
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
-            <span>{t('wa.locationShort')}</span>
-            {onOpenShare && (
-              <button
-                type="button"
-                onClick={() => {
-                  setIsOpen(false);
-                  onOpenShare();
-                }}
-                className="text-blue-600 hover:underline font-semibold cursor-pointer"
-              >
-                {t('wa.viewSocialCard')}
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Floating Action Button */}
-      <div className="flex items-center gap-2">
+          <Phone className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+          <span>Call</span>
+        </a>
+        <a
+          href={whatsappChatUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="WhatsApp +91 82737 53398"
+          className="flex items-center justify-center gap-1.5 min-h-[48px] text-xs font-semibold text-[#15803D] hover:bg-emerald-50 active:bg-emerald-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-600/50"
+        >
+          <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>WhatsApp</span>
+        </a>
         <button
           type="button"
-          onClick={() => setIsOpen(!isOpen)}
-          className="group relative flex items-center justify-center w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 active:scale-95 cursor-pointer ring-4 ring-emerald-400/30"
-          aria-label={t('wa.openAria')}
-          title={t('wa.openAria')}
+          onClick={handleQuoteClick}
+          className="flex items-center justify-center gap-1.5 min-h-[48px] text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/90 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70"
         >
-          <MessageCircle className="w-7 h-7 fill-current transition-transform group-hover:scale-110" />
-
-          {/* Pulse notification badge */}
-          <span className="absolute top-0 right-0 w-3.5 h-3.5 bg-emerald-300 rounded-full border-2 border-white animate-ping" />
-          <span className="absolute top-0 right-0 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-white" />
+          <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>Get Quote</span>
         </button>
-
-        {/* Small collapsed label badge */}
-        {!isOpen && (
-          <button
-            type="button"
-            onClick={() => setIsOpen(true)}
-            className="hidden sm:inline-flex items-center gap-1.5 bg-white/95 md:backdrop-blur-sm border border-slate-200/80 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-800 shadow-md hover:bg-slate-50 transition-colors cursor-pointer font-['Poppins']"
-          >
-            <span className="w-2 h-2 rounded-full bg-[#25D366] animate-pulse" />
-            <span>{t('wa.supportBadge')}</span>
-          </button>
-        )}
-      </div>
-    </div>
+      </nav>
+    </>
   );
 };

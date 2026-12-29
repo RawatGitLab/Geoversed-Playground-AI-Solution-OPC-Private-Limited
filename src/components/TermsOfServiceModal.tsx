@@ -713,11 +713,11 @@ export const TermsOfServiceModal: React.FC<TermsOfServiceModalProps> = ({
                 </div>
                 <div className="flex items-center gap-2">
                   <Phone className="w-4 h-4 text-[#B3864B] shrink-0" />
-                  <span>Phone: <a href="tel:8273753398" className="text-white hover:underline">8273753398</a></span>
+                  <span>Phone: <a href="tel:+918273753398" className="text-white hover:underline">+91 82737 53398</a></span>
                 </div>
               </div>
               <div className="pt-2 border-t border-white/10 text-slate-400 space-y-1 text-[11px]">
-                <p><strong>Founder & Director:</strong> Varun Rawat, Director & Chief Geospatial Architect</p>
+                <p><strong>CEO and Director:</strong> Varun Rawat, Director & Chief Geospatial Architect</p>
                 <p><strong>Corporate Status:</strong> One Person Company (OPC), Limited by Shares</p>
                 <p><strong>Incorporation:</strong> Companies Act, 2013, Ministry of Corporate Affairs, Government of India</p>
                 <p><strong>Hours:</strong> Monday – Saturday, 9:00 AM – 6:00 PM IST</p>

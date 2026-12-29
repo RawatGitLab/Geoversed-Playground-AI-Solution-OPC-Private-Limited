@@ -245,8 +245,8 @@ A big thank you to the District Administration Almora and SSJ University for org
     title: 'Capacity building among diverse group of 30+ PWD officers',
     date: '2026-02-13',
     category: 'Training',
-    location: 'Trishul Hall, Administrative Training Institute, Nainital, Uttarakhsnd India',
-    summary: 'Formalization of a bilateral Memorandum of Understanding (MoU) between GEOVERSED and academic faculties to advance spatial AI and student field research.',
+    location: 'Trishul Hall, Administrative Training Institute, Nainital, Uttarakhand, India',
+    summary: 'A one-day hands-on GIS and Remote Sensing workshop at ATI Nainital for 30+ Public Works Department (PWD) officers, covering QGIS, ArcGIS, floodplain mapping, and road network optimization.',
     description: `🌟 Sharing the Success of Our One-Day GIS Workshop at ATI Nainital!🌟
 
 What an incredible day it was! 👏 On this vibrant occasion at the prestigious Dr. Raghunandan Singh Tolia Uttarakhand Academy of Administration (ATI Nainital) – the apex training hub for government officers in Uttarakhand [1][2] – we conducted a power-packed One-Day Workshop on GIS and Remote Sensing Applications exclusively for government officers from the Public Works Department (PWD). 🏗️📊 As a seasoned GIS expert with hands-on experience in spatial data infrastructure projects like the Sri Lanka National Spatial Data Infrastructure and Uttarakhand SDI, I had the honor of leading the sessions! 😊
@@ -290,7 +290,7 @@ Feeling deeply grateful for this opportunity to contribute to Uttarakhand's deve
     title: 'Springshed Management & Climate Adaptation',
     date: '2026-08-06',
     category: 'Workshop',
-    location: 'CDO Office Vikash Bhawan Almora, Uttarakhsnd India',
+    location: 'CDO Office Vikash Bhawan Almora, Uttarakhand, India',
     summary: 'Attended a CHIRAG/Tata Trusts springshed management workshop in Almora (6 Aug 2026) on GIS mapping, community-led climate adaptation, and CHIRAG nine step springshed approach, climate-resilient himalaya ecosystems.',
     description: `🌊 Springshed Management & Climate Adaptation Workshop — Almora Uttarakhand India 🏔️
 
@@ -334,10 +334,10 @@ Pre-Feasibility ➡️ Baseline Survey ➡️ Village Institutions ➡️ Capaci
 
   {
     id: '5. Uttarakhand Forestry Institute',
-    title: 'Hands on training on Apllication of GIS and Remote Sensing in Forestry.',
+    title: 'Hands on training on Application of GIS and Remote Sensing in Forestry.',
     date: '2026-09-16',
     category: 'Guest Lecture',
-    location: 'Uttarakhand Forestry Training and Achedmy',
+    location: 'Uttarakhand Forestry Training Academy, Haldwani',
     summary: 'Guest Lecturer at Uttarakhand Forestry Training Academy, Haldwani on 16 Sept 2026, delivering a session on "Application of Web-based GIS" to Forest Range Officers (Probationers) from Meghalaya, Mizoram, Madhya Pradesh & J&K — covering GIS/Web GIS for forest & water conservation.',
     description: `🌲📢 Honoured to be invited as a Guest Lecturer! 🎓💻
 
@@ -584,11 +584,11 @@ The future of farming is smart, precise and sustainable! 🌿🚀`,
 
 {
     id: '10. HNB Garwal University May2024',
-    title: 'Guest Lecture at HNB Garwal University Tehri, Uttarakhand India',
+    title: 'Guest Lecture at HNB Garhwal University, Tehri, Uttarakhand, India',
     date: '2025-11-13',
     category: 'Guest Lecture',
-    location: 'HNB Garwal University Tehri, Uttarakhand, India',
-    summary: '🌄🎓 Sharing Geospatial Knowledge in the Remote Sendsing and GIS Tools, Technology and Research Methodology Course, HNBGU 🗺️✨',
+    location: 'HNB Garhwal University, Tehri, Uttarakhand, India',
+    summary: 'Resource Person session on Remote Sensing and GIS tools, QGIS workflows, and research methodology for scholars at HNB Garhwal University.',
     description: `I’m honoured and delighted to have been invited as a Resource Person for the Ten Days Research Methodology Course for Ph.D., M.Phil. and Post-Doctoral Scholars in Social Sciences 📚🔬
 
 🏛️ Organised by: Department of Defence, Strategic and Geo-political Studies, S.R.T. Campus, Tehri Garhwal, Hemvati Nandan Bahuguna Garhwal University 🇮🇳
@@ -619,7 +619,7 @@ Social science research increasingly depends on where things happen, not just wh
 
 A heartfelt thank you to:
 🌸 The Department of Defence, Strategic and Geo-political Studies, HNBGU, for the invitation and hospitality
-🌸 Dr. Anil Kumar Meena, Organising Secretary, and the entire organising team [please verify and add Course Director / Head of Department names] 👏
+🌸 Dr. Anil Kumar Meena, Organising Secretary, and the entire organising team 👏
 🌸 ICSSR, New Delhi, for supporting research capacity-building across India 🇮🇳
 🌸 Every participant, for your energy, questions and curiosity. You made the session truly special! 💫
 

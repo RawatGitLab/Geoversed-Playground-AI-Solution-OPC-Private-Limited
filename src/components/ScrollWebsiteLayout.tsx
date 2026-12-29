@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -8,10 +8,8 @@ import {
   ChevronDown,
   ExternalLink,
   FileText,
-  Globe2,
   Image as ImageIcon,
   Linkedin,
-  Github,
   Loader2,
   Mail,
   MapPin,
@@ -23,6 +21,7 @@ import {
   Video,
 } from "lucide-react";
 import { ScrollGlobe, type ScrollGlobeSection, type ScrollGlobePosition } from "@/components/ui/landing-page";
+import { VisitingCard } from "@/components/VisitingCard";
 import {
   COMPANY_INFO,
   CORE_SERVICES,
@@ -61,11 +60,15 @@ import {
 } from "@/i18n/contentTranslations";
 import { cn } from "@/lib/utils";
 import { LinkedInUpdatesSection } from "@/components/LinkedInUpdatesSection";
+import { CountUpStat } from "@/components/CountUpStat";
+import { Reveal } from "@/components/Reveal";
+import type { ContactSubjectOption } from "@/App";
 
 import visionBannerImg from "@/assets/images/about_vision_banner_1797139420771.jpg";
 import missionBannerImg from "@/assets/images/about_mission_banner_1797139421546.jpg";
-import objectivesBannerImg from "@/assets/images/about_objectives_banner_1797139422482.jpg";
 import directorPhotoImg from "@/assets/My Photo/my.jpeg";
+import uttarakhandGeoportalImg from "@/assets/Projects/Uttarakhand-Geoportal.png";
+import almoraGisImg from "@/assets/Projects/Almora.png";
 
 import service1Banner from "@/assets/images/service_1_banner_1789822361499.webp";
 import service2Banner from "@/assets/images/service_2_banner_1789920757626.webp";
@@ -251,24 +254,35 @@ const CORE_OBJECTS_SUMMARY = [
 ];
 
 const GLOBE_POSITIONS: ScrollGlobePosition[] = [
-  { top: "50%", left: "76%", scale: 1.32, opacity: 0.88 }, // Home / Hero
-  { top: "24%", left: "50%", scale: 0.92, opacity: 0.55 }, // About
-  { top: "24%", left: "86%", scale: 1.5, opacity: 0.52 }, // Services
-  { top: "50%", left: "14%", scale: 1.08, opacity: 0.48 }, // Events
-  { top: "50%", left: "50%", scale: 1.65, opacity: 0.34 }, // Projects
-  { top: "26%", left: "84%", scale: 1.05, opacity: 0.52 }, // Insights
-  { top: "50%", left: "16%", scale: 1.12, opacity: 0.46 }, // Director
-  { top: "50%", left: "84%", scale: 1.2, opacity: 0.44 }, // Corporate Charter
-  { top: "50%", left: "50%", scale: 1.72, opacity: 0.32 }, // Contact
+  { top: "48%", left: "78%", scale: 1.15, opacity: 1 }, // 0: Home / Hero
+  { top: "50%", left: "50%", scale: 1.05, opacity: 0.85 }, // 1: See It Live
+  { top: "24%", left: "50%", scale: 0.92, opacity: 0.88 }, // 2: About
+  { top: "24%", left: "86%", scale: 1.18, opacity: 0.85 }, // 3: Services
+  { top: "50%", left: "14%", scale: 1.02, opacity: 0.85 }, // 4: Events
+  { top: "50%", left: "50%", scale: 1.15, opacity: 0.78 }, // 5: Projects
+  { top: "26%", left: "84%", scale: 1.02, opacity: 0.85 }, // 6: Insights
+  { top: "50%", left: "16%", scale: 1.05, opacity: 0.85 }, // 7: Director
+  { top: "50%", left: "84%", scale: 1.1, opacity: 0.85 }, // 8: Corporate Charter
+  { top: "50%", left: "50%", scale: 1.2, opacity: 0.82 }, // 9: Contact
+];
+
+const CONTACT_SUBJECT_OPTIONS: ContactSubjectOption[] = [
+  "Web GIS Portal",
+  "GIS Training",
+  "Remote Sensing / LULC",
+  "AI Solution",
+  "Other",
 ];
 
 export interface ScrollWebsiteLayoutProps {
   header: React.ReactNode;
   footer: React.ReactNode;
-  onOpenQuote: (service?: ServiceItem) => void;
+  onOpenQuote: (service?: ServiceItem, explicitSubject?: ContactSubjectOption) => void;
   onOpenServiceDetails: (service: ServiceItem) => void;
   onSelectEvent: (event: EventItem) => void;
   onReturnToSatellite: () => void;
+  selectedSubject: ContactSubjectOption;
+  onSubjectChange: (subject: ContactSubjectOption) => void;
 }
 
 export const ScrollWebsiteLayout: React.FC<ScrollWebsiteLayoutProps> = ({
@@ -277,6 +291,8 @@ export const ScrollWebsiteLayout: React.FC<ScrollWebsiteLayoutProps> = ({
   onOpenQuote,
   onOpenServiceDetails,
   onSelectEvent,
+  selectedSubject,
+  onSubjectChange,
   onReturnToSatellite,
 }) => {
   const { t, language, locale } = useLanguage();
@@ -334,12 +350,24 @@ export const ScrollWebsiteLayout: React.FC<ScrollWebsiteLayoutProps> = ({
   const hiddenContactFormRef = useRef<HTMLFormElement>(null);
   const [contactSent, setContactSent] = useState(false);
   const [contactLoading, setContactLoading] = useState(false);
+  const [contactError, setContactError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{
+    name?: string;
+    email?: string;
+    message?: string;
+  }>({});
   const [contactData, setContactData] = useState({
     name: "",
     email: "",
-    subject: "",
+    subject: selectedSubject as string,
     message: "",
   });
+
+  useEffect(() => {
+    setContactData((prev) => ({ ...prev, subject: selectedSubject }));
+    setContactSent(false);
+    setContactError(null);
+  }, [selectedSubject]);
 
   const filteredServices = useMemo(() => {
     if (serviceView === "all") return localizedServices;
@@ -418,10 +446,31 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setContactError(null);
+
+    const nextErrors: { name?: string; email?: string; message?: string } = {};
+    if (contactData.name.trim().length < 2) {
+      nextErrors.name = "Please enter your full name (at least 2 characters).";
+    }
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactData.email.trim());
+    if (!emailOk) {
+      nextErrors.email = "Please enter a valid email address.";
+    }
+    if (contactData.message.trim().length < 10) {
+      nextErrors.message = "Please include a brief summary of your requirement (at least 10 characters).";
+    }
+
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      return;
+    }
+
     setContactLoading(true);
+    let delivered = false;
 
     try {
       hiddenContactFormRef.current?.submit();
+      delivered = true;
     } catch {
       // Ignore native bridge error
     }
@@ -429,55 +478,64 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
     try {
       const netlifyParams = new URLSearchParams();
       netlifyParams.append("form-name", "contact-inquiry");
-      netlifyParams.append("name", contactData.name);
-      netlifyParams.append("email", contactData.email);
+      netlifyParams.append("name", contactData.name.trim());
+      netlifyParams.append("email", contactData.email.trim());
       netlifyParams.append("subject", contactData.subject);
-      netlifyParams.append("message", contactData.message);
+      netlifyParams.append("message", contactData.message.trim());
       netlifyParams.append("recipient_mailbox", PRIMARY_MAILBOX);
       netlifyParams.append("recipient_secondary", CC_MAILBOX);
-      await fetch("/", {
+      const res = await fetch("/", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: netlifyParams.toString(),
       });
+      if (res.ok) delivered = true;
     } catch {
       // Ignored in non-Netlify environments
     }
 
     const payload = {
       _subject: mailSubject,
-      _replyto: contactData.email,
+      _replyto: contactData.email.trim(),
       _captcha: "false",
       _template: "table",
       recipient_target: `${CC_MAILBOX}, ${PRIMARY_MAILBOX}`,
-      sender_name: contactData.name,
-      sender_email: contactData.email,
+      sender_name: contactData.name.trim(),
+      sender_email: contactData.email.trim(),
       subject: contactData.subject,
-      message: contactData.message,
+      message: contactData.message.trim(),
       submitted_at: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
     };
 
     try {
-      await fetch(`https://formsubmit.co/ajax/${CC_MAILBOX}`, {
+      const res1 = await fetch(`https://formsubmit.co/ajax/${CC_MAILBOX}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ ...payload, _cc: PRIMARY_MAILBOX }),
       });
+      if (res1.ok) delivered = true;
     } catch {
-      // Handled gracefully
+      // Handled below
     }
 
     try {
-      await fetch(`https://formsubmit.co/ajax/${PRIMARY_MAILBOX}`, {
+      const res2 = await fetch(`https://formsubmit.co/ajax/${PRIMARY_MAILBOX}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ ...payload, _cc: CC_MAILBOX }),
       });
+      if (res2.ok) delivered = true;
     } catch {
-      // Handled gracefully
+      // Handled below
     } finally {
       setContactLoading(false);
-      setContactSent(true);
+      if (delivered) {
+        setContactSent(true);
+      } else {
+        setContactError(
+          "We could not submit the form automatically right now. Please send your inquiry directly via email or WhatsApp below."
+        );
+      }
     }
   };
 
@@ -502,298 +560,302 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
   };
 
   const sections: ScrollGlobeSection[] = [
-    // 1. HERO
+    // 1. HERO + PROOF STRIP
     {
       id: "home",
       badge: t("badge.welcome"),
       align: "left",
       widthClass: "max-w-[1280px] mx-auto",
       content: (
-        <div className="max-w-2xl lg:max-w-3xl text-left">
-          <div className="text-xs sm:text-sm font-medium text-muted-foreground mb-5 flex flex-wrap items-center gap-2">
-            <span>{t("hero.companyLine")}</span>
-            <span aria-hidden="true">·</span>
-            <span>{t("hero.locationLine")}</span>
-          </div>
+        <div className="max-w-3xl text-left">
+          <p className="text-xs sm:text-sm font-medium text-primary mb-4">
+            GEOVERSED Playground AI Solution (OPC) Pvt. Ltd. · Almora, Uttarakhand
+          </p>
 
           <h1
             id="hero-main-heading"
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.06] tracking-tight text-balance mb-6 bg-gradient-to-r from-foreground via-foreground to-foreground/75 bg-clip-text text-transparent"
+            className="text-4xl sm:text-5xl md:text-6xl font-bold leading-[1.08] tracking-tight text-balance text-foreground mb-5"
           >
-            {t("hero.heading1")}
+            Digital GIS and AI Solutions for{" "}
+            <span className="text-primary">Himalayan Governance</span>
           </h1>
 
-          <p className="text-lg sm:text-xl md:text-2xl font-medium text-muted-foreground leading-snug tracking-tight mb-5 text-balance">
-            {t("hero.heading2")}
+          <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-[60ch] mb-8">
+            We build Web-GIS platforms, spatial intelligence tools, and capacity-building programmes for government departments, researchers, and enterprises across Uttarakhand and the Himalayas.
           </p>
 
-          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-xl mb-8">
-            {t("hero.subcopy")}
-          </p>
+          <div className="flex flex-col sm:flex-row sm:items-start gap-3 mb-10">
+            <div className="flex flex-col items-stretch sm:items-start gap-2 w-full sm:w-auto">
+              <button
+                id="hero-request-proposal-btn"
+                type="button"
+                onClick={() => onOpenQuote(undefined, "Web GIS Portal")}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 font-semibold text-sm sm:text-base shadow-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2"
+              >
+                <span>Request a Proposal</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <span className="text-xs text-slate-600 text-center sm:text-left">
+                Reply within one working day · Almora, Uttarakhand
+              </span>
+            </div>
 
-          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 mb-10">
-            <button
-              id="hero-explore-services-btn"
-              type="button"
-              onClick={() => scrollTo("services")}
-              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 font-medium text-sm sm:text-base shadow-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
-            >
-              <span>{t("hero.exploreServices")}</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
             <button
               id="hero-view-projects-btn"
               type="button"
-              onClick={() => scrollTo("projects")}
-              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg border border-border bg-background/80 backdrop-blur-md hover:bg-accent text-foreground font-medium text-sm sm:text-base transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
-            >
-              <span>{t("hero.viewProjects")}</span>
-            </button>
-            <button
-              type="button"
               onClick={onReturnToSatellite}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-3 text-sm font-medium text-muted-foreground hover:text-primary transition-colors cursor-pointer whitespace-nowrap"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg border border-border bg-white/95 hover:bg-accent text-foreground font-semibold text-sm sm:text-base transition-all duration-200 hover:-translate-y-0.5 cursor-pointer text-center sm:whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             >
-              <Globe2 className="w-4 h-4" />
-              <span>{t("hero.satelliteMap")}</span>
+              <span>Office Headquarter</span>
             </button>
-          </div>
-
-          {/* Clean unboxed Hero metrics row */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-7 border-t border-border/80 max-w-2xl">
-            <a
-              href="https://uttarakhand-geo-portal.onrender.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 rounded-lg"
-            >
-              <div className="text-2xl sm:text-3xl font-bold text-foreground tabular-nums flex items-center gap-1.5">
-                <span>13</span>
-                <ArrowUpRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-              </div>
-              <div className="text-xs sm:text-sm font-medium text-foreground mt-0.5">{t("hero.metric1Label")}</div>
-              <div className="text-xs text-muted-foreground">{t("hero.metric1Sub")}</div>
-            </a>
-
-            <button
-              type="button"
-              onClick={() => scrollTo("services")}
-              className="group block text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 rounded-lg"
-            >
-              <div className="text-2xl sm:text-3xl font-bold text-foreground tabular-nums">12</div>
-              <div className="text-xs sm:text-sm font-medium text-foreground mt-0.5 group-hover:text-primary transition-colors">
-                {t("hero.metric2Label")}
-              </div>
-              <div className="text-xs text-muted-foreground">{t("hero.metric2Sub")}</div>
-            </button>
-
-            <a
-              href="/reports/Certificate_of_incorporation.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 rounded-lg"
-            >
-              <div className="text-2xl sm:text-3xl font-bold text-foreground tabular-nums flex items-center gap-1.5">
-                <span>INC-33</span>
-                <ArrowUpRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-              </div>
-              <div className="text-xs sm:text-sm font-medium text-foreground mt-0.5">{t("hero.metric3Label")}</div>
-              <div className="text-xs text-muted-foreground">{t("hero.metric3Sub")}</div>
-            </a>
           </div>
         </div>
       ),
     },
 
-    // 2. ABOUT (VISION, MISSION & OBJECTIVES)
+    // 2. LIVE DEMO SHOWCASE ("See It Live")
+    {
+      id: "live-demos",
+      badge: "See It Live",
+      align: "center",
+      widthClass: "max-w-[1280px] mx-auto",
+      content: (
+        <div className="space-y-8 text-left">
+          <Reveal className="max-w-2xl">
+            <p className="text-xs font-medium text-primary mb-2">
+              Live Web-GIS Portals
+            </p>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground text-balance mb-3">
+              See It Live
+            </h2>
+            <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-[65ch]">
+              Explore operational geospatial portals built for district planners and state administrators across Uttarakhand.
+            </p>
+          </Reveal>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Reveal>
+              <article className="group h-full flex flex-col rounded-2xl border border-border bg-white overflow-hidden shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-primary/40">
+                <div className="aspect-[16/10] w-full overflow-hidden bg-slate-100 border-b border-border/80">
+                  <img
+                    src={uttarakhandGeoportalImg}
+                    alt="Uttarakhand GIS Portal interactive choropleth map covering 13 districts"
+                    width={1917}
+                    height={913}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div className="p-6 flex-1 flex flex-col justify-between gap-5">
+                  <div>
+                    <p className="text-xs font-medium text-primary mb-1.5">
+                      Statewide Platform · 13 Districts
+                    </p>
+                    <h3 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight mb-2">
+                      Uttarakhand GIS Portal
+                    </h3>
+                    <p className="text-sm text-slate-700 leading-relaxed max-w-[60ch]">
+                      Consolidates 13 independently hosted district GIS portals and 2011 Census datasets into one comparative planning dashboard.
+                    </p>
+                  </div>
+                  <div className="pt-4 border-t border-border/70 flex flex-wrap items-center justify-between gap-3">
+                    <a
+                      href="https://uttarakhand-geo-portal.onrender.com/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2"
+                    >
+                      <span>Open Live Portal</span>
+                      <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => onOpenQuote(undefined, "Web GIS Portal")}
+                      className="text-sm font-medium text-foreground hover:text-primary transition-colors cursor-pointer"
+                    >
+                      Request a similar portal
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </Reveal>
+
+            <Reveal delayMs={80}>
+              <article className="group h-full flex flex-col rounded-2xl border border-border bg-white overflow-hidden shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-primary/40">
+                <div className="aspect-[16/10] w-full overflow-hidden bg-slate-100 border-b border-border/80">
+                  <img
+                    src={almoraGisImg}
+                    alt="District Almora GIS Portal showing 50+ spatial layers for hill administration"
+                    width={1918}
+                    height={904}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div className="p-6 flex-1 flex flex-col justify-between gap-5">
+                  <div>
+                    <p className="text-xs font-medium text-primary mb-1.5">
+                      District Portal · 50+ Spatial Layers
+                    </p>
+                    <h3 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight mb-2">
+                      District Almora GIS Portal
+                    </h3>
+                    <p className="text-sm text-slate-700 leading-relaxed max-w-[60ch]">
+                      Centralizes administrative, health, education, police, river, and municipal GIS layers across 7 modules for Almora planners.
+                    </p>
+                  </div>
+                  <div className="pt-4 border-t border-border/70 flex flex-wrap items-center justify-between gap-3">
+                    <a
+                      href="https://district-almora.onrender.com/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2"
+                    >
+                      <span>Open Live Portal</span>
+                      <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => onOpenQuote(undefined, "Web GIS Portal")}
+                      className="text-sm font-medium text-foreground hover:text-primary transition-colors cursor-pointer"
+                    >
+                      Request a similar portal
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </Reveal>
+          </div>
+        </div>
+      ),
+    },
+
+    // 3. ABOUT (Concise 3-card summary; full 15 e-MOA clauses live in Charter)
     {
       id: "about",
       badge: t("badge.about"),
       align: "center",
       widthClass: "max-w-[1280px] mx-auto",
       content: (
-        <div className="space-y-14 text-left">
-          <div className="max-w-3xl mx-auto text-center">
+        <div className="space-y-10 text-left">
+          <Reveal className="max-w-3xl mx-auto text-center">
             <p className="text-xs font-medium text-primary mb-2">
               {t("about.badge")}
             </p>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground text-balance mb-4">
               {t("about.title")}
             </h2>
-            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
+            <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-[65ch] mx-auto">
               {t("about.description")}
             </p>
-          </div>
+          </Reveal>
 
-          {/* Vision & Mission alternating split cards */}
-          <div className="space-y-6">
-            <div
-              id="vision"
-              className="grid grid-cols-1 lg:grid-cols-12 items-stretch rounded-2xl border border-border/80 bg-card/80 backdrop-blur-md overflow-hidden scroll-mt-24"
-            >
-              <div className="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-center order-2 lg:order-1">
-                <div className="text-xs font-medium text-muted-foreground mb-3 flex items-center gap-2">
-                  <span className="tabular-nums text-primary font-semibold">01.</span>
-                  <span>{t("about.vision.title")}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{t("about.vision.tag")}</span>
+          {/* 3-card concise summary: Vision, Mission, Legal Registration */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <Reveal className="h-full">
+              <article
+                id="vision"
+                className="h-full flex flex-col rounded-2xl border border-border bg-white overflow-hidden scroll-mt-24 shadow-xs"
+              >
+                <div className="aspect-[16/9] w-full bg-slate-100 overflow-hidden border-b border-border/70">
+                  <img
+                    src={visionBannerImg}
+                    alt={t("about.visionImgAlt")}
+                    width={800}
+                    height={450}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
                 </div>
-                <h3 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight leading-snug mb-3 text-balance">
-                  {t("about.vision.heading")}
-                </h3>
-                <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                  {t("about.vision.text")}
-                </p>
-              </div>
-              <div className="lg:col-span-6 aspect-[16/10] lg:aspect-auto lg:min-h-[300px] bg-slate-100 order-1 lg:order-2 overflow-hidden">
-                <img
-                  src={visionBannerImg}
-                  alt={t("about.visionImgAlt")}
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-
-            <div
-              id="mission"
-              className="grid grid-cols-1 lg:grid-cols-12 items-stretch rounded-2xl border border-border/80 bg-card/80 backdrop-blur-md overflow-hidden scroll-mt-24"
-            >
-              <div className="lg:col-span-6 aspect-[16/10] lg:aspect-auto lg:min-h-[300px] bg-slate-100 overflow-hidden">
-                <img
-                  src={missionBannerImg}
-                  alt={t("about.missionImgAlt")}
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-center">
-                <div className="text-xs font-medium text-muted-foreground mb-3 flex items-center gap-2">
-                  <span className="tabular-nums text-primary font-semibold">02.</span>
-                  <span>{t("about.mission.title")}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{t("about.mission.tag")}</span>
+                <div className="p-6 flex-1 flex flex-col">
+                  <p className="text-xs font-semibold text-primary mb-2">
+                    01 · {t("about.vision.title")}
+                  </p>
+                  <h3 className="text-xl font-bold text-foreground tracking-tight leading-snug mb-2.5">
+                    {t("about.vision.heading")}
+                  </h3>
+                  <p className="text-sm text-slate-700 leading-relaxed">
+                    {t("about.vision.text")}
+                  </p>
                 </div>
-                <h3 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight leading-snug mb-3 text-balance">
-                  {t("about.mission.heading")}
-                </h3>
-                <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                  {t("about.mission.text")}
-                </p>
-              </div>
-            </div>
+              </article>
+            </Reveal>
 
-            {/* Statutory Objectives with clean segmented tabs */}
-            <div
-              id="objective"
-              className="rounded-2xl border border-border/80 bg-card/80 backdrop-blur-md overflow-hidden scroll-mt-24"
-            >
-              <div className="w-full aspect-[21/8] max-h-[280px] overflow-hidden bg-slate-100 border-b border-border/70">
-                <img
-                  src={objectivesBannerImg}
-                  alt={t("about.objectivesImgAlt")}
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
-                />
-              </div>
+            <Reveal delayMs={60} className="h-full">
+              <article
+                id="mission"
+                className="h-full flex flex-col rounded-2xl border border-border bg-white overflow-hidden scroll-mt-24 shadow-xs"
+              >
+                <div className="aspect-[16/9] w-full bg-slate-100 overflow-hidden border-b border-border/70">
+                  <img
+                    src={missionBannerImg}
+                    alt={t("about.missionImgAlt")}
+                    width={800}
+                    height={450}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="p-6 flex-1 flex flex-col">
+                  <p className="text-xs font-semibold text-primary mb-2">
+                    02 · {t("about.mission.title")}
+                  </p>
+                  <h3 className="text-xl font-bold text-foreground tracking-tight leading-snug mb-2.5">
+                    {t("about.mission.heading")}
+                  </h3>
+                  <p className="text-sm text-slate-700 leading-relaxed">
+                    {t("about.mission.text")}
+                  </p>
+                </div>
+              </article>
+            </Reveal>
 
-              <div className="p-6 sm:p-10 space-y-8">
-                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-border/70">
-                  <div className="max-w-2xl">
-                    <div className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-2">
-                      <span className="tabular-nums text-primary font-semibold">03.</span>
-                      <span>{t("about.objective.badge")}</span>
-                    </div>
-                    <h3 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
-                      {t("about.objective.title")}
-                    </h3>
-                    <p className="text-sm sm:text-base text-muted-foreground mt-2 leading-relaxed">
-                      {t("about.objective.subtitle")}
-                    </p>
-                  </div>
-
-                  <div
-                    role="tablist"
-                    aria-label={t("about.objective.filterAria")}
-                    className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-muted border border-border/60 self-start lg:self-end shrink-0"
+            <Reveal delayMs={120} className="h-full">
+              <article
+                id="objective"
+                className="h-full flex flex-col justify-between rounded-2xl border border-border bg-white p-6 sm:p-7 scroll-mt-24 shadow-xs"
+              >
+                <div className="space-y-3">
+                  <p className="text-xs font-semibold text-primary">
+                    03 · Corporate Registration
+                  </p>
+                  <h3 className="text-xl font-bold text-foreground tracking-tight leading-snug">
+                    MCA-registered OPC, RoC Uttarakhand
+                  </h3>
+                  <p className="text-sm text-slate-700 leading-relaxed">
+                    Incorporated under the Companies Act, 2013 (Ministry of Corporate Affairs, Govt. of India) with statutory forms INC-33 and INC-34. View all 15 Memorandum of Association clauses and governance filings in our Corporate Charter.
+                  </p>
+                </div>
+                <div className="pt-6 mt-6 border-t border-border/70 flex flex-col gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCharterTab("objects");
+                      scrollTo("corporate-charter");
+                    }}
+                    className="inline-flex items-center justify-between gap-2 px-4 py-2.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 text-sm font-medium transition-colors cursor-pointer"
                   >
-                    {[
-                      { id: "all" as const, label: t("about.objective.filterAll") },
-                      { id: "main" as const, label: t("about.objective.filterMain") },
-                      { id: "furtherance" as const, label: t("about.objective.filterFurtherance") },
-                    ].map((tab) => (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={objectsFilter === tab.id}
-                        onClick={() => setObjectsFilter(tab.id)}
-                        className={cn(
-                          "px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap",
-                          objectsFilter === tab.id
-                            ? "bg-background text-foreground shadow-sm"
-                            : "text-muted-foreground hover:text-foreground"
-                        )}
-                      >
-                        {tab.label}
-                      </button>
-                    ))}
-                  </div>
+                    <span>View Full Charter &amp; 15 Clauses</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <a
+                    href="/reports/Certificate_of_incorporation.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline px-1"
+                  >
+                    <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Open Incorporation Certificate (PDF)</span>
+                  </a>
                 </div>
-
-                {(objectsFilter === "all" || objectsFilter === "main") && (
-                  <div className="space-y-4">
-                    <h4 className="text-sm font-semibold text-foreground">
-                      {t("about.objective.mainHeading")}
-                    </h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
-                      {localizedMainObjects.map((obj) => (
-                        <div key={obj.id} className="pt-4 border-t border-border/70">
-                          <div className="text-xs font-medium text-primary tabular-nums mb-1.5">
-                            {String(obj.id).padStart(2, "0")}.
-                          </div>
-                          <h5 className="text-sm font-semibold text-foreground mb-1.5">
-                            {obj.title}
-                          </h5>
-                          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                            {obj.text}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {(objectsFilter === "all" || objectsFilter === "furtherance") && (
-                  <div className="space-y-4 pt-2">
-                    <h4 className="text-sm font-semibold text-foreground">
-                      {t("about.objective.furtheranceHeading")}
-                    </h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
-                      {localizedFurtheranceObjects.map((obj) => (
-                        <div key={obj.id} className="pt-4 border-t border-border/70">
-                          <div className="text-xs font-medium text-primary tabular-nums mb-1.5">
-                            {String(obj.id).padStart(2, "0")}.
-                          </div>
-                          <h5 className="text-sm font-semibold text-foreground mb-1.5">
-                            {obj.title}
-                          </h5>
-                          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                            {obj.text}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
+              </article>
+            </Reveal>
           </div>
         </div>
       ),
@@ -820,7 +882,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
               </p>
             </div>
 
-            <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-muted/90 backdrop-blur-sm border border-border/60 self-start lg:self-end shrink-0">
+            <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-muted border border-border/60 self-start lg:self-end shrink-0">
               {[
                 { id: "all" as const, label: t("services.filterAllShort") },
                 { id: "geospatial" as const, label: t("services.filterGeospatial") },
@@ -859,12 +921,14 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
                   }
                 }}
                 aria-label={`${t("services.viewSpecsAria")} ${service.title}`}
-                className="group flex flex-col rounded-xl border border-border/80 bg-card/80 backdrop-blur-md overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md scroll-mt-24 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                className="group flex flex-col rounded-xl border border-border bg-white overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md scroll-mt-24 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               >
                 <div className="aspect-[16/9] w-full overflow-hidden bg-slate-100 border-b border-border/60">
                   <img
                     src={SERVICE_BANNERS[service.id] || service1Banner}
                     alt={service.title}
+                    width={640}
+                    height={360}
                     loading="lazy"
                     decoding="async"
                     referrerPolicy="no-referrer"
@@ -939,7 +1003,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
           </div>
 
           {/* Search & Filters */}
-          <div className="rounded-xl border border-border/80 bg-card/85 backdrop-blur-md p-4 space-y-4">
+          <div className="rounded-xl border border-border/80 bg-white p-4 space-y-4">
             <div className="flex flex-col md:flex-row gap-3">
               <div className="relative flex-1">
                 <Search className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -994,7 +1058,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-nowrap overflow-x-auto sm:flex-wrap items-center gap-1.5 pb-1 sm:pb-0">
               <button
                 type="button"
                 onClick={() => {
@@ -1002,16 +1066,17 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
                   setVisibleEvents(6);
                 }}
                 className={cn(
-                  "px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap",
+                  "px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0",
                   eventCategory === "All"
                     ? "bg-primary text-primary-foreground"
-                    : "bg-background border border-border/80 text-muted-foreground hover:text-foreground"
+                    : "bg-background border border-border/80 text-slate-700 hover:text-foreground"
                 )}
               >
                 {t("events.all")} ({allEvents.length})
               </button>
               {EVENT_CATEGORIES.map((cat) => {
                 const count = allEvents.filter((e) => e.category === cat).length;
+                if (count === 0) return null;
                 return (
                   <button
                     key={cat}
@@ -1021,10 +1086,10 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
                       setVisibleEvents(6);
                     }}
                     className={cn(
-                      "px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap",
+                      "px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0",
                       eventCategory === cat
                         ? "bg-primary text-primary-foreground"
-                        : "bg-background border border-border/80 text-muted-foreground hover:text-foreground"
+                        : "bg-background border border-border/80 text-slate-700 hover:text-foreground"
                     )}
                   >
                     {getLocalizedEventCategory(cat, language)} ({count})
@@ -1034,12 +1099,12 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
             </div>
           </div>
 
-          <p className="text-xs text-muted-foreground tabular-nums">
-            {t("events.showing")} {displayedEvents.length} {t("events.of")} {filteredEvents.length} {t("events.eventsWord")}
+          <p className="text-xs text-slate-600 tabular-nums">
+            {`${t("events.showing")} ${displayedEvents.length} ${t("events.of")} ${filteredEvents.length} ${t("events.eventsWord")}`}
           </p>
 
           {filteredEvents.length === 0 ? (
-            <div className="rounded-xl border border-border bg-card/80 backdrop-blur-md p-10 text-center">
+            <div className="rounded-xl border border-border bg-white p-10 text-center">
               <h3 className="text-base font-semibold text-foreground mb-1">{t("events.noResults")}</h3>
               <p className="text-sm text-muted-foreground">{t("events.tryAdjusting")}</p>
             </div>
@@ -1057,7 +1122,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
                       e.preventDefault();
                       onSelectEvent(ev);
                     }}
-                    className="group flex flex-col rounded-xl border border-border/80 bg-card/85 backdrop-blur-md overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md"
+                    className="group flex flex-col rounded-xl border border-border bg-white overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                   >
                     <div className="aspect-[16/10] w-full overflow-hidden bg-slate-100 border-b border-border/60">
                       {isVideoUrl(thumb) ? (
@@ -1110,7 +1175,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
                           )}
                         </span>
                         <span className="font-medium text-foreground group-hover:text-primary transition-colors">
-                          {t("events.viewDetails")} →
+                          {t("events.viewDetails")}
                         </span>
                       </div>
                     </div>
@@ -1125,7 +1190,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
               <button
                 type="button"
                 onClick={() => setVisibleEvents((prev) => prev + 6)}
-                className="px-6 py-2.5 rounded-lg border border-border bg-background/85 backdrop-blur-sm hover:bg-accent text-sm font-medium text-foreground transition-colors cursor-pointer whitespace-nowrap"
+                className="px-6 py-2.5 rounded-lg border border-border bg-white hover:bg-accent text-sm font-medium text-foreground transition-colors cursor-pointer whitespace-nowrap"
               >
                 {t("events.loadMore")} (+{Math.min(6, filteredEvents.length - visibleEvents)})
               </button>
@@ -1146,17 +1211,17 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
             <div className="max-w-2xl">
               <p className="text-xs font-medium text-primary mb-2">
-                {t("projects.badge")}
+                Focus Areas · National Mission Alignment
               </p>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground text-balance mb-3">
                 {t("projects.title")}
               </h2>
-              <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
-                {t("projects.subtitle")}
+              <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-[65ch]">
+                Our technical workflows align with major national planning priorities across connectivity, springshed security, and river basin restoration.
               </p>
             </div>
 
-            <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-muted/90 backdrop-blur-sm border border-border/60 self-start md:self-end shrink-0">
+            <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-muted border border-border/60 self-start md:self-end shrink-0">
               {[
                 { key: "All", label: t("projects.filterAll") },
                 { key: "Infrastructure", label: t("projects.filterInfra") },
@@ -1185,10 +1250,10 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
               <article
                 key={item.id}
                 id={`project-card-${item.id}`}
-                className="flex flex-col justify-between p-6 rounded-xl border border-border/80 bg-card/85 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md scroll-mt-24"
+                className="flex flex-col justify-between p-6 rounded-xl border border-border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md scroll-mt-24"
               >
                 <div>
-                  <div className="text-xs text-muted-foreground mb-3 flex flex-wrap items-center gap-1.5">
+                  <div className="text-xs text-slate-600 mb-3 flex flex-wrap items-center gap-1.5">
                     <span className="font-medium text-primary">{item.category}</span>
                     <span aria-hidden="true">·</span>
                     <span>{item.region}</span>
@@ -1196,19 +1261,26 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
                   <h3 className="text-lg font-semibold text-foreground leading-snug mb-2.5">
                     {item.title}
                   </h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed mb-6">
+                  <p className="text-sm text-slate-700 leading-relaxed mb-6">
                     {item.summary}
                   </p>
                 </div>
                 <div className="pt-4 border-t border-border/60 flex items-center justify-between gap-2 text-xs">
-                  <span className="text-muted-foreground">{item.tag}</span>
+                  <span className="text-slate-600 font-medium">{item.tag}</span>
                   <button
                     type="button"
-                    onClick={() => onOpenQuote()}
+                    onClick={() =>
+                      onOpenQuote(
+                        undefined,
+                        item.category === "Infrastructure"
+                          ? "Web GIS Portal"
+                          : "Remote Sensing / LULC"
+                      )
+                    }
                     className="inline-flex items-center gap-1 font-medium text-primary hover:underline cursor-pointer whitespace-nowrap"
                   >
                     <span>{t("projects.inquireBtn")}</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 </div>
               </article>
@@ -1226,8 +1298,8 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
                   {t("projects.notableSubtitle")}
                 </p>
               </div>
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {localizedFeaturedWork.length} {t("projects.featuredSystems")}
+              <span className="text-xs text-slate-600 font-medium tabular-nums">
+                {`${localizedFeaturedWork.length} ${t("projects.featuredSystems")}`}
               </span>
             </div>
 
@@ -1237,13 +1309,15 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
                 return (
                   <article
                     key={work.id}
-                    className="group flex flex-col rounded-xl border border-border/80 bg-card/85 backdrop-blur-md overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md"
+                    className="group flex flex-col rounded-xl border border-border bg-white overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
                   >
                     {work.image && (
                       <div className="aspect-[16/10] w-full overflow-hidden bg-slate-100 border-b border-border/60">
                         <img
                           src={work.image}
                           alt={work.title}
+                          width={640}
+                          height={400}
                           loading="lazy"
                           decoding="async"
                           referrerPolicy="no-referrer"
@@ -1325,7 +1399,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
                 <article
                   key={item.id}
                   id={`project-card-${item.id}`}
-                  className="flex flex-col justify-between p-6 rounded-xl border border-border/80 bg-card/85 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md scroll-mt-24"
+                  className="flex flex-col justify-between p-6 rounded-xl border border-border/80 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md scroll-mt-24"
                 >
                   <div>
                     <div className="text-xs text-muted-foreground mb-3 flex flex-wrap items-center gap-1.5">
@@ -1356,7 +1430,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
                     )}
                     <button
                       type="button"
-                      onClick={() => onOpenQuote()}
+                      onClick={() => onOpenQuote(undefined, "Remote Sensing / LULC")}
                       className="text-foreground hover:text-primary font-medium cursor-pointer whitespace-nowrap"
                     >
                       {t("projects.inquireBtn")}
@@ -1376,7 +1450,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
                 <article
                   key={article.id}
                   id={`insight-article-${article.id}`}
-                  className="flex flex-col justify-between p-6 rounded-xl border border-border/80 bg-card/85 backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 scroll-mt-24"
+                  className="flex flex-col justify-between p-6 rounded-xl border border-border/80 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 scroll-mt-24"
                 >
                   <div>
                     <div className="text-xs text-muted-foreground mb-2.5 flex flex-wrap items-center gap-1.5">
@@ -1427,24 +1501,37 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
             </p>
           </div>
 
-          <div className="rounded-2xl border border-border/80 bg-card/85 backdrop-blur-md p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="rounded-2xl border border-border/80 bg-white p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-4 flex justify-center lg:justify-start">
-              <div className="w-56 h-68 sm:w-64 sm:h-80 rounded-xl overflow-hidden border border-border/80 bg-slate-100 shrink-0">
-                {!directorImgFailed ? (
-                  <img
-                    src={directorPhotoImg}
-                    alt={localizedDirectorProfile.name}
-                    loading="lazy"
-                    decoding="async"
-                    onError={() => setDirectorImgFailed(true)}
-                    className="w-full h-full object-cover object-top"
-                  />
-                ) : (
-                  <div className="w-full h-full bg-slate-900 text-white flex flex-col items-center justify-center p-6 text-center">
-                    <span className="text-4xl font-bold mb-2">{localizedDirectorProfile.avatarFallbackInitials}</span>
-                    <span className="text-sm font-medium">{localizedDirectorProfile.name}</span>
-                  </div>
-                )}
+              <div
+                className="relative group w-56 h-68 sm:w-64 sm:h-80 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded-xl"
+                tabIndex={0}
+                aria-label={`${localizedDirectorProfile.name} — hover to view visiting card`}
+              >
+                <div className="w-full h-full rounded-xl overflow-hidden border border-border/80 bg-slate-100 cursor-pointer transition-shadow duration-200 group-hover:shadow-md">
+                  {!directorImgFailed ? (
+                    <img
+                      src={directorPhotoImg}
+                      alt={localizedDirectorProfile.name}
+                      loading="lazy"
+                      decoding="async"
+                      onError={() => setDirectorImgFailed(true)}
+                      className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-slate-900 text-white flex flex-col items-center justify-center p-6 text-center">
+                      <span className="text-4xl font-bold mb-2">{localizedDirectorProfile.avatarFallbackInitials}</span>
+                      <span className="text-sm font-medium">{localizedDirectorProfile.name}</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Hover Visiting Card (read-only, no Edit button) */}
+                <div
+                  className="pointer-events-none opacity-0 scale-95 transition-all duration-200 ease-out group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:scale-100 group-focus-within:pointer-events-auto absolute z-40 left-1/2 -translate-x-1/2 top-full pt-3 w-[min(90vw,440px)] lg:w-[460px] lg:left-full lg:translate-x-0 lg:top-1/2 lg:-translate-y-1/2 lg:pt-0 lg:pl-4"
+                >
+                  <VisitingCard />
+                </div>
               </div>
             </div>
 
@@ -1457,13 +1544,16 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
               <h3 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
                 {localizedDirectorProfile.name}
               </h3>
-              <p className="text-sm font-medium text-muted-foreground">
-                {localizedDirectorProfile.roles.join(" · ")}
-              </p>
               <div className="space-y-3 text-sm sm:text-base text-muted-foreground leading-relaxed pt-1">
-                {localizedDirectorProfile.bio.map((paragraph, idx) => (
-                  <p key={idx}>{paragraph}</p>
-                ))}
+                <p className="text-justify">
+                  Geoversed Playground AI Solution (OPC) Pvt. Ltd., headquartered in Almora, Uttarakhand, is led by its CEO &amp; Director, Mr. Varun Rawat, a Chief Geospatial Solutions Architect, Chief Strategist, Principal Technologist, Head of Geospatial Engineering and Visionary Technical Founder dedicated to transforming business, governance and ecological planning through spatial intelligence. Under his leadership, the company builds high-performance SAAS-based digital solutions for B2B, B2C, and B2G clients, hydrological modelling systems, and AI-assisted geospatial frameworks that turn location data into decisions.
+                </p>
+                <p className="text-justify">
+                  With extensive field and technical experience across the fragile Himalayan terrain, Mr. Rawat has spearheaded vital initiatives including springshed mapping, town carrying-capacity evaluations, and disaster mitigation, digital dashboards and web portals for state departments, municipal bodies, and academic research institutions.
+                </p>
+                <p className="text-justify">
+                  As CEO &amp; Director, Mr. Rawat holds core responsibility for the company’s vision and strategy, business growth across B2B, B2C, and B2G segments, and oversight of product and technology delivery. He ensures governance, statutory and financial compliance, and accountability for quality and timelines, represents Geoversed before government departments, academic institutions, and industry partners, and leads team mentoring, GIS training, and capacity-building initiatives that strengthen the region’s geospatial ecosystem.
+                </p>
               </div>
               <div className="pt-3 flex flex-wrap items-center gap-3">
                 <a
@@ -1484,7 +1574,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
             {localizedDirectorStats.map((stat) => (
               <div
                 key={stat.id}
-                className="p-5 rounded-xl border border-border/80 bg-card/85 backdrop-blur-md"
+                className="p-5 rounded-xl border border-border/80 bg-white"
               >
                 <div className="text-3xl sm:text-4xl font-bold text-foreground tabular-nums">
                   {stat.value}
@@ -1501,7 +1591,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
             {localizedDirectorSkills.map((cat) => (
               <div
                 key={cat.id}
-                className="p-5 rounded-xl border border-border/80 bg-card/85 backdrop-blur-md"
+                className="p-5 rounded-xl border border-border/80 bg-white"
               >
                 <h4 className="text-sm font-semibold text-foreground mb-3 pb-2 border-b border-border/60">
                   {cat.title}
@@ -1536,7 +1626,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
               </h2>
             </div>
 
-            <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-muted/90 backdrop-blur-sm border border-border/60 self-start lg:self-end shrink-0">
+            <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-muted border border-border/60 self-start lg:self-end shrink-0">
               {[
                 { id: "profile" as const, label: t("about.tab.profile") },
                 { id: "objects" as const, label: t("about.tab.objects") },
@@ -1562,7 +1652,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
 
           {charterTab === "profile" && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-              <div className="lg:col-span-7 p-6 sm:p-8 rounded-2xl border border-border/80 bg-card/85 backdrop-blur-md flex flex-col justify-between space-y-6">
+              <div className="lg:col-span-7 p-6 sm:p-8 rounded-2xl border border-border/80 bg-white flex flex-col justify-between space-y-6">
                 <div className="space-y-4">
                   <h3 className="text-2xl font-bold text-foreground tracking-tight">
                     {t("charter.profileHeading")}
@@ -1592,7 +1682,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
                 </div>
               </div>
 
-              <div className="lg:col-span-5 p-6 sm:p-8 rounded-2xl border border-border/80 bg-card/85 backdrop-blur-md flex flex-col justify-between space-y-5">
+              <div className="lg:col-span-5 p-6 sm:p-8 rounded-2xl border border-border/80 bg-white flex flex-col justify-between space-y-5">
                 <div className="space-y-4">
                   <div className="pb-3 border-b border-border/70 flex items-center justify-between gap-2">
                     <span className="text-sm font-semibold text-foreground">{t("charter.incData")}</span>
@@ -1645,21 +1735,104 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
           )}
 
           {charterTab === "objects" && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {localizedCoreObjectsSummary.map((obj) => (
-                <div
-                  key={obj.number}
-                  className="p-6 rounded-xl border border-border/80 bg-card/85 backdrop-blur-md space-y-2.5"
-                >
-                  <div className="text-xs text-muted-foreground flex items-center gap-2">
-                    <span className="font-semibold text-primary tabular-nums">{obj.number}.</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{obj.clause}</span>
-                  </div>
-                  <h3 className="text-lg font-semibold text-foreground">{obj.title}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{obj.desc}</p>
+            <div className="space-y-8 rounded-2xl border border-border bg-white p-6 sm:p-8">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-border/70">
+                <div>
+                  <h3 className="text-xl font-bold text-foreground">
+                    {t("about.objective.title")}
+                  </h3>
+                  <p className="text-sm text-slate-700 mt-1 max-w-[60ch]">
+                    {t("about.objective.subtitle")}
+                  </p>
                 </div>
-              ))}
+                <div
+                  role="tablist"
+                  aria-label={t("about.objective.filterAria")}
+                  className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-muted border border-border/60 shrink-0"
+                >
+                  {[
+                    { id: "all" as const, label: t("about.objective.filterAll") },
+                    { id: "main" as const, label: t("about.objective.filterMain") },
+                    { id: "furtherance" as const, label: t("about.objective.filterFurtherance") },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={objectsFilter === tab.id}
+                      onClick={() => setObjectsFilter(tab.id)}
+                      className={cn(
+                        "px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap",
+                        objectsFilter === tab.id
+                          ? "bg-background text-foreground shadow-sm"
+                          : "text-slate-600 hover:text-foreground"
+                      )}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {(objectsFilter === "all" || objectsFilter === "main") && (
+                <div className="space-y-4">
+                  <h4 className="text-sm font-semibold text-foreground">
+                    {t("about.objective.mainHeading")}
+                  </h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+                    {localizedMainObjects.map((obj) => (
+                      <div key={obj.id} className="pt-4 border-t border-border/70">
+                        <div className="text-xs font-semibold text-primary tabular-nums mb-1.5">
+                          {String(obj.id).padStart(2, "0")}.
+                        </div>
+                        <h5 className="text-sm font-semibold text-foreground mb-1.5">
+                          {obj.title}
+                        </h5>
+                        <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                          {obj.text}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {(objectsFilter === "all" || objectsFilter === "furtherance") && (
+                <div className="space-y-4 pt-2">
+                  <h4 className="text-sm font-semibold text-foreground">
+                    {t("about.objective.furtheranceHeading")}
+                  </h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+                    {localizedFurtheranceObjects.map((obj) => (
+                      <div key={obj.id} className="pt-4 border-t border-border/70">
+                        <div className="text-xs font-semibold text-primary tabular-nums mb-1.5">
+                          {String(obj.id).padStart(2, "0")}.
+                        </div>
+                        <h5 className="text-sm font-semibold text-foreground mb-1.5">
+                          {obj.title}
+                        </h5>
+                        <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                          {obj.text}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="pt-5 border-t border-border/70 grid grid-cols-1 md:grid-cols-2 gap-4">
+                {localizedCoreObjectsSummary.map((obj) => (
+                  <div key={obj.number} className="p-4 rounded-xl bg-slate-50 border border-border/70 space-y-1.5">
+                    <div className="text-xs text-slate-600 flex items-center gap-2">
+                      <span className="font-semibold text-primary tabular-nums">{obj.number}.</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{obj.clause}</span>
+                    </div>
+                    <h4 className="text-sm font-semibold text-foreground">{obj.title}</h4>
+                    <p className="text-xs text-slate-700 leading-relaxed">{obj.desc}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
@@ -1668,7 +1841,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
               {localizedNationalMissions.map((m) => (
                 <div
                   key={m.name}
-                  className="p-5 rounded-xl border border-border/80 bg-card/85 backdrop-blur-md space-y-2"
+                  className="p-5 rounded-xl border border-border/80 bg-white space-y-2"
                 >
                   <div className="text-xs font-medium text-primary">{m.domain}</div>
                   <h3 className="text-base font-semibold text-foreground">{m.name}</h3>
@@ -1680,7 +1853,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
 
           {charterTab === "governance" && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div className="p-6 sm:p-8 rounded-xl border border-border/80 bg-card/85 backdrop-blur-md space-y-3">
+              <div className="p-6 sm:p-8 rounded-xl border border-border/80 bg-white space-y-3">
                 <div className="text-xs font-medium text-primary">{t("charter.gov1Tag")}</div>
                 <h3 className="text-xl font-semibold text-foreground">
                   {t("charter.gov1Title")}
@@ -1689,7 +1862,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
                   {t("charter.gov1Desc")}
                 </p>
               </div>
-              <div className="p-6 sm:p-8 rounded-xl border border-border/80 bg-card/85 backdrop-blur-md space-y-3">
+              <div className="p-6 sm:p-8 rounded-xl border border-border/80 bg-white space-y-3">
                 <div className="text-xs font-medium text-primary">{t("charter.gov2Tag")}</div>
                 <h3 className="text-xl font-semibold text-foreground">
                   {t("charter.gov2Title")}
@@ -1747,34 +1920,31 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            <div className="lg:col-span-5 p-6 sm:p-8 rounded-2xl border border-border/80 bg-card/85 backdrop-blur-md flex flex-col justify-between space-y-8">
+          <div className="max-w-xl mx-auto">
+            <div className="p-6 sm:p-8 rounded-2xl border border-border bg-white flex flex-col justify-between space-y-8 shadow-xs">
               <div className="space-y-6">
                 <h3 className="text-xl font-bold text-foreground">{t("contact.headquarters")}</h3>
                 <div className="space-y-5 text-sm">
                   <div className="flex items-start gap-3">
-                    <MapPin className="w-4 h-4 text-primary shrink-0 mt-1" />
+                    <MapPin className="w-4 h-4 text-primary shrink-0 mt-1" aria-hidden="true" />
                     <div>
-                      <div className="text-xs text-muted-foreground mb-0.5">{t("contact.locationLabel")}</div>
+                      <div className="text-xs text-slate-600 mb-0.5">{t("contact.locationLabel")}</div>
                       <div className="font-medium text-foreground">{t("company.location")}</div>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
-                    <Phone className="w-4 h-4 text-primary shrink-0 mt-1" />
-                    <div className="space-y-0.5">
-                      <div className="text-xs text-muted-foreground mb-0.5">{t("contact.phoneLabel")}</div>
-                      <a href={`tel:${COMPANY_INFO.phone}`} className="block font-medium text-foreground hover:text-primary transition-colors">
-                        {t("company.phonePrefix")} {COMPANY_INFO.phone}
-                      </a>
-                      <a href={`tel:${COMPANY_INFO.phone2}`} className="block text-muted-foreground hover:text-primary transition-colors">
-                        {t("company.phonePrefix")} {COMPANY_INFO.phone2}
+                    <Phone className="w-4 h-4 text-primary shrink-0 mt-1" aria-hidden="true" />
+                    <div className="space-y-0.5 tabular-nums">
+                      <div className="text-xs text-slate-600 mb-0.5">{t("contact.phoneLabel")}</div>
+                      <a href={`tel:+91${COMPANY_INFO.phone}`} className="block font-medium text-foreground hover:text-primary transition-colors">
+                        {COMPANY_INFO.phoneDisplay}
                       </a>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
-                    <Mail className="w-4 h-4 text-primary shrink-0 mt-1" />
+                    <Mail className="w-4 h-4 text-primary shrink-0 mt-1" aria-hidden="true" />
                     <div>
-                      <div className="text-xs text-muted-foreground mb-0.5">{t("contact.emailLabel")}</div>
+                      <div className="text-xs text-slate-600 mb-0.5">{t("contact.emailLabel")}</div>
                       <a href={`mailto:${PRIMARY_MAILBOX}`} className="font-medium text-foreground hover:text-primary transition-colors break-all">
                         {PRIMARY_MAILBOX}
                       </a>
@@ -1782,139 +1952,9 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
                   </div>
                 </div>
               </div>
-              <div className="pt-5 border-t border-border/70 text-xs text-muted-foreground">
-                {t("contact.hours")}
+              <div className="pt-5 border-t border-border/70 text-xs text-slate-600">
+                We reply within one working day, Mon–Sat 9 AM–6 PM IST
               </div>
-            </div>
-
-            <div className="lg:col-span-7 p-6 sm:p-8 rounded-2xl border border-border/80 bg-card/85 backdrop-blur-md">
-              <h3 className="text-xl font-bold text-foreground mb-1">{t("contact.sendMessage")}</h3>
-              <p className="text-sm text-muted-foreground mb-6">{t("contact.formSubtitle")}</p>
-
-              {contactSent ? (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50/90 p-6 space-y-4">
-                  <div className="flex items-start gap-3">
-                    <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
-                    <div>
-                      <h4 className="text-base font-semibold text-emerald-950">{t("contact.successTitle")}</h4>
-                      <p className="text-sm text-emerald-800 mt-1">
-                        {t("contact.thankYouPrefix")} <strong>{contactData.name}</strong>. {t("contact.routedTo")} <strong>{PRIMARY_MAILBOX}</strong>.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                    <a
-                      href={gmailComposeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-foreground text-background hover:opacity-90 text-xs font-medium"
-                    >
-                      <Mail className="w-3.5 h-3.5" />
-                      <span>{t("contact.sendGmail")}</span>
-                    </a>
-                    <a
-                      href={whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-700 text-white hover:bg-emerald-800 text-xs font-medium"
-                    >
-                      <MessageCircle className="w-3.5 h-3.5" />
-                      <span>{t("contact.sendWhatsApp")}</span>
-                    </a>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setContactData({ name: "", email: "", subject: "", message: "" });
-                      setContactSent(false);
-                    }}
-                    className="text-xs font-medium text-emerald-900 underline cursor-pointer"
-                  >
-                    {t("contact.sendAnother")}
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleContactSubmit} className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label htmlFor="contact-name" className="block text-xs font-medium text-foreground mb-1.5">
-                        {t("contact.nameLabel")}
-                      </label>
-                      <input
-                        id="contact-name"
-                        type="text"
-                        required
-                        value={contactData.name}
-                        onChange={(e) => setContactData({ ...contactData, name: e.target.value })}
-                        placeholder={t("contact.namePlaceholder")}
-                        className="w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="contact-email" className="block text-xs font-medium text-foreground mb-1.5">
-                        {t("contact.emailFieldLabel")}
-                      </label>
-                      <input
-                        id="contact-email"
-                        type="email"
-                        required
-                        value={contactData.email}
-                        onChange={(e) => setContactData({ ...contactData, email: e.target.value })}
-                        placeholder={t("contact.emailPlaceholder")}
-                        className="w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label htmlFor="contact-subject" className="block text-xs font-medium text-foreground mb-1.5">
-                      {t("contact.subjectLabel")}
-                    </label>
-                    <input
-                      id="contact-subject"
-                      type="text"
-                      required
-                      value={contactData.subject}
-                      onChange={(e) => setContactData({ ...contactData, subject: e.target.value })}
-                      placeholder={t("contact.subjectPlaceholder")}
-                      className="w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="contact-message" className="block text-xs font-medium text-foreground mb-1.5">
-                      {t("contact.messageLabel")}
-                    </label>
-                    <textarea
-                      id="contact-message"
-                      rows={4}
-                      required
-                      value={contactData.message}
-                      onChange={(e) => setContactData({ ...contactData, message: e.target.value })}
-                      placeholder={t("contact.messagePlaceholder")}
-                      className="w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
-                    />
-                  </div>
-                  <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <span className="text-xs text-muted-foreground">{t("contact.deliversTo")} {PRIMARY_MAILBOX}</span>
-                    <button
-                      type="submit"
-                      disabled={contactLoading}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium transition-colors cursor-pointer disabled:opacity-70 whitespace-nowrap"
-                    >
-                      {contactLoading ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>{t("contact.sending")}</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>{t("contact.sendBtn")}</span>
-                          <Send className="w-3.5 h-3.5" />
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </form>
-              )}
             </div>
           </div>
         </div>
@@ -1928,7 +1968,7 @@ GEOVERSED PLAYGROUND AI SOLUTION (OPC) PVT LTD`;
       globeConfig={{ positions: GLOBE_POSITIONS }}
       header={header}
       footer={footer}
-      className="bg-gradient-to-br from-background via-slate-50/70 to-background"
+      className="bg-transparent"
     />
   );
 };

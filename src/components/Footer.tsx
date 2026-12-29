@@ -9,6 +9,7 @@ interface FooterProps {
   onOpenTerms?: () => void;
   onOpenSitemap?: () => void;
   onOpenShare?: () => void;
+  onReturnToSatellite?: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
@@ -16,6 +17,7 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenTerms,
   onOpenSitemap,
   onOpenShare,
+  onReturnToSatellite,
 }) => {
   const { t } = useLanguage();
 
@@ -60,16 +62,16 @@ export const Footer: React.FC<FooterProps> = ({
   return (
     <footer
       id="main-footer"
-      className="w-full bg-background/90 backdrop-blur-md border-t border-border/80 text-foreground"
+      className="w-full bg-background/95 backdrop-blur-md border-t border-border text-foreground pb-20 md:pb-16"
     >
-      <div className="max-w-[1280px] mx-auto px-5 sm:px-8 py-14 sm:py-16">
+      <div className="max-w-[1280px] mx-auto px-5 sm:px-8 md:pl-24 pt-14 sm:pt-16 pb-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 items-start">
-          {/* Brand */}
+          {/* Brand & Legal Registration */}
           <div className="space-y-3">
             <a
               href="#home"
               onClick={(e) => handleNavClick(e, "#home")}
-              className="text-xl font-bold tracking-tight text-foreground font-['Poppins']"
+              className="text-xl font-bold tracking-tight text-foreground font-['Poppins'] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-sm"
             >
               {t("company.brandTitle")}
             </a>
@@ -79,20 +81,23 @@ export const Footer: React.FC<FooterProps> = ({
             <p className="text-xs text-muted-foreground">
               {t("company.name")}
             </p>
+            <p className="text-xs text-muted-foreground tabular-nums">
+              MCA Registered OPC · RoC Uttarakhand · Forms INC-33 / INC-34
+            </p>
           </div>
 
-          {/* Quick Links */}
+          {/* Quick Links — single clean column */}
           <div>
             <h4 className="text-sm font-semibold text-foreground mb-4">
               {t("footer.quickLinks")}
             </h4>
-            <ul className="grid grid-cols-2 gap-y-2 gap-x-6 text-sm">
+            <ul className="flex flex-col space-y-2 text-sm">
               {NAV_LINKS.map((link) => (
                 <li key={link.label}>
                   <a
                     href={link.href}
                     onClick={(e) => handleNavClick(e, link.href)}
-                    className="text-muted-foreground hover:text-primary transition-colors"
+                    className="text-muted-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-sm"
                   >
                     {getNavLabel(link.label)}
                   </a>
@@ -102,20 +107,33 @@ export const Footer: React.FC<FooterProps> = ({
                 <a
                   href="#corporate-charter"
                   onClick={(e) => handleNavClick(e, "#corporate-charter")}
-                  className="text-muted-foreground hover:text-primary transition-colors"
+                  className="text-muted-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-sm"
                 >
                   {t("badge.charter")}
                 </a>
               </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={onOpenSitemap}
-                  className="text-muted-foreground hover:text-primary transition-colors cursor-pointer"
-                >
-                  {t("nav.sitemap")}
-                </button>
-              </li>
+              {onReturnToSatellite && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={onReturnToSatellite}
+                    className="text-muted-foreground hover:text-primary transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-sm"
+                  >
+                    Satellite Map
+                  </button>
+                </li>
+              )}
+              {onOpenSitemap && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenSitemap}
+                    className="text-muted-foreground hover:text-primary transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-sm"
+                  >
+                    {t("nav.sitemap")}
+                  </button>
+                </li>
+              )}
             </ul>
           </div>
 
@@ -125,23 +143,32 @@ export const Footer: React.FC<FooterProps> = ({
               {t("footer.contactUs")}
             </h4>
             <div className="flex items-start md:justify-end gap-2 text-sm text-muted-foreground">
-              <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+              <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
               <span>{t("company.location")}</span>
             </div>
             <div className="flex items-center md:justify-end gap-2 text-sm text-muted-foreground">
-              <Mail className="w-4 h-4 text-primary shrink-0" />
-              <a href={`mailto:${COMPANY_INFO.email}`} className="hover:text-primary transition-colors">
+              <Mail className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+              <a
+                href={`mailto:${COMPANY_INFO.email}`}
+                className="hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-sm"
+              >
                 {COMPANY_INFO.email}
               </a>
             </div>
             <div className="flex items-start md:justify-end gap-2 text-sm text-muted-foreground">
-              <Phone className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+              <Phone className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
               <div className="flex flex-col md:items-end space-y-0.5 tabular-nums">
-                <a href={`tel:${COMPANY_INFO.phone}`} className="hover:text-primary transition-colors">
-                  {t("company.phonePrefix")} {COMPANY_INFO.phone}
+                <a
+                  href={`tel:+91${COMPANY_INFO.phone}`}
+                  className="hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-sm"
+                >
+                  {COMPANY_INFO.phoneDisplay}
                 </a>
-                <a href={`tel:${COMPANY_INFO.phone2}`} className="hover:text-primary transition-colors text-xs">
-                  {t("company.phonePrefix")} {COMPANY_INFO.phone2}
+                <a
+                  href={`tel:+91${COMPANY_INFO.phone2}`}
+                  className="hover:text-primary transition-colors text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-sm"
+                >
+                  {COMPANY_INFO.phone2Display}
                 </a>
               </div>
             </div>
@@ -149,8 +176,8 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
 
         <div className="mt-12 pt-6 border-t border-border/70 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <p>
-            © {new Date().getFullYear()} {t("company.name")}. {t("footer.rights")}
+          <p className="text-center md:text-left">
+            © {new Date().getFullYear()} GEOVERSED — {t("company.name")}. {t("footer.rights")}
           </p>
           <div className="flex flex-wrap items-center justify-center md:justify-end gap-4 sm:gap-5">
             <div className="bg-slate-900 rounded-md px-1 py-0.5">
@@ -186,7 +213,7 @@ export const Footer: React.FC<FooterProps> = ({
               aria-label={t("footer.backToTop")}
             >
               <span>{t("footer.backToTop")}</span>
-              <ArrowUp className="w-3.5 h-3.5" />
+              <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>

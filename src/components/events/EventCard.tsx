@@ -222,7 +222,7 @@ export const EventCard: React.FC<EventCardProps> = ({ event, onSelectEvent }) =>
               {photoCount} {photoCount === 1 ? t('events.photo') : t('events.photos')} · {videoCount} {videoCount === 1 ? t('events.video') : t('events.videos')}
             </span>
             <span className="inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform ml-auto">
-              {t('events.viewGalleryDetails')} →
+              {t('events.viewGalleryDetails')}
             </span>
           </div>
         </div>

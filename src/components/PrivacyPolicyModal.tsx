@@ -242,7 +242,7 @@ export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({
                 </div>
                 <div className="flex items-center gap-2">
                   <Phone className="w-3.5 h-3.5 text-[#B3864B] shrink-0" />
-                  <span>Phone: <a href="tel:8273753398" className="text-[#B3864B] hover:underline">8273753398</a></span>
+                  <span>Phone: <a href="tel:+918273753398" className="text-[#B3864B] hover:underline">+91 82737 53398</a></span>
                 </div>
               </div>
             </div>
@@ -602,7 +602,7 @@ export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({
               <div className="text-slate-300">Khatyari, Manoj Vihar, Almora, Uttarakhand – 263601, India</div>
               <div className="pt-2 flex flex-wrap gap-4 text-slate-300">
                 <span>Email: <a href="mailto:info@geoversed.com" className="text-white underline">info@geoversed.com</a> / <a href="mailto:geoversedmailbox@gmail.com" className="text-white underline">geoversedmailbox@gmail.com</a></span>
-                <span>Phone: <a href="tel:8273753398" className="text-white underline">8273753398</a></span>
+                <span>Phone: <a href="tel:+918273753398" className="text-white underline">+91 82737 53398</a></span>
                 <span>Hours: Monday – Saturday, 9:00 AM – 6:00 PM IST</span>
               </div>
             </div>

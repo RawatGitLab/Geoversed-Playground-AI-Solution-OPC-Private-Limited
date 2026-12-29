@@ -30,7 +30,7 @@ const DEFAULT_CARD_DATA: VisitingCardData = {
     'Where Field Expertise Meets Smart Technology and GeoSpatial Intelligence for Sustainable Solutions',
   website: 'https://geoversed-playground-ai-solution-opc.netlify.app/',
   email: 'geoversedmailbox@gmail.com',
-  phone: '+91 8273753398',
+  phone: '+91 82737 53398',
   location: 'Uttarakhand, India',
   services: 'Web GIS · e-Governance · AI-Driven Solutions · GIS Training & Consultancy',
   cin: 'U62010UT2026OPC022368',

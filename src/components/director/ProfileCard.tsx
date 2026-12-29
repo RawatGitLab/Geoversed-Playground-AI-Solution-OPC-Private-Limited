@@ -241,7 +241,7 @@ export const ProfileCard: React.FC<ProfileCardProps> = ({ profile }) => {
               >
                 <span className="relative z-10 w-2 h-2 rounded-full bg-sky-300" />
                 <span className="relative z-10 text-xs font-bold text-white font-['Poppins'] tracking-wide">
-                  Founder &amp; Director
+                  CEO and Director
                 </span>
               </LiquidMetalSurface>
             </div>

@@ -17,7 +17,7 @@ import upperKosiWatershedImg from '../assets/Projects/Upperkosiwatershed.png';
 
 export const DIRECTOR_PROFILE: DirectorProfile = {
   name: 'Mr. Varun Rawat',
-  designation: 'Founder & Director',
+  designation: 'CEO and Director',
   company: 'GEOVERSED PLAYGROUND AI SOLUTION (OPC) PRIVATE LIMITED',
   roles: [
     'GIS Specialist and Consultant',
@@ -27,9 +27,9 @@ export const DIRECTOR_PROFILE: DirectorProfile = {
     'Spatial Data Scientist and Engineer',
   ],
   bio: [
-    'Mr. Varun Rawat is a pioneering Geospatial Technologist, Full-Stack Developer, and the Founder & Director of Geoversed Playground AI Solution (OPC) Pvt Ltd, headquartered in Almora, Uttarakhand. Dedicated to transforming governance and ecological planning through spatial intelligence, he specializes in building high-performance Web-GIS platforms, hydrological modeling systems, and AI-assisted geospatial frameworks.',
-    'With extensive field and technical experience across the fragile Himalayan terrain, Varun has spearheaded vital initiatives including spring-shed mapping, town carrying-capacity evaluations, and disaster mitigation dashboards for state departments, municipal bodies, and academic research institutions.',
-    'His vision merges modern software engineering—leveraging React, TypeScript, PostGIS, GeoServer, and Cloud Architecture—with ground-level geoscience to deliver robust, citizen-centric g-Governance platforms and sustainable environmental intelligence across India.',
+    'Geoversed Playground AI Solution (OPC) Pvt. Ltd., headquartered in Almora, Uttarakhand, is led by its CEO & Director, Mr. Varun Rawat, a Chief Geospatial Solutions Architect, Chief Strategist, Principal Technologist, Head of Geospatial Engineering and Visionary Technical Founder dedicated to transforming business, governance and ecological planning through spatial intelligence. Under his leadership, the company builds high-performance SAAS-based digital solutions for B2B, B2C, and B2G clients, hydrological modelling systems, and AI-assisted geospatial frameworks that turn location data into decisions.',
+    'With extensive field and technical experience across the fragile Himalayan terrain, Mr. Rawat has spearheaded vital initiatives including springshed mapping, town carrying-capacity evaluations, and disaster mitigation, digital dashboards and web portals for state departments, municipal bodies, and academic research institutions.',
+    'As CEO & Director, Mr. Rawat holds core responsibility for the company’s vision and strategy, business growth across B2B, B2C, and B2G segments, and oversight of product and technology delivery. He ensures governance, statutory and financial compliance, and accountability for quality and timelines, represents Geoversed before government departments, academic institutions, and industry partners, and leads team mentoring, GIS training, and capacity-building initiatives that strengthen the region’s geospatial ecosystem.',
   ],
   location: 'Almora, Uttarakhand, India',
   avatarUrl: 'src/assets/My Photo/my.jpeg',
@@ -144,7 +144,7 @@ export const DIRECTOR_FEATURED_WORK: FeaturedWorkItem[] = [
     verified: true,
     tags: [
     ],
-    description: 'Centralized, real-time geospatial data hub for District Almora Uttarakhand India planners with live Geo-Spatial data.',
+    description: 'Statewide Web-GIS portal unifying 13 district portals and 2011 Census choropleth maps for comparative planning across Uttarakhand.',
     demoUrl: 'https://uttarakhand-geo-portal.onrender.com/', 
     githubUrl:  'https://github.com/RawatGitLab/Uttarakhand-Geo-Portal',
     linkUrl: 'https://uttarakhand-geo-portal.onrender.com/',
@@ -173,7 +173,7 @@ export const DIRECTOR_FEATURED_WORK: FeaturedWorkItem[] = [
     verified: true,
     tags: [
     ],
-    description: 'Centralized, real-time geospatial data hub for District Almora Uttarakhand India planners with live Geo-Spatial data.',
+    description: 'District Almora · 50+ layers across 7 modules (admin, health, education, police, rivers, municipal bodies) for Kumaon hill planning.',
     demoUrl: 'https://district-almora.onrender.com/',
     githubUrl: 'https://github.com/RawatGitLab/District-Almora/',
     linkUrl: 'https://district-almora.onrender.com/',
@@ -233,7 +233,7 @@ export const DIRECTOR_FEATURED_WORK: FeaturedWorkItem[] = [
     demoUrl: 'https://geo-field-data-collector-gps-mobile.vercel.app/',
     githubUrl: 'https://github.com/RawatGitLab/GeoField-Data-Collector---GPS-Mobile-GIS',
     linkUrl: 'https://geo-field-data-collector-gps-mobile.vercel.app/',
-    metrics: 'Collect field data with coordinated',
+    metrics: 'Offline GPS & Shapefile Export',
     details: {
       overview: 'GeoField GIS turns any smartphone into a lightweight mobile GIS field-survey tool. Field surveyors can capture 📍 Points, 〰️ Lines, and ⬡ Polygons directly from GPS, attach attributes and photos 📸, and export professional, QGIS-ready spatial datasets — even when the signal drops in the field. 🏔️ Built for real fieldwork across terrain like Uttarakhand Himalayan districts — springs, water sources, footpaths, forest boundaries, and land parcels — where connectivity is never guaranteed and coordinate accuracy always matters.',
       keyFeatures: [
@@ -257,7 +257,7 @@ export const DIRECTOR_FEATURED_WORK: FeaturedWorkItem[] = [
     verified: true,
     tags: [
     ],
-    description: 'Centralized, real-time geospatial data hub for District Bageshwar Uttarakhand India planners with live Geo-Spatial data.',
+    description: 'District Bageshwar · 50+ administrative, river, health, and civic layers supporting springshed and watershed planning.',
     demoUrl: 'https://district-bageshwar.onrender.com/',
     githubUrl: 'https://github.com/RawatGitLab/District-Bageshwar',
     linkUrl: 'https://district-bageshwar.onrender.com/',
@@ -285,7 +285,7 @@ export const DIRECTOR_FEATURED_WORK: FeaturedWorkItem[] = [
     verified: true,
     tags: [
     ],
-    description: 'Centralized, real-time geospatial data hub for District Nainital Uttarakhand India planners with live Geo-Spatial data.',
+    description: 'District Nainital · 50+ spatial layers covering lakes, terrain, roads, and public facilities for hill-town governance.',
     demoUrl: 'https://district-nainital.onrender.com/',
     githubUrl: 'https://github.com/RawatGitLab/District-Nainital',
     linkUrl: 'https://district-nainital.onrender.com/',
@@ -313,7 +313,7 @@ export const DIRECTOR_FEATURED_WORK: FeaturedWorkItem[] = [
     verified: true,
     tags: [
     ],
-    description: 'Centralized, real-time geospatial data hub for District Dehradun Uttarakhand India planners with live Geo-Spatial data.',
+    description: 'District Dehradun · 50+ urban, Nagar Nigam, drainage, and civic layers built for valley & foothill administration.',
     demoUrl: 'https://district-dehradun.onrender.com/',
     githubUrl: 'https://github.com/RawatGitLab/District-Dehradun',
     linkUrl: 'https://district-dehradun.onrender.com/',
@@ -341,11 +341,11 @@ export const DIRECTOR_FEATURED_WORK: FeaturedWorkItem[] = [
     verified: true,
     tags: [
     ],
-    description: '🗺️ A Full-Stack Web GIS Platform for the Upper Kosi Watershed, Uttarakhand.',
+    description: 'Upper Kosi Watershed · Live MongoDB & Bhuvan-proxied layers for watersheds, streams, tehsils, and village boundaries.',
     demoUrl: 'https://upper-kosi-watershed-geoportal.onrender.com/',
     githubUrl: 'https://github.com/RawatGitLab/Kosi-Watershed-Geoportal',
     linkUrl: 'https://upper-kosi-watershed-geoportal.onrender.com/',
-    metrics: '50+ Spatial Layers',
+    metrics: 'Watershed Web-GIS',
     details: {
       overview: 'The Kosi Watershed Geoportal is a full-stack Geographic Information System (GIS) web application built to fetch, explore, and visualize the geography of the Upper Kosi Watershed in Uttarakhand, India 🇮🇳. It brings together watershed boundaries, river streams, tehsils, and villages into a single, fast, interactive mapping experience — powered by a live MongoDB Atlas geospatial backend.',
       keyFeatures: [
