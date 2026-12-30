@@ -14,7 +14,7 @@ export const NAV_LINKS: NavItem[] = [
 export const CORE_SERVICES: ServiceItem[] = [
   {
     id: '01',
-    title: 'GIS and Web-GIS Development',
+    title: 'SaaS and Web Geo Spatial Development',
     description: 'GEOVERSED develops custom GIS platforms and Web-GIS portals for government, academia, and industry. We build end-to-end systems: spatial database design (PostGIS), QGIS plugins, and interactive Web-GIS dashboards using Leaflet, Mapbox, and GeoServer.',
     category: 'Digital Geospatial',
   },
@@ -26,7 +26,7 @@ export const CORE_SERVICES: ServiceItem[] = [
   },
   {
     id: '03',
-    title: 'Application of GIS and Web-GIS for Developing g-Governance',
+    title: 'SaaS-AI Solution and GIS web portals for developing g-Governance',
     description: 'We provide digital governance solutions using geospatial intelligence. We create village-level to district-level g-Governance portals for asset mapping, scheme monitoring, and public service delivery.',
     category: 'g-Governance & Policy',
   },
