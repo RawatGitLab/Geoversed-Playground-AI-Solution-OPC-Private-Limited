@@ -65,9 +65,9 @@ export const Footer: React.FC<FooterProps> = ({
       className="w-full bg-background/95 backdrop-blur-md border-t border-border text-foreground pb-20 md:pb-16"
     >
       <div className="max-w-[1280px] mx-auto px-5 sm:px-8 md:pl-24 pt-14 sm:pt-16 pb-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 items-start">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-10 md:gap-10 items-start">
           {/* Brand & Legal Registration */}
-          <div className="space-y-3">
+          <div className="col-span-2 md:col-span-1 space-y-3">
             <a
               href="#home"
               onClick={(e) => handleNavClick(e, "#home")}
@@ -110,7 +110,7 @@ export const Footer: React.FC<FooterProps> = ({
           <div>
             <h4
               aria-hidden="true"
-              className="hidden md:block text-sm font-semibold mb-4 select-none"
+              className="text-sm font-semibold mb-4 select-none"
             >
               &nbsp;
             </h4>
@@ -161,7 +161,7 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           {/* Contact */}
-          <div className="space-y-3 md:text-right flex flex-col md:items-end">
+          <div className="col-span-2 md:col-span-1 space-y-3 md:text-right flex flex-col md:items-end">
             <h4 className="text-sm font-semibold text-foreground mb-1">
               {t("footer.contactUs")}
             </h4>
